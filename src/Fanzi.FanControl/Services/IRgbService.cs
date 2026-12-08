@@ -107,6 +107,12 @@ public interface IRgbService : IDisposable
     /// </summary>
     void SetSmbusHandsOff(bool handsOff, string ownerName) { }
 
+    /// <summary>
+    /// 4.7 per-device owner: the service checks it before every write (Vendor = never written, Off = black).
+    /// Takes effect immediately; mode switching follows on the next device refresh.
+    /// </summary>
+    void SetDeviceOwnership(Fanzi.FanControl.Services.Rgb.RgbDeviceOwnership ownership) { }
+
     /// <summary>Closes the OpenRGB connection.</summary>
     void Disconnect();
 }

@@ -33,6 +33,17 @@
             <GradientStop Color="#8A2BFF" Offset="0.83"/>
             <GradientStop Color="#FF0040" Offset="1"/>
         </ConicGradientBrush>
+        <!-- 4.7 glass surfaces -->
+        <LinearGradientBrush x:Key="RgbGlass" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#E6121E36" Offset="0"/>
+            <GradientStop Color="#E60A1322" Offset="0.55"/>
+            <GradientStop Color="#E6100A26" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RgbGlassTile" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#1FFFFFFF" Offset="0"/>
+            <GradientStop Color="#0AFFFFFF" Offset="0.4"/>
+            <GradientStop Color="#05FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
         <LinearGradientBrush x:Key="RgbCardBorder" StartPoint="0%,0%" EndPoint="100%,100%">
             <GradientStop Color="#55FF0040" Offset="0"/>
             <GradientStop Color="#5500B3FF" Offset="0.5"/>
@@ -43,11 +54,40 @@
     <UserControl.Styles>
         <!-- Section card with a soft RGB outline -->
         <Style Selector="Border.rgb-card">
-            <Setter Property="Background" Value="#0A1322"/>
+            <Setter Property="Background" Value="{StaticResource RgbGlass}"/>
             <Setter Property="BorderBrush" Value="{StaticResource RgbCardBorder}"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="BoxShadow" Value="0 10 34 0 #50000000, inset 0 1 0 0 #18FFFFFF"/>
+        </Style>
+        <!-- 4.7 device tile: glass face, glow in the device's owner colour -->
+        <Style Selector="Border.device-tile">
+            <Setter Property="Background" Value="{StaticResource RgbGlassTile}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Width" Value="320"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+                    <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.device-tile:pointerover">
+            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+            <Setter Property="BoxShadow" Value="0 12 30 0 #60000000"/>
+        </Style>
+        <Style Selector="Button.owner-chip">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="#14FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector="TextBlock.rgb-caption">
             <Setter Property="Foreground" Value="#6E8DB5"/>
@@ -345,19 +385,20 @@
                             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="model:RgbDeviceInfo">
-                                    <Border Classes="tile row" Width="300" Margin="0,0,10,10" Padding="12,10" CornerRadius="14">
-                                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                                            <Border Grid.RowSpan="2" Width="40" Height="40" CornerRadius="20" VerticalAlignment="Top"
-                                                    Background="{StaticResource RgbRing}">
-                                                <Border Width="34" Height="34" CornerRadius="17" Background="#0A1322">
-                                                    <TextBlock Text="{Binding Icon}" FontSize="16" FontWeight="Black" Foreground="#E8F0FF"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </Border>
+                                    <Border Classes="device-tile" BorderBrush="{Binding OwnerColor}">
+                                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                            <!-- glowing ring in the owner colour -->
+                                            <Panel Grid.RowSpan="2" Width="46" Height="46" VerticalAlignment="Top">
+                                                <Ellipse Width="46" Height="46" Fill="{StaticResource RgbRing}" Opacity="0.9"/>
+                                                <Ellipse Width="40" Height="40" Fill="#0A1322"/>
+                                                <Ellipse Width="40" Height="40" Stroke="{Binding OwnerColor}" StrokeThickness="1.5" Opacity="0.8"/>
+                                                <TextBlock Text="{Binding Icon}" FontSize="16" FontWeight="Black" Foreground="#E8F0FF"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Panel>
                                             <StackPanel Grid.Column="1" Spacing="2">
-                                                <TextBlock Text="{Binding DisplayName}" Foreground="#E8F0FF" FontSize="13" FontWeight="Bold"
+                                                <TextBlock Text="{Binding DisplayName}" Foreground="#F1F6FF" FontSize="13.5" FontWeight="Bold"
                                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}"/>
-                                                <TextBlock Foreground="#6E8DB5" FontSize="11" TextTrimming="CharacterEllipsis">
+                                                <TextBlock Foreground="#7C9AC2" FontSize="11" TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding FriendlyType}" Foreground="#A5F3FC"/>
                                                     <Run Text="  ·  "/>
                                                     <Run Text="{Binding LedCount, StringFormat='{}{0} LEDs'}"/>
@@ -365,15 +406,24 @@
                                                     <Run Text="{Binding ControlLabel}"/>
                                                 </TextBlock>
                                             </StackPanel>
-                                            <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <!-- Live LED strip preview: the device's current colour -->
-                                                <Border Height="8" CornerRadius="4" VerticalAlignment="Center"
-                                                        Background="{Binding $parent[UserControl].((vm:RgbControlViewModel)DataContext).PreviewColor, Converter={StaticResource RgbBrush}}"
-                                                        BoxShadow="0 0 8 0 #40FFFFFF"/>
-                                                <Button Grid.Column="1" Classes="rgb-outline" Content="Identify" Padding="8,2" FontSize="10"
-                                                        Command="{Binding $parent[UserControl].DataContext.IdentifyDeviceCommand}" CommandParameter="{Binding}"
+                                            <!-- live colour bar -->
+                                            <Border Grid.Row="1" Grid.Column="1" Height="6" CornerRadius="3" VerticalAlignment="Center"
+                                                    Background="{Binding $parent[UserControl].((vm:RgbControlViewModel)DataContext).PreviewColor, Converter={StaticResource RgbBrush}}"
+                                                    BoxShadow="0 0 10 0 #40FFFFFF"/>
+                                            <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal">
+                                                <Button Classes="owner-chip" BorderBrush="{Binding OwnerColor}" Foreground="{Binding OwnerColor}" Margin="0,0,6,0"
+                                                        Command="{Binding $parent[UserControl].((vm:RgbControlViewModel)DataContext).CycleDeviceOwnerCommand}" CommandParameter="{Binding}"
+                                                        ToolTip.Tip="Who lights this device. Click: FANZi → its own app (Synapse, iCUE, G HUB, Windows…) → off.">
+                                                    <TextBlock><Run Text="● "/><Run Text="{Binding OwnerLabel}"/></TextBlock>
+                                                </Button>
+                                                <Border IsVisible="{Binding SharedWithWindows}" CornerRadius="12" Padding="8,3" Margin="0,0,6,0" Background="#26FBBF24" BorderBrush="#FBBF24" BorderThickness="1"
+                                                        ToolTip.Tip="Windows Dynamic Lighting also lights this device — the two overwrite each other. See Sync with other apps.">
+                                                    <TextBlock Text="⊞ Windows lights it too" FontSize="10.5" Foreground="#FCD34D" FontWeight="Bold"/>
+                                                </Border>
+                                                <Button Classes="rgb-outline" Content="Identify" Padding="8,2" FontSize="10"
+                                                        Command="{Binding $parent[UserControl].((vm:RgbControlViewModel)DataContext).IdentifyDeviceCommand}" CommandParameter="{Binding}"
                                                         ToolTip.Tip="Flash this device white three times"/>
-                                            </Grid>
+                                            </WrapPanel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -439,6 +489,41 @@
         </Border>
 
         <!-- ══ TYPING FX (4.3) ══════════════════════════════════════════════ -->
+        <!-- ══ 4.7 SYNC WITH OTHER APPS ═══════════════════════════════════ -->
+        <Border x:Name="RgbSyncCard" Classes="rgb-card">
+            <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="SYNC WITH OTHER APPS" Classes="rgb-caption" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DevicesOwnerSummaryText" Text="{Binding DevicesOwnerSummary}" FontSize="11" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock FontSize="11.5" Foreground="#9FB6D6" TextWrapping="Wrap"
+                           Text="Each device card has an owner chip: FANZi lights it, its own app keeps it (Razer Synapse, Corsair iCUE, Logitech G HUB, Windows…), or it stays dark. FANZi never writes a device you left to its own app."/>
+                <!-- Windows Dynamic Lighting -->
+                <Border Classes="tile" Padding="12,10" IsVisible="{Binding HasDynamicLighting}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="WINDOWS DYNAMIC LIGHTING" Classes="rgb-caption"/>
+                            <TextBlock x:Name="DynamicLightingStatusText" Text="{Binding DynamicLightingStatus}" FontSize="11.5" Foreground="#C4D8F4" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <Button x:Name="HandDynamicLightingButton" Classes="rgb-solid" Content="Hand to FANZi" Command="{Binding HandDynamicLightingToFanziCommand}"
+                                    IsVisible="{Binding CanHandDynamicLightingToFanzi}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    ToolTip.Tip="Turns &quot;Use Dynamic Lighting on this device&quot; off for the devices Windows lights (your user only). Give back switches it on again."/>
+                            <Button x:Name="GiveDynamicLightingBackButton" Classes="rgb-outline" Content="Give back to Windows" Command="{Binding GiveDynamicLightingBackCommand}"
+                                    IsVisible="{Binding CanGiveDynamicLightingBack}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="10">
+                    <ToggleSwitch x:Name="FollowWindowsToggle" IsChecked="{Binding FollowWindowsLighting}" OnContent="Follow Windows" OffContent="Follow Windows" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding FollowWindowsText}" FontSize="11.5" Foreground="#C4D8F4" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <ToggleSwitch x:Name="RestoreAppsToggle" Grid.Row="1" IsChecked="{Binding RestoreAppsOnExit}" OnContent="Give back on exit" OffContent="Give back on exit" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" FontSize="11.5" Foreground="#C4D8F4" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="When FANZi closes, it starts the lighting apps and services it closed for this session again, so they get their lights back."/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
         <Panel x:Name="TypingFxHost" IsVisible="{Binding ShowAdvancedRgb}">
         <Border Classes="rgb-card" IsVisible="{Binding TypingFxSupported}">
             <Grid ColumnDefinitions="1.6*,*" ColumnSpacing="18">

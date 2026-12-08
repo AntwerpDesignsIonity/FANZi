@@ -94,6 +94,10 @@ public partial class App : Application
                 try { viewModel.RestoreAutomaticControlOnExit(); }
                 catch (Exception ex) { AppLog.Warn("Restoring automatic fan control on exit failed", ex); }
 
+                // 4.7: hand the lights back to the apps FANZi closed for this session (Settings switch).
+                try { Fanzi.FanControl.Services.Rgb.TakeOverLedger.RestoreAll(); }
+                catch (Exception ex) { AppLog.Warn("Restoring closed RGB apps failed", ex); }
+
                 try { viewModel.Dispose(); } catch (Exception ex) { AppLog.Warn("View model dispose failed", ex); }
                 try { _hardwareMonitorService.Dispose(); } catch (Exception ex) { AppLog.Warn("Hardware monitor dispose failed", ex); }
                 try { _rgbService.Dispose(); } catch (Exception ex) { AppLog.Warn("RGB service dispose failed", ex); }

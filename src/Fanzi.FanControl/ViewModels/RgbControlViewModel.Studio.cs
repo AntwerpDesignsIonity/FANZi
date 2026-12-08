@@ -361,7 +361,20 @@ public sealed partial class RgbControlViewModel
             return d with { Slot = seen[d.Name] };
         }).ToList();
 
-        CollectionSync.Sync(Devices, numbered, d => (d.DeviceIndex, d.Name));
+        // 4.7: owner chip and Windows Dynamic Lighting marker per device.
+        var dl = _dynamicLighting.ActiveDevices;
+        numbered = numbered.Select(d =>
+        {
+            var owner = _ownership.Resolve(d.Name, d.Vendor, d.Location);
+            return d with
+            {
+                OwnerLabel = RgbDeviceOwnership.Label(owner),
+                OwnerColor = owner switch { RgbDeviceOwner.Vendor => "#FBBF24", RgbDeviceOwner.Off => "#64748B", _ => "#22D3EE" },
+                SharedWithWindows = WindowsDynamicLighting.SharesDevice(d.Location, dl),
+            };
+        }).ToList();
+
+        CollectionSync.Sync(Devices, numbered, d => (d.DeviceIndex, d.Name, d.OwnerLabel, d.SharedWithWindows));
     }
 
     // ── Brushes ───────────────────────────────────────────────────────────────

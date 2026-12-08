@@ -83,6 +83,8 @@ public sealed class ScreenshotTests
             scope.Vm.SelectedTabIndex = TabFans;
             Dispatcher.UIThread.RunJobs();
             AssertFansTab45(window, scope.Vm);
+            Assert.True(window.FindControl<Border>("CoolingGuardCard")!.IsEffectivelyVisible, "pump guard card on the Fans tab");
+            Assert.Contains("Pump guard", scope.Vm.PumpGuardStatus);
             var curveEditor = window.FindControl<FanCurveEditor>("FanCurveEditor")!;
             curveEditor.SelectedIndex = 3; // show the selected-point value chip in the capture
             Capture(window, "fans-curve.png", 1400, 960);
@@ -397,6 +399,10 @@ public sealed class ScreenshotTests
     {
         var view = window.GetVisualDescendants().OfType<RgbControlView>().First(v => v.IsEffectivelyVisible);
         AssertRgb45(window, view, scope);
+        // 4.7: sync card and owner chips on every device tile.
+        Assert.True(view.FindControl<Border>("RgbSyncCard")!.IsEffectivelyVisible, "sync card is visible");
+        Assert.All(view.FindControl<ItemsControl>("DeviceCards")!.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("owner-chip")),
+            b => Assert.True(b.IsEffectivelyVisible));
         var chips = view.FindControl<ItemsControl>("EffectChipList")!;
         Assert.Equal(9, chips.ItemCount);
         Assert.All(chips.GetVisualDescendants().OfType<Button>(), b => Assert.IsAssignableFrom<IGradientBrush>(b.Background));

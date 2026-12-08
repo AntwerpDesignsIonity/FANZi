@@ -26,6 +26,15 @@ public static class RgbConflictDetector
             ["AacAmbientLighting"]   = "ASUS Aura",
             ["MSI.Mystic.Light"]     = "MSI Mystic Light",
             ["OpenRGB.UI"]           = "another OpenRGB instance",
+            // 4.7: more lighting-only tools
+            ["Artemis.UI.Windows"]   = "Artemis RGB",
+            ["Artemis.UI"]           = "Artemis RGB",
+            ["Aurora"]               = "Project Aurora",
+            ["AuroraDeviceManager"]  = "Project Aurora",
+            ["RGBSync+"]             = "JackNet RGB Sync",
+            ["RGBSync"]              = "JackNet RGB Sync",
+            ["Govee Desktop"]        = "Govee Desktop",
+            ["Nanoleaf Desktop"]     = "Nanoleaf Desktop",
             ["MAXSUN_View"]          = "MAXSUN View",
             ["MaxsunView"]           = "MAXSUN View",
             ["CAM"]                  = "NZXT CAM",
@@ -180,7 +189,11 @@ public static class RgbConflictDetector
         foreach (var svc in conflicts.SelectMany(c => c.ServiceNames).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (disableAutostart) RunSc($"config \"{svc}\" start= demand");
-            if (RunSc($"stop \"{svc}\"")) stopped++;
+            if (RunSc($"stop \"{svc}\""))
+            {
+                stopped++;
+                if (!disableAutostart) TakeOverLedger.RecordService(svc); // 4.7: started again when FANZi exits
+            }
         }
         if (disableAutostart && OperatingSystem.IsWindows())
             RemoveRunEntries(conflicts.Select(c => c.Product).ToHashSet(StringComparer.OrdinalIgnoreCase));
@@ -192,6 +205,14 @@ public static class RgbConflictDetector
             try
             {
                 using var p = Process.GetProcessById(pid);
+                if (!disableAutostart)
+                {
+                    // 4.7: remember the program so it can be started again when FANZi exits.
+                    string? exe = null;
+                    try { exe = p.MainModule?.FileName; } catch { /* other user / protected */ }
+                    var product = conflicts.FirstOrDefault(c => c.ProcessIds.Contains(pid))?.Product ?? "";
+                    if (exe is not null) TakeOverLedger.RecordProgram(exe, product);
+                }
                 p.Kill(entireProcessTree: true);
                 p.WaitForExit(3000);
                 stopped++;

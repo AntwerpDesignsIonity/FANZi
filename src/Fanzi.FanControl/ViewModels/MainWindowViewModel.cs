@@ -846,6 +846,21 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
                 _appSettings.RgbAutoTakeOver = on;
                 _ = SaveSettingsAsync();
             });
+            // 4.7: per-device owner, Windows Dynamic Lighting, giving closed apps their lights back.
+            RgbControl.ApplySyncSettings(_appSettings.RgbDeviceOwners, _appSettings.RgbFollowWindows, _appSettings.RgbRestoreAppsOnExit,
+                _appSettings.DynamicLightingTakenOver,
+                owners =>
+                {
+                    _appSettings.RgbDeviceOwners = owners;
+                    _ = SaveSettingsAsync();
+                },
+                (follow, restore, taken) =>
+                {
+                    _appSettings.RgbFollowWindows = follow;
+                    _appSettings.RgbRestoreAppsOnExit = restore;
+                    _appSettings.DynamicLightingTakenOver = taken;
+                    _ = SaveSettingsAsync();
+                });
             RgbControl.ApplyTypingFxSettings(_appSettings.RgbTypingFxEnabled, _appSettings.RgbTypingFxStyle, _appSettings.RgbTypingFxAllDevices,
                 (enabled, style, all) =>
                 {
@@ -1380,6 +1395,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
             FanCountLabel = snapshot.Fans.Count == 1 ? "1 channel" : $"{snapshot.Fans.Count} channels";
             RunPollStep("Cooling summary", () => UpdateCoolingSummary(snapshot));
+            RunPollStep("Cooling guard", () => UpdateCoolingGuard(snapshot));
             LastUpdated = $"Updated {snapshot.Timestamp.LocalDateTime:HH:mm:ss}";
             StatusMessage = snapshot.StatusMessage;
 
@@ -1443,7 +1459,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
                 AiForecast = _aiEngine.Predictor.PredictedTempIn30s is double forecast ? $"{forecast:F1}°C" : "--";
                 AiStatus = _aiEngine.IsLearning ? "AEDi: Active" : "AEDi: Learning...";
 
-                if ((AiAutoFanEnabled || autopilot is not null) && CpuFanCanControl && !_cpuCoolingIsPump && !string.IsNullOrEmpty(_cpuFanChannelId))
+                // 4.7: during a cooling emergency (pump stopped, coolant hot, flow low) the fans stay at full speed.
+                if ((AiAutoFanEnabled || autopilot is not null) && !_coolingEmergency && CpuFanCanControl && !_cpuCoolingIsPump && !string.IsNullOrEmpty(_cpuFanChannelId))
                 {
                     cpuFanTarget = suggested;
                     // Only touch the hardware when the target actually moved (≥ 1 %) or the channel changed.

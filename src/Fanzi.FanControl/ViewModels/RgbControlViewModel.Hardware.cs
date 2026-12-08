@@ -63,6 +63,9 @@ public partial class RgbControlViewModel
         var conflicts = RgbConflictDetector.Find();
         bool pawnIoMissing = !PawnIoInstaller.IsInstalled;
 
+        // 4.7: Windows Dynamic Lighting state + follow-Windows colour.
+        RefreshDynamicLighting();
+
         // 4.5: decide who drives SMBus lighting before anything is written to it.
         bool coexistenceChanged = EvaluateCoexistence(conflicts, out var decision);
         bool handsOff = _smbusHandsOffApplied;

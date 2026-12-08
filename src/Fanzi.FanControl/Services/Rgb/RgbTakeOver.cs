@@ -33,6 +33,12 @@ public static class RgbTakeOver
         "XPG Prime",
         "Crucial Ballistix MOD",
         "Patriot Viper RGB",
+        // 4.7
+        "Artemis RGB",
+        "Project Aurora",
+        "JackNet RGB Sync",
+        "Govee Desktop",
+        "Nanoleaf Desktop",
     };
 
     /// <summary>True when the product may be closed without asking.</summary>

@@ -70,6 +70,17 @@ public sealed class MaxsunSyncRgbService : IRgbService
     /// <inheritdoc />
     public void SetSmbusHandsOff(bool handsOff, string ownerName) => _inner.SetSmbusHandsOff(handsOff, ownerName);
 
+    private Fanzi.FanControl.Services.Rgb.RgbDeviceOwnership _ownership = new();
+    /// <summary>Device index → owner key, filled when the device list is built (same key as the device card).</summary>
+    private readonly Dictionary<int, string> _ownerKeys = new();
+
+    /// <inheritdoc />
+    public void SetDeviceOwnership(Fanzi.FanControl.Services.Rgb.RgbDeviceOwnership ownership)
+    {
+        _ownership = ownership ?? new();
+        _inner.SetDeviceOwnership(_ownership);
+    }
+
     public string ModeSwitchStatus => _inner.ModeSwitchStatus;
     public string? LastDeviceQueryError => _inner.IsConnected ? _inner.LastDeviceQueryError : null;
     public bool ModeChangesRejected => _inner.ModeChangesRejected;
@@ -122,13 +133,16 @@ public sealed class MaxsunSyncRgbService : IRgbService
             var d = devices[i];
             int index = IndexBase + i;
             string name = MaxsunSyncClient.FriendlyName(d, d.IsDram ? ++dramOrdinal : 0);
+            string vendor = string.IsNullOrWhiteSpace(d.Manufacturer) ? "MAXSUN" : d.Manufacturer;
+            string location = $"MaxsunSyncService HAL {MaxsunSyncClient.FormatGuid(d.HalGuid)} /d {d.Index}";
+            lock (_lock) _ownerKeys[index] = Fanzi.FanControl.Services.Rgb.RgbDeviceOwnership.Key(name, vendor, location);
             list.Add(new RgbDeviceInfo(index, name, d.IsDram ? "Dram" : "Motherboard", d.LedCount, IsConnected: true)
             {
                 Zones = new[] { new RgbZoneInfo(index, 0, d.IsDram ? "DIMM" : "LED chain", d.LedCount) },
                 ControlLabel = "Per-LED · MAXSUN Sync (ENE HAL)",
                 IsControllable = true,
-                Vendor = string.IsNullOrWhiteSpace(d.Manufacturer) ? "MAXSUN" : d.Manufacturer,
-                Location = $"MaxsunSyncService HAL {MaxsunSyncClient.FormatGuid(d.HalGuid)} /d {d.Index}",
+                Vendor = vendor,
+                Location = location,
                 Layout = LedLayout.Linear(d.LedCount),
                 LedNames = Enumerable.Range(1, d.LedCount).Select(n => $"LED {n}").ToArray(),
             });
@@ -253,6 +267,14 @@ public sealed class MaxsunSyncRgbService : IRgbService
     private bool SendFrame(int deviceIndex, MaxsunLedDevice device, RgbColor[] frame, bool force)
     {
         if (_disposed) return false;
+        // 4.7 per-device owner (same key as the device card: name, vendor, location).
+        string ownerKey;
+        lock (_lock) ownerKey = _ownerKeys.TryGetValue(deviceIndex, out var k) ? k : "";
+        switch (_ownership.Resolve(ownerKey))
+        {
+            case Fanzi.FanControl.Services.Rgb.RgbDeviceOwner.Vendor: return false;
+            case Fanzi.FanControl.Services.Rgb.RgbDeviceOwner.Off: frame = new RgbColor[Math.Max(1, device.LedCount)]; break;
+        }
         var fitted = Fit(frame, device.LedCount);
         bool switchMode;
         long now = Stopwatch.GetTimestamp();

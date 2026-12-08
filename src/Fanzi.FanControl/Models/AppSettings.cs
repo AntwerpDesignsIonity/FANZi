@@ -163,6 +163,18 @@ public sealed class AppSettings
     /// </summary>
     public bool RgbAutoTakeOver { get; set; } = true;
 
+    /// <summary>4.7: per-device owner ("Vendor" = left to its own app, "Off" = dark), keyed by RgbDeviceOwnership.Key.</summary>
+    public Dictionary<string, string> RgbDeviceOwners { get; set; } = new();
+
+    /// <summary>4.7: FANZi's colour follows Windows Dynamic Lighting (its colour, or the Windows accent colour).</summary>
+    public bool RgbFollowWindows { get; set; }
+
+    /// <summary>4.7: start the RGB apps FANZi closed for the session again when FANZi exits.</summary>
+    public bool RgbRestoreAppsOnExit { get; set; } = true;
+
+    /// <summary>4.7: Dynamic Lighting devices FANZi switched off (registry names), so "Give back" can switch them on again.</summary>
+    public List<string> DynamicLightingTakenOver { get; set; } = new();
+
     /// <summary>4.6: the AEDi side bar (search, quick ping, Google profile) is folded into a slim rail.</summary>
     public bool SidebarCollapsed { get; set; }
 
@@ -228,6 +240,8 @@ public sealed class AppSettings
         SystemFansPercent = Math.Clamp(SystemFansPercent, 20, 100);
         FanChannelRoles ??= new();
         RgbZones ??= new();
+        RgbDeviceOwners ??= new();
+        DynamicLightingTakenOver ??= new();
         if (RgbSmbusPolicy is not ("Auto" or "Vendor" or "Fanzi")) RgbSmbusPolicy = "Auto";
         if (AutopilotGoal is not ("Quiet" or "Balanced" or "Cool")) AutopilotGoal = "Balanced";
         SmtpHost ??= string.Empty;

@@ -18,6 +18,15 @@ public sealed record RgbDeviceInfo(
     int    LedCount,
     bool   IsConnected)
 {
+    /// <summary>4.7: who lights this device — "FANZi", "Its own app" or "Off" (see RgbDeviceOwnership).</summary>
+    public string OwnerLabel { get; init; } = "FANZi";
+
+    /// <summary>4.7: chip colour for <see cref="OwnerLabel"/>.</summary>
+    public string OwnerColor { get; init; } = "#22D3EE";
+
+    /// <summary>4.7: Windows Dynamic Lighting also lights this device (same USB VID/PID).</summary>
+    public bool SharedWithWindows { get; init; }
+
     /// <summary>Addressable zones within this device (never null).</summary>
     public IReadOnlyList<RgbZoneInfo> Zones { get; init; } = Array.Empty<RgbZoneInfo>();
 

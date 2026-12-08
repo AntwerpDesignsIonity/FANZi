@@ -97,7 +97,9 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
             IsControllerEnabled = true,
             IsGpuEnabled = true,
             IsMemoryEnabled = false,
-            IsStorageEnabled = false,
+            // 4.7: drive temperatures (NVMe / SSD / HDD) for the System monitor. Memory (SPD) stays off: reading DIMM
+            // sensors goes over the same SMBus the RAM lighting uses.
+            IsStorageEnabled = true,
             IsBatteryEnabled = false,
             IsNetworkEnabled = false,
             IsPsuEnabled = false,
@@ -316,6 +318,12 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
             // liquid-cooled PCs the fastest channel is the pump, and AI Auto-Fan then drove the pump with the fan curve.
             FanChannelSnapshot? cpuFan = SelectCpuCooling(fanSnapshots);
 
+            var coolerNames = _computer.Hardware.Where(h => h.HardwareType == HardwareType.Cooler).Select(h => h.Name)
+                .Concat(_computer.Hardware.SelectMany(h => h.SubHardware).Where(h => h.HardwareType == HardwareType.Cooler).Select(h => h.Name))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            CoolingLoopSnapshot? loop = BuildCoolingLoop(sensors, fanSnapshots);
+            List<SystemReadingSnapshot> systemReadings = BuildSystemReadings(sensors);
+
             List<CpuReadingSnapshot> cpuReadings = BuildCpuReadings(sensors);
             List<GpuReadingSnapshot> gpuReadings = BuildGpuReadings(sensors);
 
@@ -361,8 +369,49 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
                 cpuName,
                 gpuName,
                 gpuMemoryUsedMb,
-                gpuMemoryTotalMb);
+                gpuMemoryTotalMb)
+            {
+                CoolingLoop = loop,
+                CoolerNames = coolerNames,
+                SystemReadings = systemReadings,
+            };
         }
+    }
+
+    /// <summary>4.7: coolant temperature, flow and pump speed from a liquid cooler / fan controller (LibreHardwareMonitor "Cooler").</summary>
+    private static CoolingLoopSnapshot? BuildCoolingLoop(List<ISensor> sensors, List<FanChannelSnapshot> fans)
+    {
+        static bool IsCooler(ISensor s) => s.Hardware.HardwareType == HardwareType.Cooler
+            || s.Hardware.Parent?.HardwareType == HardwareType.Cooler;
+
+        var coolant = sensors.FirstOrDefault(s => s.SensorType == SensorType.Temperature && s.Value.HasValue
+            && (IsCooler(s) || s.Hardware.HardwareType is HardwareType.SuperIO or HardwareType.EmbeddedController)
+            && CoolingLoopNames.IsCoolantSensor(s.Name));
+        var flow = sensors.FirstOrDefault(s => s.SensorType == SensorType.Flow && s.Value.HasValue);
+        var pump = fans.FirstOrDefault(f => f.IsPump && f.SpeedRpm.HasValue);
+
+        if (coolant is null && flow is null && pump is null) return null;
+        string name = (coolant ?? flow)?.Hardware.Name ?? pump?.Name ?? "";
+        return new CoolingLoopSnapshot(name, coolant?.Value, pump?.SpeedRpm, flow?.Value, pump?.CurrentControlPercent);
+    }
+
+    /// <summary>4.7: drive and motherboard temperatures (not CPU / GPU, which have their own panels).</summary>
+    private static List<SystemReadingSnapshot> BuildSystemReadings(List<ISensor> sensors)
+    {
+        var list = new List<SystemReadingSnapshot>();
+        foreach (var s in sensors)
+        {
+            if (s.SensorType != SensorType.Temperature || s.Value is not float v || float.IsNaN(v) || v <= 0 || v > 150) continue;
+            var t = s.Hardware.HardwareType;
+            string? group = t == HardwareType.Storage ? "Storage"
+                : t is HardwareType.SuperIO or HardwareType.EmbeddedController or HardwareType.Motherboard ? "Motherboard"
+                : t == HardwareType.Cooler ? "Cooling"
+                : null;
+            if (group is null) continue;
+            if (group == "Motherboard" && (s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) || s.Name.StartsWith("Temperature #", StringComparison.OrdinalIgnoreCase))) continue;
+            list.Add(new SystemReadingSnapshot(group, s.Hardware.Name, s.Name, Math.Round(v, 1), "°C"));
+        }
+        return list.OrderBy(r => r.Group).ThenBy(r => r.Source).ThenBy(r => r.Name).Take(48).ToList();
     }
 
     public Task<SetFanControlResult> SetFanControlAsync(string channelId, double percent, CancellationToken cancellationToken = default)

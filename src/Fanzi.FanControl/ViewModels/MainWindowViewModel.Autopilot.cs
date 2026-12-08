@@ -175,6 +175,7 @@ public partial class MainWindowViewModel
     /// </summary>
     private async Task ApplyAutopilotAsync(AutopilotDecision decision, double? cpuFanPercent)
     {
+        if (_coolingEmergency) return; // 4.7: the cooling guard holds the fans at full speed
         var followers = FanChannels
             .Where(c => !c.IsPump && c.CanControl
                         && (c.Role == CoolingRole.SystemFan || c.Role == CoolingRole.CpuFan)

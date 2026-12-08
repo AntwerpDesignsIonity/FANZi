@@ -102,6 +102,14 @@ public sealed class OpenRgbService : IRgbService
     public string? LastDeviceQueryError { get; private set; }
 
     /// <inheritdoc />
+    private RgbDeviceOwnership _ownership = new();
+
+    /// <inheritdoc />
+    public void SetDeviceOwnership(RgbDeviceOwnership ownership) => _ownership = ownership ?? new RgbDeviceOwnership();
+
+    /// <summary>4.7: the user's owner choice for an OpenRGB device. Caller holds _lock.</summary>
+    private RgbDeviceOwner OwnerOf(OpenRGB.NET.Device d) => _ownership.Resolve(d.Name, d.Vendor, d.Location);
+
     public void SetSmbusHandsOff(bool handsOff, string ownerName)
     {
         SmbusHandsOff = handsOff;
@@ -304,6 +312,12 @@ public sealed class OpenRgbService : IRgbService
         for (int i = 0; i < devices.Length; i++)
         {
             var control = _controls[i];
+            // 4.7: a device the user left to its own app keeps its own mode — no Direct switch.
+            if (OwnerOf(devices[i]) == RgbDeviceOwner.Vendor)
+            {
+                unsupported++;
+                continue;
+            }
             switch (control.Kind)
             {
                 case RgbControlKind.ModeColor:
@@ -508,6 +522,13 @@ public sealed class OpenRgbService : IRgbService
     {
         var device  = _deviceCache![deviceIndex];
         var control = deviceIndex < _controls.Length ? _controls[deviceIndex] : RgbDeviceControl.None;
+
+        // 4.7 per-device owner: left to its own app → never written; off → black.
+        switch (OwnerOf(device))
+        {
+            case RgbDeviceOwner.Vendor: return;
+            case RgbDeviceOwner.Off: frame = new RgbColor[Math.Max(1, frame.Count)]; break;
+        }
 
         switch (control.Kind)
         {

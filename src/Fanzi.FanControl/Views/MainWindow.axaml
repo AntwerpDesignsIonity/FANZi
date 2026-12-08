@@ -827,6 +827,58 @@
                                 </Grid>
                                 <TextBlock x:Name="FanLockSummaryText" Text="{Binding FanLockSummary}" IsVisible="{Binding HasFanLockSummary}" Classes="muted" FontSize="11" TextWrapping="Wrap"/>
 
+                                <!-- 4.7: liquid cooling — pump guard, coolant / flow, cooler inventory -->
+                                <Border x:Name="CoolingGuardCard" Classes="card" Padding="20,14">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="Pump guard &amp; liquid cooling" FontSize="15" FontWeight="Black" Foreground="#E8F0FF"/>
+                                                <TextBlock x:Name="PumpGuardStatusText" Text="{Binding PumpGuardStatus}" Foreground="{Binding PumpGuardColor}" FontSize="11.5" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <Button x:Name="ScanCoolersButton" Grid.Column="1" Content="Scan coolers" Command="{Binding ScanCoolersCommand}" Padding="12,5" VerticalAlignment="Top"
+                                                    ToolTip.Tip="List the liquid coolers and pump controllers in this PC and whether FANZi drives them"/>
+                                        </Grid>
+                                        <Grid x:Name="CoolingLoopTiles" ColumnDefinitions="*,*,*" ColumnSpacing="10" IsVisible="{Binding HasCoolingLoop}">
+                                            <Border Classes="tile" Padding="12,8">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="COOLANT" Classes="muted" FontSize="10" FontWeight="Black"/>
+                                                    <TextBlock x:Name="CoolantText" Text="{Binding CoolantText}" FontSize="20" FontWeight="Black" Foreground="{Binding CoolantColor}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="1" Classes="tile" Padding="12,8">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="PUMP" Classes="muted" FontSize="10" FontWeight="Black"/>
+                                                    <TextBlock Text="{Binding LoopPumpText}" FontSize="20" FontWeight="Black" Foreground="#A78BFA"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="2" Classes="tile" Padding="12,8">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="FLOW" Classes="muted" FontSize="10" FontWeight="Black"/>
+                                                    <TextBlock Text="{Binding FlowText}" FontSize="20" FontWeight="Black" Foreground="#34D399"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="{Binding CoolingLoopTitle}" Classes="muted" FontSize="11" IsVisible="{Binding HasCoolingLoop}"/>
+                                        <TextBlock x:Name="CoolerInventoryStatusText" Text="{Binding CoolerInventoryStatus}" Classes="muted" FontSize="11" TextWrapping="Wrap"/>
+                                        <ItemsControl x:Name="CoolerInventoryList" ItemsSource="{Binding CoolerInventory}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="services:CoolerEntry">
+                                                    <Border Classes="tile" Padding="10,6" Margin="0,0,0,6">
+                                                        <StackPanel Spacing="1">
+                                                            <TextBlock FontSize="12" Foreground="#E8F0FF" FontWeight="SemiBold">
+                                                                <Run Text="{Binding Name}"/><Run Text="  ·  "/><Run Text="{Binding Support}" Foreground="#A5F3FC"/>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding Note}" Classes="muted" FontSize="11" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Classes="muted" FontSize="10.5" TextWrapping="Wrap"
+                                                   Text="If a pump that was running stops, the coolant passes 50 °C or the flow drops, FANZi sets every fan it controls to full speed, pauses AI Auto-Fan and Autopilot, and alerts you until the loop is back to normal."/>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- 4.4: BIOS fan control — motherboard headers follow the BIOS Smart Fan settings -->
                                 <Border x:Name="BiosFanControlCard" Classes="card" Padding="20,14">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -1014,6 +1066,31 @@
                                 </DataTemplate>
                             </ScrollViewer.Resources>
                             <StackPanel Spacing="12" Margin="0,12,12,12">
+
+                            <!-- 4.7: System monitor — drives, motherboard / VRM / chipset, cooler temperatures -->
+                            <Border Classes="card" Padding="18,16" x:Name="SystemMonitorCard" IsVisible="{Binding HasSystemReadings}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="System monitor" FontSize="15" FontWeight="Black" Foreground="#E8F0FF"/>
+                                    <ItemsControl x:Name="SystemReadingsList" ItemsSource="{Binding SystemReadings}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SystemReadingRow">
+                                                <Border Classes="tile" Padding="10,6" Margin="0,0,8,8" Width="250">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                        <StackPanel Spacing="1">
+                                                            <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock FontSize="10.5" Classes="muted" TextTrimming="CharacterEllipsis">
+                                                                <Run Text="{Binding Group}"/><Run Text=" · "/><Run Text="{Binding Source}"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="14" FontWeight="Black" Foreground="{Binding Color}" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
 
                             <!-- Heatmap: per-core CPU tiles + CPU-wide sensors, GPU sensors -->
                             <Border Classes="card" Padding="18,16" x:Name="SensorHeatmapCard">
