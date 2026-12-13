@@ -15,7 +15,7 @@
         Title="FANZi IO-nity — AI Thermal Intelligence &amp; RGB | Ionity Global"
         MinWidth="1100"
         MinHeight="780"
-        Background="#050A12"
+        Background="#04070E"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="38"
         ExtendClientAreaChromeHints="NoChrome"
@@ -28,29 +28,69 @@
     </Design.DataContext>
 
     <Panel>
+        <!-- ═══════════════ AMBIENT STUDIO BACKDROP ═══════════════ -->
+        <!-- Subtle multi-point sapphire / violet / cyan atmosphere + precision micro-dot telemetry grid -->
+        <Border Background="{StaticResource CanvasAuraPrimary}" IsHitTestVisible="False" ZIndex="0"/>
+        <Border Background="{StaticResource CanvasAuraSecondary}" IsHitTestVisible="False" ZIndex="0"/>
+        <Border Background="{StaticResource CanvasAuraCenter}" IsHitTestVisible="False" ZIndex="0"/>
+        <Border IsHitTestVisible="False" ZIndex="0" Opacity="0.32">
+            <Border.Background>
+                <DrawingBrush TileMode="Tile" SourceRect="0,0,28,28" DestinationRect="0,0,28,28">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing Brush="#2460A5FA">
+                            <GeometryDrawing.Geometry>
+                                <EllipseGeometry Center="14,14" RadiusX="0.85" RadiusY="0.85"/>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
+        </Border>
+        <!-- Faded IONITY ambient background watermarks -->
+        <Image Source="/Assets/Icons/ionity-fans.png" Width="460" Height="460"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-70,-70"
+               Opacity="0.065" IsHitTestVisible="False" ZIndex="0"
+               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+        <Image Source="/Assets/Icons/ionity-aedi.png" Width="340" Height="340"
+               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-65,24,0,0"
+               Opacity="0.05" IsHitTestVisible="False" ZIndex="0"
+               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+
         <!-- ═══════════════ CUSTOM TITLEBAR ═══════════════ -->
-        <Border x:Name="TitleBar" Height="38" VerticalAlignment="Top" ZIndex="200" Background="#050A12" IsHitTestVisible="True">
+        <Border x:Name="TitleBar" Height="38" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#F2081020" Offset="0"/>
+                    <GradientStop Color="#EE050A14" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Panel>
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="14,0" VerticalAlignment="Center">
                     <!-- Logo with a soft blurred radial glow behind it -->
                     <Panel Width="22" Height="22" VerticalAlignment="Center">
-                        <Ellipse Width="30" Height="30" Margin="-4" Fill="{StaticResource LogoGlow}" Opacity="0.8"
+                        <Ellipse Width="32" Height="32" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.85"
                                  IsHitTestVisible="False" Effect="blur(6)"/>
-                        <Image Source="/Assets/ionity-logo.png" Width="20" Height="20" Opacity="0.95"/>
+                        <Image Source="/Assets/ionity-logo.png" Width="20" Height="20" Opacity="0.98"/>
                     </Panel>
-                    <TextBlock Text="FANZi IO-nity" FontSize="12" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="10" Foreground="#3A5070" VerticalAlignment="Center"/>
+                    <TextBlock Text="FANZi IO-nity" FontSize="12.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
+                    <Border CornerRadius="6" Background="#121E36" BorderBrush="#233960" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC8"/>
+                    </Border>
                     <!-- Shown only when a newer release is published; jumps to Settings → Updates -->
                     <Button x:Name="UpdateBadge" IsVisible="{Binding IsUpdateAvailable}" Command="{Binding ShowUpdatesCommand}"
                             ToolTip.Tip="{Binding UpdateTooltip}" Content="{Binding UpdateBadgeText}"
-                            Background="#3366FF" Foreground="#FFFFFF" FontSize="10" FontWeight="SemiBold"
+                            Classes="primary" FontSize="10" FontWeight="SemiBold"
                             Padding="8,2" CornerRadius="9" VerticalAlignment="Center" Cursor="Hand"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="AI Thermal Intelligence" FontSize="11" Foreground="#3A5070" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Classes="live-beacon" Width="5" Height="5" Fill="#38BDF8" VerticalAlignment="Center"/>
+                    <TextBlock Text="AI THERMAL INTELLIGENCE" FontSize="10" FontWeight="Bold" LetterSpacing="2" Foreground="#4E7099" VerticalAlignment="Center"/>
+                </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="0,0,4,0" VerticalAlignment="Center">
                     <!-- 4.1: names the colour of the running thermal frame (blue cold · green stable · red hot) -->
                     <Border x:Name="ThermalFrameChip" IsVisible="{Binding ThermalFrameEnabled}"
-                            CornerRadius="9" Padding="8,2" Margin="0,0,12,0" BorderThickness="1" VerticalAlignment="Center"
+                            CornerRadius="10" Padding="9,3" Margin="0,0,10,0" BorderThickness="1" VerticalAlignment="Center"
                             Background="{Binding FrameTemperatureValue, Converter={x:Static conv:ThermalFrameColorConverter.Instance}, ConverterParameter=soft}"
                             BorderBrush="{Binding FrameTemperatureValue, Converter={x:Static conv:ThermalFrameColorConverter.Instance}, ConverterParameter=edge}"
                             ToolTip.Tip="{Binding FrameTemperatureTooltip}">
@@ -61,9 +101,9 @@
                             </Transitions>
                         </Border.Transitions>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                            <Ellipse Classes="live-beacon" Width="7" Height="7" VerticalAlignment="Center"
                                      Fill="{Binding FrameTemperatureValue, Converter={x:Static conv:ThermalFrameColorConverter.Instance}}"/>
-                            <TextBlock x:Name="ThermalFrameChipText" Text="{Binding FrameTemperatureText}" FontSize="10" FontWeight="Bold"
+                            <TextBlock x:Name="ThermalFrameChipText" Text="{Binding FrameTemperatureText}" FontSize="10" FontWeight="Black"
                                        Foreground="{Binding FrameTemperatureValue, Converter={x:Static conv:ThermalFrameColorConverter.Instance}}"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
@@ -71,25 +111,28 @@
                     <!-- v4: one-click mini overlay (also Ctrl+O, tray menu and Settings → Overlay Studio) -->
                     <Button x:Name="OverlayTitleButton" Command="{Binding ToggleMiniOverlayCommand}"
                             Classes="title-overlay" Classes.active="{Binding MiniOverlayVisible}"
-                            Padding="10,4" CornerRadius="8" Margin="0,0,6,0" VerticalAlignment="Center"
+                            Padding="10,4" CornerRadius="9" Margin="0,0,6,0" VerticalAlignment="Center"
                             ToolTip.Tip="Show / hide the mini overlay (Ctrl+O) — right-click it to customise"
                             AutomationProperties.Name="Toggle the mini overlay">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="▣" FontSize="12" FontWeight="Black" VerticalAlignment="Center"/>
+                            <TextBlock Text="▣" FontSize="11" FontWeight="Black" VerticalAlignment="Center"/>
                             <TextBlock Text="Overlay" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <!-- Window Controls -->
-                    <Button x:Name="HelpButton" Content="?" Command="{Binding ToggleHelpCommand}" Background="Transparent" Foreground="#5A7FA8" FontSize="13" FontWeight="Black" Padding="12,6" CornerRadius="6"
+                    <Button x:Name="HelpButton" Content="?" Command="{Binding ToggleHelpCommand}" Classes="win-ctrl" FontSize="13" FontWeight="Black"
                             ToolTip.Tip="Help &amp; keyboard shortcuts (F1)" AutomationProperties.Name="Help and keyboard shortcuts"/>
-                    <Button x:Name="MinimizeButton" Content="─" Background="Transparent" Foreground="#5A7FA8" FontSize="14" FontWeight="Bold" Padding="12,6" CornerRadius="6" ToolTip.Tip="Minimize"
+                    <Button x:Name="MinimizeButton" Content="─" Classes="win-ctrl" FontSize="14" FontWeight="Bold" ToolTip.Tip="Minimize"
                             AutomationProperties.Name="Minimize window"/>
-                    <Button x:Name="MaximizeButton" Content="□" Background="Transparent" Foreground="#5A7FA8" FontSize="13" FontWeight="Bold" Padding="12,6" CornerRadius="6" ToolTip.Tip="Maximize"
+                    <Button x:Name="MaximizeButton" Content="□" Classes="win-ctrl" FontSize="13" FontWeight="Bold" ToolTip.Tip="Maximize"
                             AutomationProperties.Name="Maximize or restore window"/>
-                    <Button x:Name="CloseButton" Content="✕" Background="Transparent" Foreground="#EF4444" FontSize="13" FontWeight="Bold" Padding="12,6" CornerRadius="6" ToolTip.Tip="Close"
+                    <Button x:Name="CloseButton" Content="✕" Classes="win-ctrl close" FontSize="13" FontWeight="Bold" ToolTip.Tip="Close"
                             AutomationProperties.Name="Close window"/>
                 </StackPanel>
             </Grid>
+            <!-- Luminous hairline separator beneath the title bar -->
+            <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource TitleDividerGradient}" IsHitTestVisible="False"/>
+            </Panel>
         </Border>
 
         <!-- ═══════════════ LOADER OVERLAY ═══════════════ -->
@@ -259,8 +302,11 @@
                 <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}">
 
                     <!-- ══ TAB: DASHBOARD ═══════════════════════════ -->
-                    <TabItem Header="Dashboard">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TabItem Header="Dashboard"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-dashboard.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
                                 <!-- Anomaly Alert -->
@@ -286,11 +332,20 @@
                                 </Border>
 
                                 <!-- 4.6 AEDi Autopilot: one switch + one choice instead of profiles, curves and sliders -->
-                                <Border x:Name="AutopilotCard" Classes="card" Padding="20,14">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                                        <Border Grid.Column="0" CornerRadius="8" Background="#0A1A10" Padding="10,5" VerticalAlignment="Center">
-                                            <TextBlock Text="AUTOPILOT" FontSize="11" FontWeight="Black" Foreground="#34D399"/>
-                                        </Border>
+                                <Border x:Name="AutopilotCard" Classes="card autopilot-card" Padding="20,14" ClipToBounds="True">
+                                    <Panel>
+                                        <Image Source="/Assets/Icons/ionity-autopilot.png" Width="116" Height="116"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-24,180,-24"
+                                               Opacity="0.075" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                                            <Border Grid.Column="0" CornerRadius="10" Background="#0A2419" BorderBrush="#1C6E4E" BorderThickness="1"
+                                                    Padding="9,5" VerticalAlignment="Center" BoxShadow="0 0 14 0 #2610B981">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Image Source="/Assets/Icons/ionity-autopilot.png" Width="18" Height="18" VerticalAlignment="Center"
+                                                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                    <TextBlock Text="AUTOPILOT" FontSize="11" FontWeight="Black" LetterSpacing="1" Foreground="#34D399" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
                                         <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                             <TextBlock x:Name="AutopilotHeadlineText" Text="{Binding AutopilotHeadline}" Classes="h2"/>
                                             <TextBlock x:Name="AutopilotDetailText" Text="{Binding AutopilotDetail}" Classes="muted" FontSize="11" TextWrapping="Wrap"/>
@@ -302,32 +357,48 @@
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                                                <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Quiet" IsChecked="{Binding IsAutopilotQuiet}"
-                                                             ToolTip.Tip="Noise first: fans stay low and ramp only when they have to" AutomationProperties.Name="Autopilot goal: quiet"/>
-                                                <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Balanced" IsChecked="{Binding IsAutopilotBalanced}"
-                                                             ToolTip.Tip="Quiet at the desk, firm cooling under load" AutomationProperties.Name="Autopilot goal: balanced"/>
-                                                <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Cool" IsChecked="{Binding IsAutopilotCool}"
-                                                             ToolTip.Tip="Temperature first: fans ramp early" AutomationProperties.Name="Autopilot goal: cool"/>
-                                                <ToggleSwitch x:Name="AutopilotSwitch" IsChecked="{Binding AutopilotEnabled}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                                <Border CornerRadius="12" Background="#88060E1C" BorderBrush="#192B4A" BorderThickness="1" Padding="3">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Quiet" IsChecked="{Binding IsAutopilotQuiet}"
+                                                                     ToolTip.Tip="Noise first: fans stay low and ramp only when they have to" AutomationProperties.Name="Autopilot goal: quiet"/>
+                                                        <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Balanced" IsChecked="{Binding IsAutopilotBalanced}"
+                                                                     ToolTip.Tip="Quiet at the desk, firm cooling under load" AutomationProperties.Name="Autopilot goal: balanced"/>
+                                                        <RadioButton Classes="segment" GroupName="AutopilotGoal" Content="Cool" IsChecked="{Binding IsAutopilotCool}"
+                                                                     ToolTip.Tip="Temperature first: fans ramp early" AutomationProperties.Name="Autopilot goal: cool"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <ToggleSwitch x:Name="AutopilotSwitch" IsChecked="{Binding AutopilotEnabled}" VerticalAlignment="Center" Margin="4,0,0,0"
                                                               OnContent="On" OffContent="Off" AutomationProperties.Name="AEDi Autopilot"
                                                               ToolTip.Tip="AEDi sets the CPU fan and system fans for what the PC is doing. It never drives a pump, and it leaves BIOS-owned headers alone."/>
                                             </StackPanel>
                                             <CheckBox Content="Quiet hours 22:00 – 07:00" IsChecked="{Binding AutopilotQuietHours}" FontSize="11" HorizontalAlignment="Right"
                                                       ToolTip.Tip="At night Autopilot uses the Silent curve unless a game or heavy work is running"/>
                                         </StackPanel>
-                                    </Grid>
+                                        </Grid>
+                                    </Panel>
                                 </Border>
 
                                 <!-- IO-nity AI HERO: health gauge · CPU/GPU gauges · Game Mode + AI Coach -->
-                                <Border CornerRadius="20" BorderThickness="1.5"
+                                <Border CornerRadius="22" BorderThickness="1.5"
                                         BorderBrush="{StaticResource AccentGradientSoft}"
                                         Background="{StaticResource HeroBackground}"
-                                        BoxShadow="0 0 48 4 #2E2563EB, inset 0 1 0 0 #1AFFFFFF">
-                                    <Panel>
-                                        <!-- Radial glow layers over the linear navy base -->
-                                        <Border CornerRadius="20" Background="{StaticResource HeroGlow}" IsHitTestVisible="False"/>
-                                        <Border CornerRadius="20" Background="{StaticResource HeroGlowSecondary}" IsHitTestVisible="False"/>
+                                        BoxShadow="0 12 48 4 #382563EB, inset 0 1 0 0 #33FFFFFF">
+                                    <Panel ClipToBounds="True">
+                                        <!-- Radial studio lighting + top specular sheen + faded IONITY telemetry watermark -->
+                                        <Border CornerRadius="22" Background="{StaticResource HeroGlow}" IsHitTestVisible="False"/>
+                                        <Border CornerRadius="22" Background="{StaticResource HeroGlowSecondary}" IsHitTestVisible="False"/>
+                                        <Image Source="/Assets/Icons/ionity-dashboard.png" Width="210" Height="210"
+                                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-35,-45"
+                                               Opacity="0.055" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                        <Border CornerRadius="22" IsHitTestVisible="False" VerticalAlignment="Top" Height="70">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                    <GradientStop Color="#14FFFFFF" Offset="0"/>
+                                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
 
                                         <Grid ColumnDefinitions="1.1*,2*,1.3*" ColumnSpacing="20" Margin="24,20">
 
@@ -380,31 +451,43 @@
                                             <!-- RIGHT: compact Game Mode + AI Coach cards -->
                                             <StackPanel Grid.Column="2" Spacing="12" VerticalAlignment="Center">
 
-                                                <Border Classes="tile" Background="#B30A1422" Padding="14,12">
+                                                <Border Classes="tile" Background="#CC091326" Padding="14,12">
                                                     <StackPanel Spacing="6">
-                                                        <TextBlock Text="GAME MODE AI" Classes="label-caps" TextTrimming="CharacterEllipsis"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <Image Source="/Assets/Icons/ionity-bench.png" Width="22" Height="22" VerticalAlignment="Center"
+                                                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                            <TextBlock Text="GAME MODE AI" Classes="label-caps" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
                                                         <!-- Short static title (never trims); the game name + session length wrap on the line below -->
                                                         <TextBlock x:Name="GameModeTitleText" Text="{Binding GameModeTitle}"
-                                                                   FontSize="15" FontWeight="Black" Foreground="#22C55E"
+                                                                   FontSize="15" FontWeight="Black" Foreground="#34D399"
                                                                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GameModeStatus}"/>
                                                         <TextBlock x:Name="GameModeDetailText" Text="{Binding GameModeDetail}" FontSize="11" Classes="muted"
                                                                    IsVisible="{Binding IsGameMode}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                                                                    ToolTip.Tip="{Binding GameModeStatus}"/>
-                                                        <Border IsVisible="{Binding IsGameMode}" Classes="pill" HorizontalAlignment="Left"
-                                                                Background="#064E3B" BorderBrush="#166534">
-                                                            <TextBlock Text="🎮 Gaming profile active" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
+                                                        <Border IsVisible="{Binding IsGameMode}" Classes="pill success" HorizontalAlignment="Left">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <Ellipse Classes="live-beacon" Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center"/>
+                                                                <TextBlock Text="Gaming profile active" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
+                                                            </StackPanel>
                                                         </Border>
                                                         <Border IsVisible="{Binding !IsGameMode}" Classes="pill" HorizontalAlignment="Left">
-                                                            <!-- The title already says "Desktop mode"; the pill states why -->
-                                                            <TextBlock Text="🖥️ No game detected" FontSize="11" FontWeight="Bold" Foreground="#5A7FA8"/>
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <Ellipse Width="6" Height="6" Fill="#5A7FA8" VerticalAlignment="Center"/>
+                                                                <TextBlock Text="No game detected" FontSize="11" FontWeight="Bold" Foreground="#7A9EC6"/>
+                                                            </StackPanel>
                                                         </Border>
                                                     </StackPanel>
                                                 </Border>
 
-                                                <Border Classes="tile" Background="#B30A1422" Padding="14,12">
+                                                <Border Classes="tile" Background="#CC091326" Padding="14,12">
                                                     <StackPanel Spacing="8">
-                                                        <TextBlock Text="AI THERMAL COACH" Classes="label-caps" TextTrimming="CharacterEllipsis"/>
-                                                        <Border Classes="pill" HorizontalAlignment="Left" Background="#0A1A10" BorderBrush="#166534" Padding="8,2">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <Image Source="/Assets/Icons/ionity-aedi.png" Width="22" Height="22" VerticalAlignment="Center"
+                                                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                            <TextBlock Text="AI THERMAL COACH" Classes="label-caps" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                        <Border Classes="pill success" HorizontalAlignment="Left" Padding="8,2">
                                                             <TextBlock Text="{Binding AiStatus}" FontSize="10" FontWeight="Black" Foreground="#34D399"/>
                                                         </Border>
                                                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
@@ -429,24 +512,32 @@
                                 <!-- Coach Recommendations -->
                                 <Border IsVisible="{Binding HasCoachRecommendations}" Classes="tile" BorderBrush="{StaticResource CardBorderGradient}" Padding="16,10">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="🧠 AI COACH RECOMMENDATIONS" Classes="label-caps"/>
-                                        <TextBlock Text="{Binding CoachRecommendations}" FontSize="11" Foreground="#A0C0E0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="AI COACH RECOMMENDATIONS" Classes="label-caps"/>
+                                        <TextBlock Text="{Binding CoachRecommendations}" FontSize="11" Foreground="#A6C4E6" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- 4.4 AEDi: Cooling Fingerprint (predictive cooling maintenance) | Self-Doctor (auto-debugging) -->
                                 <Grid x:Name="AediCards" ColumnDefinitions="*,*" ColumnSpacing="14">
-                                    <Border x:Name="CoolingFingerprintCard" Grid.Column="0" Classes="tile" BorderBrush="{StaticResource CardBorderGradient}" Padding="16,12">
-                                        <StackPanel Spacing="8">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <TextBlock Text="🧬 AEDi COOLING FINGERPRINT" Classes="label-caps" VerticalAlignment="Center"
-                                                           ToolTip.Tip="AEDi learns your cooler's thermal resistance (°C per CPU watt) and forecasts when dust or ageing paste needs attention."/>
-                                                <Border Grid.Column="1" Classes="pill" Padding="8,2" BorderBrush="{Binding CoolingStateColor}">
+                                    <Border x:Name="CoolingFingerprintCard" Grid.Column="0" Classes="card" Padding="18,14" ClipToBounds="True">
+                                        <Panel>
+                                            <Image Source="/Assets/Icons/ionity-fans.png" Width="116" Height="116"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-24,-28"
+                                                   Opacity="0.075" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <StackPanel Spacing="9">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                                                ToolTip.Tip="AEDi learns your cooler's thermal resistance (°C per CPU watt) and forecasts when dust or ageing paste needs attention.">
+                                                        <Image Source="/Assets/Icons/ionity-fans.png" Width="22" Height="22" VerticalAlignment="Center"
+                                                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                        <TextBlock Text="AEDi COOLING FINGERPRINT" Classes="label-caps" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                <Border Grid.Column="1" Classes="pill" Padding="9,2" BorderBrush="{Binding CoolingStateColor}">
                                                     <TextBlock Text="{Binding CoolingStateLabel}" FontSize="10" FontWeight="Black" Foreground="{Binding CoolingStateColor}"/>
                                                 </Border>
                                             </Grid>
-                                            <TextBlock x:Name="CoolingHeadlineText" Text="{Binding CoolingHeadline}" FontSize="15" FontWeight="Black" Foreground="#E8F0FF" TextWrapping="Wrap"/>
-                                            <ProgressBar Minimum="0" Maximum="110" Value="{Binding CoolingEfficiencyValue}" Height="6" CornerRadius="3" Foreground="{Binding CoolingStateColor}"/>
+                                            <TextBlock x:Name="CoolingHeadlineText" Text="{Binding CoolingHeadline}" FontSize="15" FontWeight="Black" Foreground="#F0F6FF" TextWrapping="Wrap"/>
+                                            <ProgressBar Minimum="0" Maximum="110" Value="{Binding CoolingEfficiencyValue}" Height="6" CornerRadius="3" Foreground="{Binding CoolingStateColor}" Background="#15243E"/>
                                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                                                 <StackPanel Grid.Column="0" Spacing="1">
                                                     <TextBlock Text="EFFICIENCY" Classes="label-caps" FontSize="9"/>
@@ -461,38 +552,48 @@
                                                     <TextBlock Text="{Binding CoolingForecast}" FontSize="13" FontWeight="Black" Foreground="#FBBF24" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                             </Grid>
-                                            <TextBlock Text="{Binding CoolingDetail}" FontSize="11" Foreground="#A0C0E0" TextWrapping="Wrap"/>
-                                            <Button Content="Re-learn (new cooler / repaste)" Command="{Binding RelearnCoolingCommand}" Padding="10,3" FontSize="10" HorizontalAlignment="Left"
+                                            <TextBlock Text="{Binding CoolingDetail}" FontSize="11" Foreground="#98B8DC" TextWrapping="Wrap"/>
+                                            <Button Content="Re-learn (new cooler / repaste)" Command="{Binding RelearnCoolingCommand}" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"
                                                     ToolTip.Tip="Forget the learned fingerprint and learn this cooler again"/>
-                                        </StackPanel>
+                                            </StackPanel>
+                                        </Panel>
                                     </Border>
-                                    <Border x:Name="SelfDoctorCard" Grid.Column="1" Classes="tile" BorderBrush="{StaticResource CardBorderGradient}" Padding="16,12">
-                                        <StackPanel Spacing="8">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <TextBlock Text="⚕ AEDi SELF-DOCTOR" Classes="label-caps" VerticalAlignment="Center"
-                                                           ToolTip.Tip="Auto-debugging: every 30 s FANZi checks its sensors, fans, RGB link, MAXSUN service, memory, responsiveness and error log, and repairs what it safely can."/>
-                                                <Border Grid.Column="1" Classes="pill" Padding="8,2">
+                                    <Border x:Name="SelfDoctorCard" Grid.Column="1" Classes="card" Padding="18,14" ClipToBounds="True">
+                                        <Panel>
+                                            <Image Source="/Assets/Icons/ionity-aedi.png" Width="116" Height="116"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-24,-28"
+                                                   Opacity="0.075" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <StackPanel Spacing="9">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                                                ToolTip.Tip="Auto-debugging: every 30 s FANZi checks its sensors, fans, RGB link, MAXSUN service, memory, responsiveness and error log, and repairs what it safely can.">
+                                                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="22" Height="22" VerticalAlignment="Center"
+                                                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                        <TextBlock Text="AEDi SELF-DOCTOR" Classes="label-caps" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                <Border Grid.Column="1" Classes="pill info" Padding="9,2">
                                                     <TextBlock Text="{Binding DoctorFixesLabel}" FontSize="10" FontWeight="Black" Foreground="#60A5FA"/>
                                                 </Border>
                                             </Grid>
-                                            <TextBlock Text="{Binding DoctorSummary}" FontSize="13" FontWeight="Bold" Foreground="#E8F0FF" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DoctorSummary}" FontSize="13.5" FontWeight="Bold" Foreground="#F0F6FF" TextWrapping="Wrap"/>
                                             <ItemsControl ItemsSource="{Binding DoctorChecks}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="services:DoctorCheck">
                                                         <Grid ColumnDefinitions="18,Auto,*" ColumnSpacing="6" Margin="0,1" ToolTip.Tip="{Binding Detail}">
                                                             <TextBlock Text="{Binding Icon}" FontWeight="Black" Foreground="{Binding Color}" FontSize="12"/>
-                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" FontWeight="Bold" Foreground="#C8D8F0"/>
-                                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="11" Foreground="#7A9AC0" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" FontWeight="Bold" Foreground="#D4E4FA"/>
+                                                            <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="11" Foreground="#7EA0C6" TextTrimming="CharacterEllipsis"/>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <Button Content="Run checks now" Command="{Binding RunDoctorCommand}" Padding="10,3" FontSize="10"/>
-                                                <Button Content="Save diagnostics" Command="{Binding SaveDiagnosticsCommand}" Padding="10,3" FontSize="10"
+                                                <Button Content="Run checks now" Command="{Binding RunDoctorCommand}" Padding="10,4" FontSize="10.5"/>
+                                                <Button Content="Save diagnostics" Command="{Binding SaveDiagnosticsCommand}" Classes="ghost" Padding="10,4" FontSize="10.5"
                                                         ToolTip.Tip="Zip logs, crash logs, redacted settings and the Self-Doctor report to Documents\FANZi\Diagnostics"/>
                                             </StackPanel>
-                                        </StackPanel>
+                                            </StackPanel>
+                                        </Panel>
                                     </Border>
                                 </Grid>
 
@@ -506,11 +607,13 @@
                                                 <RowDefinition Height="Auto" SharedSizeGroup="HwTemps"/>
                                                 <RowDefinition Height="Auto" SharedSizeGroup="HwStats"/>
                                             </Grid.RowDefinitions>
-                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                                <Border Classes="hw-badge cpu" VerticalAlignment="Center">
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                                <Image Grid.Column="0" Source="/Assets/Icons/ionity-cpu.png" Width="30" Height="30" VerticalAlignment="Center"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                <Border Grid.Column="1" Classes="hw-badge cpu" VerticalAlignment="Center">
                                                     <TextBlock Text="CPU"/>
                                                 </Border>
-                                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
                                                     <!-- Wraps to 2 lines so long model names stay readable at MinWidth; full name in the tooltip -->
                                                     <TextBlock x:Name="CpuPackageNameText" Text="{Binding CpuName}" Classes="hw-name"
                                                                TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CpuName}"/>
@@ -623,11 +726,13 @@
                                                 <RowDefinition Height="Auto" SharedSizeGroup="HwTemps"/>
                                                 <RowDefinition Height="Auto" SharedSizeGroup="HwStats"/>
                                             </Grid.RowDefinitions>
-                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                                <Border Classes="hw-badge gpu" VerticalAlignment="Center">
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                                <Image Grid.Column="0" Source="/Assets/Icons/ionity-gpu.png" Width="30" Height="30" VerticalAlignment="Center"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                <Border Grid.Column="1" Classes="hw-badge gpu" VerticalAlignment="Center">
                                                     <TextBlock Text="GPU"/>
                                                 </Border>
-                                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
                                                     <!-- Wraps to 2 lines so long model names stay readable at MinWidth; full name in the tooltip -->
                                                     <TextBlock x:Name="GpuTempNameText" Text="{Binding GpuName}" Classes="hw-name"
                                                                TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GpuName}"/>
@@ -804,23 +909,37 @@
 
                             </StackPanel>
                         </ScrollViewer>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: FAN CONTROL ═══════════════════════ -->
-                    <TabItem Header="Fans">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TabItem Header="Fans"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-fans.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-fans.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="12" Margin="0,12,12,12">
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Fan &amp; Pump Channels" FontSize="20" FontWeight="Black" Foreground="#E8F0FF"/>
-                                        <TextBlock Text="{Binding FanCountLabel}" Foreground="#4A6A8F" FontSize="12"/>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <Image Source="/Assets/Icons/ionity-fans.png" Width="28" Height="28" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Fan &amp; Pump Channels" FontSize="20" FontWeight="Black" Foreground="#E8F0FF"/>
+                                            <TextBlock Text="{Binding FanCountLabel}" Foreground="#4A6A8F" FontSize="12"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <Button x:Name="ApplyAllFansButton" Content="Apply all" Classes="primary" Command="{Binding ApplyAllFansCommand}" Padding="12,5" FontSize="11"
-                                                ToolTip.Tip="Send every row's target in one go. Pumps and BIOS-controlled headers are skipped."/>
-                                        <Button x:Name="AllFansAutoButton" Content="All to Auto" Command="{Binding AllFansAutoCommand}" Padding="12,5" FontSize="11"
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Button x:Name="UnlockAllFansButton" Content="🔓 Unlock All Fans" Classes="primary" Command="{Binding UnlockAllFansCommand}"
+                                                IsVisible="{Binding UseBiosFanControl}" Padding="11,5" FontSize="11" FontWeight="Bold"
+                                                ToolTip.Tip="Turns off BIOS fan lock so every controllable motherboard, GPU, and controller fan slider is immediately changeable"/>
+                                        <Border CornerRadius="8" Background="#0A2419" BorderBrush="#1C6E4E" BorderThickness="1" Padding="9,4" VerticalAlignment="Center"
+                                                IsVisible="{Binding !UseBiosFanControl}">
+                                            <TextBlock Text="● All Fans Unlocked" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                                        </Border>
+                                        <Button x:Name="ApplyAllFansButton" Content="Apply all" Classes="primary" Command="{Binding ApplyAllFansCommand}" Padding="11,5" FontSize="11"
+                                                ToolTip.Tip="Send every row's target in one go. Pumps stay protected unless unlocked."/>
+                                        <Button x:Name="AllFansAutoButton" Content="All to Auto" Command="{Binding AllFansAutoCommand}" Padding="10,5" FontSize="11"
                                                 ToolTip.Tip="Hand every channel back to automatic / BIOS control"/>
-                                        <TextBlock Text="AI Auto-Fan:" FontSize="11" Foreground="#5A7FA8" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        <TextBlock Text="AI Auto-Fan:" FontSize="11" Foreground="#5A7FA8" VerticalAlignment="Center" Margin="4,0,0,0"/>
                                         <ToggleSwitch IsChecked="{Binding AiAutoFanEnabled}" VerticalAlignment="Center"
                                                       ToolTip.Tip="AEDi drives the CPU fan from the curve below. It never drives a pump."/>
                                     </StackPanel>
@@ -1046,11 +1165,15 @@
                                 </ItemsControl>
                             </StackPanel>
                         </ScrollViewer>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: SENSORS ═══════════════════════════ -->
-                    <TabItem Header="Sensors">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TabItem Header="Sensors"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-sensors.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-sensors.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ScrollViewer.Resources>
                                 <!-- Heatmap tile: colours come from TemperatureColorScale (°C or load %) and animate via the theme's BrushTransitions -->
                                 <DataTemplate x:Key="HeatTileTemplate" x:DataType="vm:SensorTileViewModel">
@@ -1193,45 +1316,72 @@
                             </Grid>
                             </StackPanel>
                         </ScrollViewer>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: RGB ════════════════════════════════ -->
-                    <TabItem Header="RGB">
-                        <views:RgbControlView DataContext="{Binding RgbControl}" Margin="0,12,0,0"/>
+                    <TabItem Header="RGB"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-rgb.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-rgb.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <views:RgbControlView DataContext="{Binding RgbControl}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: TASK MANAGER ══════════════════════ -->
-                    <TabItem Header="Tasks" IsVisible="{Binding ShowTaskManagerTab}">
-                        <views:TaskManagerView DataContext="{Binding TaskManagerVm}" Margin="0,12,0,0"/>
+                    <TabItem Header="Tasks" IsVisible="{Binding ShowTaskManagerTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-tasks.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <views:TaskManagerView DataContext="{Binding TaskManagerVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: NETWORK MANAGER ═══════════════════ -->
-                    <TabItem Header="Network" IsVisible="{Binding ShowNetworkManagerTab}">
-                        <views:NetworkManagerView DataContext="{Binding NetworkManagerVm}" Margin="0,12,0,0"/>
+                    <TabItem Header="Network" IsVisible="{Binding ShowNetworkManagerTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-network.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-network.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <views:NetworkManagerView DataContext="{Binding NetworkManagerVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: POWER MONITOR ═════════════════════ -->
-                    <TabItem Header="Power" IsVisible="{Binding ShowPowerMonitorTab}">
-                        <views:PowerMonitorView DataContext="{Binding PowerMonitorVm}" Margin="0,12,0,0"/>
+                    <TabItem Header="Power" IsVisible="{Binding ShowPowerMonitorTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-power.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-sensors.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <views:PowerMonitorView DataContext="{Binding PowerMonitorVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: SYSTEM CLEANER ════════════════════ -->
-                    <TabItem Header="Cleaner" IsVisible="{Binding ShowSystemCleanerTab}">
-                        <views:SystemCleanerView DataContext="{Binding SystemCleanerVm}" Margin="0,12,0,0"/>
+                    <TabItem Header="Cleaner" IsVisible="{Binding ShowSystemCleanerTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-cleaner.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-tools.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <views:SystemCleanerView DataContext="{Binding SystemCleanerVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- v4.1.0 TAB: TOOLS (disk optimiser, drive health, repair, network / quick fixes, power & gaming) -->
-                    <TabItem Header="Tools" IsVisible="{Binding ShowToolsTab}">
-                        <views:ToolsView DataContext="{Binding ToolsVm}" Margin="0,12,0,0"/>
+                    <TabItem Header="Tools" IsVisible="{Binding ShowToolsTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-tools.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-tools.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <views:ToolsView DataContext="{Binding ToolsVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- 4.3 TAB: THERMAL BENCH (repeatable all-core cooling benchmark with a score) -->
-                    <TabItem Header="Bench" IsVisible="{Binding ShowBenchTab}">
+                    <TabItem Header="Bench" IsVisible="{Binding ShowBenchTab}"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-bench.png">
                         <views:ThermalBenchView DataContext="{Binding BenchVm}" Margin="0,12,0,0"/>
                     </TabItem>
 
                     <!-- ══ TAB: NOTIFICATIONS ═════════════════════ -->
-                    <TabItem Header="Alerts">
+                    <TabItem Header="Alerts"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-alerts.png">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -1279,7 +1429,8 @@
                     </TabItem>
 
                     <!-- ══ TAB: SETTINGS ══════════════════════════ -->
-                    <TabItem Header="Settings">
+                    <TabItem Header="Settings"
+                             controls:TabIcon.Image="/Assets/Icons/ionity-settings.png">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -1460,14 +1611,73 @@
                                         <TextBlock Text="Pin FANZI where you launch things from. The Taskbar pin may need a right-click confirmation on Windows 11."
                                                    Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
                                         <WrapPanel>
-                                            <Button Content="📌 Pin to Taskbar"   Command="{Binding PinToTaskbarCommand}"   Padding="14,8" Margin="0,0,8,8" Background="#1E3A60" Foreground="#FFF" CornerRadius="8" FontWeight="Bold"/>
-                                            <Button Content="🏠 Pin to Start"     Command="{Binding PinToStartCommand}"      Padding="14,8" Margin="0,0,8,8" Background="#1E3A60" Foreground="#FFF" CornerRadius="8" FontWeight="Bold"/>
-                                            <Button Content="🖥 Desktop Shortcut" Command="{Binding CreateDesktopShortcutCommand}" Padding="14,8" Margin="0,0,8,8" Background="#1E3A60" Foreground="#FFF" CornerRadius="8" FontWeight="Bold"/>
-                                            <Button Content="📊 Toggle Mini Overlay" Command="{Binding ToggleMiniOverlayCommand}" Padding="14,8" Margin="0,0,8,8" Background="#1E3A60" Foreground="#FFF" CornerRadius="8" FontWeight="Bold"/>
-                                            <Button Content="📋 Export Hardware Report" Command="{Binding ExportHardwareReportCommand}" Padding="14,8" Margin="0,0,8,8" Background="#1E3A60" Foreground="#FFF" CornerRadius="8" FontWeight="Bold"/>
+                                            <Button Content="Pin to Taskbar"         Command="{Binding PinToTaskbarCommand}"         Padding="14,8" Margin="0,0,8,8" FontWeight="Bold"/>
+                                            <Button Content="Pin to Start"           Command="{Binding PinToStartCommand}"           Padding="14,8" Margin="0,0,8,8" FontWeight="Bold"/>
+                                            <Button Content="Desktop Shortcut"       Command="{Binding CreateDesktopShortcutCommand}" Padding="14,8" Margin="0,0,8,8" FontWeight="Bold"/>
+                                            <Button Content="Toggle Mini Overlay"    Command="{Binding ToggleMiniOverlayCommand}"    Padding="14,8" Margin="0,0,8,8" FontWeight="Bold"/>
+                                            <Button Content="Export Hardware Report" Command="{Binding ExportHardwareReportCommand}" Padding="14,8" Margin="0,0,8,8" Classes="primary"/>
                                         </WrapPanel>
                                         <TextBlock Text="{Binding PinningStatus}" Foreground="#22C55E" FontSize="11"/>
                                         <TextBlock Text="{Binding HardwareReportStatus}" Foreground="#FB923C" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 4.8 Logs & KB-Capped Telemetry (Local + Optional Firebase) -->
+                                <Border x:Name="LogsTelemetryCard" Classes="card">
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                <Image Source="/Assets/Icons/ionity-dashboard.png" Width="22" Height="22" VerticalAlignment="Center"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="FANZi Logs &amp; Telemetry (KB Budget)" FontSize="16" FontWeight="Black" Foreground="#E8F0FF"/>
+                                                    <TextBlock Text="{Binding LocalTelemetrySizeText}" Foreground="#5A7899" FontSize="11"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Button Content="↻ Refresh" Command="{Binding RefreshLogsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                                <Button Content="📂 Open Folder" Command="{Binding OpenLogsFolderCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                                <Button Content="Clear" Command="{Binding ClearLocalLogsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="Save local FANZi telemetry logs" Foreground="#C8E0FA" FontSize="13" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Stores compact rolling thermal &amp; health JSONL locally (hard-capped at 512 KB — never GBs)." Foreground="{StaticResource FanziTextMutedBrush}" FontSize="10.5" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Row="0" Grid.Column="1" IsChecked="{Binding LocalTelemetryLogsEnabled}" HorizontalAlignment="Right"/>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="Optional: Share anonymous KB telemetry with Ionity Firebase" Foreground="#C8E0FA" FontSize="13" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Strictly opt-in (off by default). Sends tiny ~1–2 KB anonymized hardware/temp summaries every 30 min (max 4 KB/upload, zero personal data)." Foreground="{StaticResource FanziTextMutedBrush}" FontSize="10.5" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Row="1" Grid.Column="1" IsChecked="{Binding ShareTelemetryWithFirebase}" HorizontalAlignment="Right"/>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <Button Content="All" Command="{Binding SetLogFilterCommand}" CommandParameter="All" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Content="Info" Command="{Binding SetLogFilterCommand}" CommandParameter="INFO" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Content="Warn" Command="{Binding SetLogFilterCommand}" CommandParameter="WARN" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Content="Error" Command="{Binding SetLogFilterCommand}" CommandParameter="ERROR" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding FirebaseTelemetryStatus}" Foreground="#38BDF8" FontSize="10.5" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                            <Button Grid.Column="2" Content="Save / Sync Snapshot" Command="{Binding SyncTelemetryNowCommand}" IsEnabled="{Binding !IsSyncingTelemetry}"
+                                                    Classes="primary" Padding="11,5" FontSize="11" FontWeight="Bold"/>
+                                        </Grid>
+
+                                        <Border Background="#050B16" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="8" MaxHeight="200">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                                <ItemsControl ItemsSource="{Binding LogEntries}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding}" FontFamily="Consolas,monospace" FontSize="10.5" Foreground="#98B8DC" Margin="0,1"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
@@ -1628,104 +1838,194 @@
                       IsVisible="{Binding !SidebarCollapsed}">
 
                     <!-- AEDi Header -->
-                    <Border Grid.Row="0" Classes="card-accent" CornerRadius="14" Padding="14,10">
-                        <StackPanel Spacing="6">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                <Border Grid.Column="0" CornerRadius="8" Background="{StaticResource AccentGradient}" Padding="6,3">
-                                    <TextBlock Text="AEDi" FontSize="12" FontWeight="Black" Foreground="#FFF"/>
-                                </Border>
-                                <TextBlock Grid.Column="1" Text="by Ionity" FontSize="10" Foreground="#4A6A8F" VerticalAlignment="Center" Margin="6,0"/>
-                                <TextBlock Grid.Column="2" Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9" Foreground="#3A5070" VerticalAlignment="Center"/>
-                                <!-- 4.6: minimise the side bar into a rail -->
-                                <Button x:Name="AediSidebarCollapseButton" Grid.Column="3" Command="{Binding ToggleSidebarCommand}" Margin="8,0,0,0"
-                                        Padding="0" Width="24" Height="22" Background="#141E30" CornerRadius="6"
-                                        ToolTip.Tip="Minimise the AEDi side bar — more room for the dashboard" AutomationProperties.Name="Minimise the AEDi side bar">
-                                    <TextBlock Text="»" FontSize="13" FontWeight="Black" Foreground="#A0C0E0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Button>
-                            </Grid>
-                            <TextBlock Text="Search &amp; Ping AI" FontSize="9" Foreground="#5A7899" LetterSpacing="1"/>
-                        </StackPanel>
+                    <Border Grid.Row="0" Classes="card-accent" CornerRadius="16" Padding="14,11" ClipToBounds="True">
+                        <Panel>
+                            <Image Source="/Assets/Icons/ionity-aedi.png" Width="76" Height="76"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-16,-14,-16"
+                                   Opacity="0.11" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="22" Height="22" VerticalAlignment="Center"
+                                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                        <Border CornerRadius="8" Background="{StaticResource AccentGradient}" Padding="8,3"
+                                                BoxShadow="0 0 14 0 #552563EB">
+                                            <TextBlock Text="AEDi" FontSize="12" FontWeight="Black" LetterSpacing="0.8" Foreground="#FFF"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="8,0">
+                                        <TextBlock Text="by Ionity" FontSize="10.5" Foreground="#6C8EB8" VerticalAlignment="Center"/>
+                                        <Ellipse Classes="live-beacon" Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center" ToolTip.Tip="AEDi engine active"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="#4A6B94" VerticalAlignment="Center"/>
+                                    <!-- 4.6: minimise the side bar into a rail -->
+                                    <Button x:Name="AediSidebarCollapseButton" Grid.Column="3" Command="{Binding ToggleSidebarCommand}" Margin="8,0,0,0"
+                                            Padding="0" Width="24" Height="22" CornerRadius="6"
+                                            ToolTip.Tip="Minimise the AEDi side bar — more room for the dashboard" AutomationProperties.Name="Minimise the AEDi side bar">
+                                        <TextBlock Text="»" FontSize="13" FontWeight="Black" Foreground="#B8D4F4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Text="CO-PILOT · SEARCH &amp; TELEMETRY" FontSize="9" FontWeight="Bold" Foreground="#5C80AA" LetterSpacing="1.3"/>
+                            </StackPanel>
+                        </Panel>
                     </Border>
 
-                    <!-- Search Area -->
-                    <Border Grid.Row="1" Classes="card" CornerRadius="14" Padding="12,10">
-                        <StackPanel Spacing="8">
-                            <!-- Search Input -->
-                            <TextBox Text="{Binding AediQuery, Mode=TwoWay}" Watermark="Search or type command..."
-                                     Background="#0A1422" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8"
-                                     Padding="10,6" FontSize="12">
-                                <TextBox.KeyBindings>
-                                    <KeyBinding Gesture="Return" Command="{Binding AediSearchCommand}"/>
-                                </TextBox.KeyBindings>
-                            </TextBox>
-                            <Button Content="🔍 Search" Command="{Binding AediSearchCommand}" Classes="primary"
-                                    HorizontalAlignment="Stretch" Padding="10,6" FontSize="11"/>
+                    <!-- Search + Quick Ping + Live Telemetry Pulse (eliminates empty vertical void) -->
+                    <Border Grid.Row="1" Classes="card" CornerRadius="16" Padding="13,12">
+                        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                            <!-- Top: Search & Quick Ping -->
+                            <StackPanel Grid.Row="0" Spacing="8">
+                                <TextBox Text="{Binding AediQuery, Mode=TwoWay}" Watermark="Search or type command..."
+                                         Padding="10,7" FontSize="12">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Return" Command="{Binding AediSearchCommand}"/>
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                                <Button Command="{Binding AediSearchCommand}" Classes="primary"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,7" FontSize="11.5">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Width="12" Height="12" Foreground="#FFFFFF"
+                                                  Data="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
+                                        <TextBlock Text="Search AEDi" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
 
-                            <!-- Welcome / Status -->
-                            <TextBlock Text="{Binding AediWelcome}" FontSize="10" Foreground="#4A6A8F" TextWrapping="Wrap"/>
+                                <!-- Welcome / Status -->
+                                <TextBlock Text="{Binding AediWelcome}" FontSize="10.5" Foreground="#6082AA" TextWrapping="Wrap" LineHeight="15"/>
 
-                            <!-- Results -->
-                            <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto">
-                                <TextBlock Text="{Binding AediResults}" FontSize="11" Foreground="#A0C0E0"
-                                           TextWrapping="Wrap" IsVisible="{Binding HasAediResults}" LineSpacing="2"/>
+                                <!-- 4.8 AEDi AI Smart Modes & Diagnostics -->
+                                <StackPanel Spacing="6" Margin="0,2,0,0">
+                                    <TextBlock Text="AEDi AI COMMANDS" Classes="label-caps" FontSize="9" LetterSpacing="1.5"/>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                                        <Button Grid.Column="0" Content="🩺 Auto-Tune" Command="{Binding AediAutoTuneCommand}" Classes="primary" Padding="6,5" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="🤖 Analyze PC" Command="{Binding AediAnalyzeSystemCommand}" Classes="ghost" Padding="6,5" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                    </Grid>
+                                    <WrapPanel>
+                                        <Button Content="Whisper" Command="{Binding AediQuickModeCommand}" CommandParameter="Whisper" Classes="ping-chip"/>
+                                        <Button Content="Balanced" Command="{Binding AediQuickModeCommand}" CommandParameter="Balanced" Classes="ping-chip"/>
+                                        <Button Content="Boost" Command="{Binding AediQuickModeCommand}" CommandParameter="Boost" Classes="ping-chip"/>
+                                        <Button Content="Max Cool" Command="{Binding AediQuickModeCommand}" CommandParameter="MaxCool" Classes="ping-chip"/>
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <!-- Quick Commands -->
+                                <StackPanel Spacing="6" Margin="0,2,0,0">
+                                    <TextBlock Text="QUICK PING" Classes="label-caps" FontSize="9" LetterSpacing="1.5"/>
+                                    <WrapPanel>
+                                        <Button Content="Dashboard" Command="{Binding AediNavigateCommand}" CommandParameter="0" Classes="ping-chip"/>
+                                        <Button Content="Fans" Command="{Binding AediNavigateCommand}" CommandParameter="1" Classes="ping-chip"/>
+                                        <Button Content="Sensors" Command="{Binding AediNavigateCommand}" CommandParameter="2" Classes="ping-chip"/>
+                                        <Button Content="RGB" Command="{Binding AediNavigateCommand}" CommandParameter="3" Classes="ping-chip"/>
+                                        <Button Content="Tasks" Command="{Binding AediNavigateCommand}" CommandParameter="4" Classes="ping-chip"/>
+                                        <Button Content="Network" Command="{Binding AediNavigateCommand}" CommandParameter="5" Classes="ping-chip"/>
+                                        <Button Content="Power" Command="{Binding AediNavigateCommand}" CommandParameter="6" Classes="ping-chip"/>
+                                        <Button Content="Clean" Command="{Binding AediNavigateCommand}" CommandParameter="7" Classes="ping-chip"/>
+                                        <Button Content="Tools" Command="{Binding AediNavigateCommand}" CommandParameter="8" Classes="ping-chip"/>
+                                        <Button Content="Bench" Command="{Binding AediNavigateCommand}" CommandParameter="9" Classes="ping-chip"/>
+                                        <Button Content="Alerts" Command="{Binding AediNavigateCommand}" CommandParameter="10" Classes="ping-chip"/>
+                                        <Button Content="Settings" Command="{Binding AediNavigateCommand}" CommandParameter="11" Classes="ping-chip"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Middle: Scrollable AEDi Results (expands when searching) -->
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <Border IsVisible="{Binding HasAediResults}" Classes="tile" Padding="10,8" Background="#AA071020">
+                                    <TextBlock Text="{Binding AediResults}" FontSize="11" Foreground="#BDD4F2"
+                                               TextWrapping="Wrap" LineSpacing="2"/>
+                                </Border>
                             </ScrollViewer>
 
-                            <!-- Quick Commands -->
-                            <StackPanel Spacing="4" Margin="0,4,0,0">
-                                <TextBlock Text="QUICK PING" FontSize="9" FontWeight="Bold" Foreground="#4E6E95" LetterSpacing="1"/>
-                                <WrapPanel>
-                                    <Button Content="Dashboard" Command="{Binding AediNavigateCommand}" CommandParameter="0" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Fans" Command="{Binding AediNavigateCommand}" CommandParameter="1" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Sensors" Command="{Binding AediNavigateCommand}" CommandParameter="2" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="RGB" Command="{Binding AediNavigateCommand}" CommandParameter="3" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Tasks" Command="{Binding AediNavigateCommand}" CommandParameter="4" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Network" Command="{Binding AediNavigateCommand}" CommandParameter="5" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Power" Command="{Binding AediNavigateCommand}" CommandParameter="6" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Clean" Command="{Binding AediNavigateCommand}" CommandParameter="7" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Tools" Command="{Binding AediNavigateCommand}" CommandParameter="8" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Bench" Command="{Binding AediNavigateCommand}" CommandParameter="9" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Alerts" Command="{Binding AediNavigateCommand}" CommandParameter="10" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                    <Button Content="Settings" Command="{Binding AediNavigateCommand}" CommandParameter="11" Margin="0,0,4,4" Padding="8,3" FontSize="9" Background="#141E30"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </StackPanel>
+                            <!-- Bottom: Live Telemetry Pulse mini-deck -->
+                            <Border Grid.Row="2" CornerRadius="12" Padding="11,10" Background="#CC071020" BorderBrush="#1D3359" BorderThickness="1"
+                                    BoxShadow="inset 0 1 0 0 #1CFFFFFF">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Ellipse Classes="live-beacon" Width="6" Height="6" Fill="#38BDF8" VerticalAlignment="Center"/>
+                                            <TextBlock Text="LIVE PULSE" Classes="label-caps" FontSize="9" LetterSpacing="1.5" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding AiTrend}" FontSize="10" FontWeight="Black" Foreground="#60A5FA" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                                        <Border Grid.Row="0" Grid.Column="0" CornerRadius="8" Background="#0C172B" BorderBrush="#182C4E" BorderThickness="1" Padding="8,5">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="CPU" FontSize="8.5" FontWeight="Bold" Foreground="#5A7EA6" LetterSpacing="1"/>
+                                                <TextBlock Text="{Binding CpuPackageTemperature}" FontSize="13" FontWeight="Black"
+                                                           Foreground="{Binding CpuGaugeTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Row="0" Grid.Column="1" CornerRadius="8" Background="#0C172B" BorderBrush="#182C4E" BorderThickness="1" Padding="8,5">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="GPU" FontSize="8.5" FontWeight="Bold" Foreground="#5A7EA6" LetterSpacing="1"/>
+                                                <TextBlock Text="{Binding GpuCoreTemperature}" FontSize="13" FontWeight="Black"
+                                                           Foreground="{Binding GpuCoreTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Row="1" Grid.Column="0" CornerRadius="8" Background="#0C172B" BorderBrush="#182C4E" BorderThickness="1" Padding="8,5">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="FAN" FontSize="8.5" FontWeight="Bold" Foreground="#5A7EA6" LetterSpacing="1"/>
+                                                <TextBlock Text="{Binding CpuFanSpeed}" FontSize="12" FontWeight="Black" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Row="1" Grid.Column="1" CornerRadius="8" Background="#0C172B" BorderBrush="#182C4E" BorderThickness="1" Padding="8,5">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="AI TARGET" FontSize="8.5" FontWeight="Bold" Foreground="#5A7EA6" LetterSpacing="1"/>
+                                                <TextBlock Text="{Binding AiSuggestedFan}" FontSize="12" FontWeight="Black" Foreground="#34D399"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                        <Ellipse Width="6" Height="6" Fill="{Binding RgbControl.ConnectionDotColor}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding RgbControl.ConnectionChipText}" FontSize="9.5" Foreground="#7A9EC6"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding HealthGrade}" FontSize="10" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Border>
 
                     <!-- Google Profile -->
-                    <Border Grid.Row="2" Classes="card" CornerRadius="14" Padding="12,10">
+                    <Border Grid.Row="2" Classes="card" CornerRadius="16" Padding="13,11">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="GOOGLE PROFILE" FontSize="9" FontWeight="Bold" Foreground="#4E6E95" LetterSpacing="1"/>
+                            <TextBlock Text="CLOUD SYNC" Classes="label-caps" FontSize="9" LetterSpacing="1.5"/>
 
                             <!-- Logged out state -->
-                            <StackPanel IsVisible="{Binding !IsLoggedInGoogle}" Spacing="4">
-                                <Button Content="🔑 Sign in with Google" Command="{Binding GoogleLoginCommand}"
-                                        HorizontalAlignment="Stretch" Padding="10,6" FontSize="10"
-                                        Background="#1A3A60" Foreground="#E8F0FF"/>
-                                <TextBlock Text="Opens your browser. FANZi only sees your name and e-mail, and keeps fan profiles in its own hidden Google Drive app folder."
-                                           FontSize="9" Foreground="#4A6A8F" TextWrapping="Wrap"/>
+                            <StackPanel IsVisible="{Binding !IsLoggedInGoogle}" Spacing="5">
+                                <Button Command="{Binding GoogleLoginCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,7" FontSize="11">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Border Width="16" Height="16" CornerRadius="8" Background="#2563EB" VerticalAlignment="Center">
+                                            <TextBlock Text="G" FontSize="10" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Sign in with Google" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="Saves only minor profile data (fan curves &amp; cooling preferences) in your private Google Drive app folder. Zero tracking or data collection."
+                                           FontSize="9.5" Foreground="#5B7DA6" TextWrapping="Wrap" LineHeight="13"/>
                             </StackPanel>
 
                             <!-- Logged in state -->
-                            <StackPanel IsVisible="{Binding IsLoggedInGoogle}" Spacing="4">
-                                <Border CornerRadius="8" Background="#0A1A10" Padding="8,4" BorderBrush="#166534" BorderThickness="1">
+                            <StackPanel IsVisible="{Binding IsLoggedInGoogle}" Spacing="5">
+                                <Border CornerRadius="9" Background="#0A2217" Padding="9,5" BorderBrush="#1C6E4E" BorderThickness="1">
                                     <StackPanel>
                                         <TextBlock Text="{Binding GoogleUserName}" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
-                                        <TextBlock Text="{Binding GoogleUserEmail}" FontSize="9" Foreground="#5A7899"/>
+                                        <TextBlock Text="{Binding GoogleUserEmail}" FontSize="9.5" Foreground="#6C92B8"/>
                                     </StackPanel>
                                 </Border>
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
                                     <Button Grid.Column="0" Content="↑ Sync Up" Command="{Binding GoogleSyncUpCommand}"
-                                            Padding="6,4" FontSize="9" Background="#141E30" Foreground="#60A5FA"/>
+                                            Padding="6,4" FontSize="9.5" Foreground="#60A5FA"/>
                                     <Button Grid.Column="1" Content="↓ Sync Down" Command="{Binding GoogleSyncDownCommand}"
-                                            Padding="6,4" FontSize="9" Background="#141E30" Foreground="#60A5FA"/>
+                                            Padding="6,4" FontSize="9.5" Foreground="#60A5FA"/>
                                 </Grid>
-                                <Button Content="Sign Out" Command="{Binding GoogleLogoutCommand}"
-                                        Padding="6,3" FontSize="9" Background="Transparent" Foreground="#6A8AAF"
-                                        HorizontalAlignment="Left"/>
-                                <TextBlock Text="{Binding GoogleSyncStatus}" FontSize="9" Foreground="#5A7899" TextWrapping="Wrap"/>
+                                <Button Content="Sign Out" Command="{Binding GoogleLogoutCommand}" Classes="ghost"
+                                        Padding="8,3" FontSize="9.5" HorizontalAlignment="Left"/>
+                                <TextBlock Text="{Binding GoogleSyncStatus}" FontSize="9.5" Foreground="#688CB5" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <TextBlock x:Name="GoogleStatusText" Text="{Binding GoogleStatus}" FontSize="9" Foreground="#5A7899" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="GoogleStatusText" Text="{Binding GoogleStatus}" FontSize="9.5" Foreground="#5A7EA6" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -1765,6 +2065,47 @@
                     </Border>
                     <Button Grid.Row="2" Grid.ColumnSpan="2" Content="Close" Command="{Binding ToggleHelpCommand}" HorizontalAlignment="Right" MinWidth="80"
                             ToolTip.Tip="Close the guide (F1)"/>
+                </Grid>
+            </Border>
+        </Panel>
+
+        <!-- ═══════════════ FIRST-RUN / POST-UPDATE TERMS & CONDITIONS GATE (4.8) ═══════════════ -->
+        <Panel x:Name="TermsGateOverlay" IsVisible="{Binding ShowTermsGate}" ZIndex="290" Background="#D803060E">
+            <Border Classes="card-accent" Width="660" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,20">
+                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="14">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="34" Height="34" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                        <StackPanel>
+                            <TextBlock Text="Terms &amp; Conditions — Use at Your Own Risk" FontSize="18" FontWeight="Black" Foreground="#E8F0FF"/>
+                            <TextBlock Text="{Binding TermsVersionText}" FontSize="11" Foreground="#6A8AAF"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Background="#060D1A" BorderBrush="#1C3158" BorderThickness="1" CornerRadius="12" Padding="14,12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="10">
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#D4E4FA" FontWeight="Bold"
+                                           Text="1. USE AT YOUR OWN RISK — FANZi by Ionity interacts directly with low-level hardware sensors, motherboard Super I/O fan controllers, liquid cooling pumps, RGB controllers (SMBus / HID / OpenRGB), Windows QoS/Firewall, and system maintenance tools."/>
+                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
+                                           Text="YOU USE THIS SOFTWARE ENTIRELY AT YOUR OWN RISK. Adjusting fan curves, fan speeds, pump controls, RGB hardware buses, power profiles, drivers, or system settings can affect acoustics, thermal performance, hardware stability, and component lifespan if misconfigured."/>
+                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
+                                           Text="2. DISCLAIMER OF WARRANTY ('AS IS') — THIS SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING ACCURACY OF SENSOR READINGS, HARDWARE COMPATIBILITY, OR FITNESS FOR A PARTICULAR PURPOSE."/>
+                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
+                                           Text="3. LIMITATION OF LIABILITY — IN NO EVENT SHALL IONITY GLOBAL (PTY) LTD, ITS FOUNDERS, DEVELOPERS, OR CONTRIBUTORS BE HELD LIABLE OR RESPONSIBLE FOR ANY HARDWARE DAMAGE, OVERHEATING, THERMAL THROTTLING, PUMP OR FAN FAILURE, SYSTEM INSTABILITY, DATA LOSS, OR CONFIGURATION CHANGES ARISING FROM USE OF THIS SOFTWARE."/>
+                                <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
+                                           Text="4. PRIVACY &amp; OPEN SOURCE — Licensed under the MIT License. Zero forced tracking or data collection. Optional Google Drive sync and optional KB-capped Firebase telemetry remain strictly opt-in."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <CheckBox Grid.Row="2" IsChecked="{Binding TermsAcceptedCheck}"
+                              Content="I understand and accept these Terms &amp; Conditions (Use at my own risk — Ionity Global is not liable for changes)."
+                              Foreground="#E8F0FF" FontSize="12" FontWeight="SemiBold"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Content="Exit" Command="{Binding DeclineTermsCommand}" Classes="ghost" Padding="16,7"/>
+                        <Button Content="Accept &amp; Enter FANZi" Command="{Binding AcceptTermsCommand}" Classes="primary" Padding="20,7" FontWeight="Bold"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Panel>

@@ -1156,6 +1156,48 @@ public sealed partial class RgbControlViewModel : ViewModelBase, IDisposable
         SyncSecondarySliders();
     }
 
+    [RelayCommand]
+    private void ApplyStudioScene(string? scene)
+    {
+        if (string.IsNullOrWhiteSpace(scene)) return;
+        switch (scene)
+        {
+            case "IonityCyan":
+                SelectedEffect = RgbEffectType.Pulse;
+                PrimaryColor = new RgbColor(56, 189, 248);
+                SecondaryColor = new RgbColor(37, 99, 235);
+                Brightness = 1.0;
+                SpeedMultiplier = 1.1;
+                break;
+            case "CyberViolet":
+                SelectedEffect = RgbEffectType.ColorWave;
+                PrimaryColor = new RgbColor(139, 92, 246);
+                SecondaryColor = new RgbColor(236, 72, 153);
+                Brightness = 1.0;
+                SpeedMultiplier = 1.3;
+                break;
+            case "HyperRainbow":
+                SelectedEffect = RgbEffectType.Rainbow;
+                Brightness = 1.0;
+                SpeedMultiplier = 1.4;
+                break;
+            case "ThermalSync":
+                SelectedEffect = RgbEffectType.TemperatureReactive;
+                Brightness = 1.0;
+                SpeedMultiplier = 1.0;
+                break;
+            case "StealthOff":
+                SelectedEffect = RgbEffectType.Static;
+                PrimaryColor = new RgbColor(0, 0, 0);
+                SecondaryColor = new RgbColor(0, 0, 0);
+                Brightness = 0.0;
+                break;
+        }
+        SyncPrimarySliders();
+        SyncSecondarySliders();
+        AiLightingStatus = $"Studio Scene active: {scene} — pushed live to all connected RGB devices.";
+    }
+
     // ── Slider ↔ colour sync ──────────────────────────────────────────────────
 
     private bool _updatingPrimary;

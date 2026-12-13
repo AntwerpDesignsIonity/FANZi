@@ -3,7 +3,9 @@
 ; Requires: Inno Setup 6.x (https://jrsoftware.org/isinfo.php)
 
 #define MyAppName "FANZI"
-#define MyAppVersion "4.7.0"
+#ifndef MyAppVersion
+#define MyAppVersion "4.8.0"
+#endif
 #define MyAppPublisher "Antwerp Designs — Johan Wilhelm van Antwerp"
 #define MyAppURL "https://www.ionity.today"
 #define MyAppExeName "Fanzi.FanControl.exe"
@@ -22,6 +24,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
+InfoBeforeFile=..\docs\TERMS_AND_CONDITIONS.md
 OutputDir=..\publish\installer
 OutputBaseFilename=FANZI-Setup-{#MyAppVersion}-x64
 SetupIconFile=..\src\Fanzi.FanControl\Assets\ionity-logo-rounded.ico
@@ -32,8 +35,6 @@ WizardStyle=modern
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-WizardImageFile=compiler:WizModernImage-IS.bmp
-WizardSmallImageFile=compiler:WizModernSmallImage-IS.bmp
 DisableProgramGroupPage=yes
 CloseApplications=yes
 

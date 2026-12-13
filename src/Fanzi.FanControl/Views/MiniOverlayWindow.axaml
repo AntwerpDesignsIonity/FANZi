@@ -77,8 +77,8 @@
                 CornerRadius="18"
                 BorderThickness="1.5"
                 BorderBrush="{StaticResource AccentGradient}"
-                Background="#0A1220"
-                BoxShadow="0 0 10 0 #702563EB, inset 0 1 0 0 #1AFFFFFF"
+                Background="{StaticResource CardBackground}"
+                BoxShadow="0 4 16 0 #802563EB, inset 0 1 0 0 #2BFFFFFF"
                 Padding="12,10">
             <Border.ContextMenu>
                 <ContextMenu>

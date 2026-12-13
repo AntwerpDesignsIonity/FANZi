@@ -3,14 +3,19 @@
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
              x:Class="Fanzi.FanControl.Views.SystemCleanerView"
              x:DataType="vm:SystemCleanerViewModel">
+    <Panel>
     <ScrollViewer Classes="tab-scroll">
     <Border Classes="panel">
         <StackPanel Spacing="16">
 
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="System Cleaner &amp; Optimiser" Classes="h1" FontSize="22"/>
-                    <TextBlock Text="Cache cleaning, RAM trim, browser caches, prefetch, Windows update cache, and more" Foreground="#5A7899" FontSize="11"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Image Source="/Assets/Icons/ionity-cleaner.png" Width="28" Height="28" VerticalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <StackPanel>
+                        <TextBlock Text="System Cleaner &amp; Optimiser" Classes="h1" FontSize="22"/>
+                        <TextBlock Text="Cache cleaning, RAM trim, browser caches, prefetch, Windows update cache, and more" Foreground="#5A7899" FontSize="11"/>
+                    </StackPanel>
                 </StackPanel>
                 <Border Grid.Column="1" Classes="tile" Background="#0A1A10" BorderBrush="#166534" Padding="14,8">
                     <StackPanel>
@@ -214,4 +219,49 @@
         </StackPanel>
     </Border>
     </ScrollViewer>
+
+    <!-- Sleek slight Obsidian Studio Glass popup showing exact savings after Quick Actions / Deep Clean -->
+    <Border x:Name="SavingsPopupCard"
+            IsVisible="{Binding ShowSavingsPopup}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,22,18"
+            MaxWidth="370"
+            CornerRadius="14"
+            Padding="14,11"
+            BorderThickness="1.25"
+            ZIndex="50"
+            BoxShadow="0 10 30 2 #88000000, 0 0 22 0 #3834D399, inset 0 1 0 0 #2EFFFFFF">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#F20B172A" Offset="0"/>
+                <GradientStop Color="#F20A1E2B" Offset="0.55"/>
+                <GradientStop Color="#F2081322" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#AA34D399" Offset="0"/>
+                <GradientStop Color="#AA38BDF8" Offset="0.55"/>
+                <GradientStop Color="#887C3AED" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+            <Image Grid.Column="0" Source="/Assets/Icons/ionity-cleaner.png" Width="30" Height="30"
+                   VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SavingsPopupTitle}" FontSize="11.5" FontWeight="Bold" Foreground="#C8E0FA" VerticalAlignment="Center"/>
+                    <Border CornerRadius="7" Background="#1A34D399" BorderBrush="#4434D399" BorderThickness="1" Padding="7,1">
+                        <TextBlock Text="{Binding SavingsPopupAmount}" FontSize="11" FontWeight="Black" Foreground="#34D399"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding SavingsPopupDetail}" FontSize="10.5" Foreground="#7EA0C6" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button Grid.Column="2" Content="×" Command="{Binding DismissSavingsPopupCommand}"
+                    Classes="ghost" Padding="6,2" FontSize="12" VerticalAlignment="Top"
+                    ToolTip.Tip="Dismiss"/>
+        </Grid>
+    </Border>
+    </Panel>
 </UserControl>

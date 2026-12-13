@@ -31,6 +31,18 @@ public static class CoolingHardwareInventory
 {
     private static readonly Regex VidPidRegex = new(@"VID_([0-9A-F]{4})&PID_([0-9A-F]{4})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    /// <summary>Exact VID:PID entries for USB AIO pump / LCD controllers whose HID name is generic ("HID-compliant device").</summary>
+    internal static readonly IReadOnlyDictionary<string, (string Name, string Maker, bool Driven)> KnownCoolerVidPids =
+        new Dictionary<string, (string, string, bool)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["0416:5020"] = ("USB AIO / Pump Controller (Nuvoton)", "AIO / Nuvoton", false),
+            ["0416:5021"] = ("USB AIO / Pump Controller (Nuvoton)", "AIO / Nuvoton", false),
+            ["0416:5302"] = ("Thermalright Frozen AIO Controller", "Thermalright", false),
+            ["048D:8910"] = ("Gigabyte AORUS Waterforce AIO", "Gigabyte", false),
+            ["1462:7D42"] = ("MSI CoreLiquid AIO", "MSI", true),
+            ["0B05:1988"] = ("ASUS ROG Ryujin AIO", "ASUS", false),
+        };
+
     /// <summary>USB vendor IDs of liquid-cooler makers, with whether FANZi has a driver for the vendor's coolers.</summary>
     internal static readonly IReadOnlyDictionary<string, (string Maker, bool Driven)> CoolerVendors =
         new Dictionary<string, (string, bool)>(StringComparer.OrdinalIgnoreCase)
@@ -72,10 +84,20 @@ public static class CoolingHardwareInventory
             var m = VidPidRegex.Match(id ?? "");
             if (!m.Success) continue;
             string vid = m.Groups[1].Value.ToUpperInvariant(), pid = m.Groups[2].Value.ToUpperInvariant();
+            string vp = $"{vid}:{pid}";
+            if (KnownCoolerVidPids.TryGetValue(vp, out var knownVp))
+            {
+                if (!seen.Add(vp)) continue;
+                result.Add(knownVp.Driven
+                    ? new CoolerEntry(knownVp.Name, knownVp.Maker, vp, CoolerSupport.Driven,
+                        "Detected via USB HID — if its pump is wired to a motherboard header (e.g. Fan #2 / CPU_OPT), mark that header as Pump below.")
+                    : new CoolerEntry(knownVp.Name, knownVp.Maker, vp, CoolerSupport.VendorAppNeeded,
+                        $"USB AIO controller detected ({vp}). If the pump tachometer is plugged into a motherboard header (e.g. Fan #2), set its Role to Pump below to protect it."));
+                continue;
+            }
             if (!CoolerVendors.TryGetValue(vid, out var vendor)) continue;
             // Corsair / Cooler Master also make keyboards and mice: only names that look like a cooler count.
             if (!CoolerName.IsMatch(name ?? "") && vid is not ("1E71" or "0C70")) continue;
-            string vp = $"{vid}:{pid}";
             if (!seen.Add(vp)) continue;
             // Already listed through LibreHardwareMonitor under its own name.
             if (vendor.Driven && lhm.Any(n => n.Contains(vendor.Maker, StringComparison.OrdinalIgnoreCase) || MakerFromName(n) == vendor.Maker)) continue;

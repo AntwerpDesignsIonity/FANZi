@@ -24,6 +24,7 @@ public sealed partial class ToolsViewModel : ViewModelBase, IDisposable
 
     private readonly ToolProcessRunner _runner;
     private readonly DiskToolsService _disks;
+    private readonly DriverUpdaterService _drivers = new();
     private CancellationTokenSource? _runCts;
     private readonly CancellationTokenSource _lifetime = new();
     private bool _loaded;
@@ -405,6 +406,171 @@ public sealed partial class ToolsViewModel : ViewModelBase, IDisposable
         await RefreshDrives();
         await RefreshPower();
         await RefreshHealth();
+    }
+
+    // ── Driver Updater & Known Drivers (v4.8.0) ───────────────────────────────
+
+    public ObservableCollection<PendingDriverUpdate> PendingDriverUpdates { get; } = new();
+    public ObservableCollection<InstalledDriverInfo> KnownDrivers { get; } = new();
+    [ObservableProperty] private string _driverStatus = "Click 'Scan Drivers' to check Microsoft Windows Update & detect known hardware drivers (NVIDIA, AMD, Intel, Realtek, NVMe, peripherals).";
+    [ObservableProperty] private bool _isDriverBusy;
+    [ObservableProperty] private bool _hasPendingDriverUpdates;
+    [ObservableProperty] private bool _hasKnownDrivers;
+
+    [RelayCommand]
+    private async Task ScanDriversAsync()
+    {
+        if (IsDriverBusy) return;
+        IsDriverBusy = true;
+        ConsoleTitle = "Driver Scanner";
+        ConsoleStatus = "Scanning installed hardware & Windows Update drivers...";
+        Log("");
+        Log($"▶ Driver Scanner   {DateTime.Now:HH:mm:ss}");
+        DriverStatus = "Scanning installed hardware drivers & checking Microsoft Windows Update...";
+        try
+        {
+            var installedTask = _drivers.ScanInstalledDriversAsync(_lifetime.Token);
+            var updatesTask = _drivers.ScanWindowsUpdateDriversAsync(
+                msg => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    ConsoleStatus = msg;
+                    Log("  " + msg);
+                }),
+                _lifetime.Token);
+
+            var installed = await installedTask;
+            var pending = await updatesTask;
+
+            void Apply()
+            {
+                PendingDriverUpdates.Clear();
+                foreach (var u in pending) PendingDriverUpdates.Add(u);
+                HasPendingDriverUpdates = PendingDriverUpdates.Count > 0;
+
+                KnownDrivers.Clear();
+                foreach (var d in installed.Take(80)) KnownDrivers.Add(d);
+                HasKnownDrivers = KnownDrivers.Count > 0;
+
+                int knownCount = installed.Count(d => d.KnownVendor is not null);
+                int problemCount = installed.Count(d => d.HasProblem);
+                int agingCount = installed.Count(d => d.IsAging);
+
+                DriverStatus =
+                    $"Found {pending.Count} Windows Update driver{(pending.Count == 1 ? "" : "s")} · " +
+                    $"{knownCount} known vendor driver{(knownCount == 1 ? "" : "s")} ({installed.Count} total)" +
+                    (problemCount > 0 ? $" · {problemCount} problem device{(problemCount == 1 ? "" : "s")}" : "") +
+                    (agingCount > 0 ? $" · {agingCount} aging (>2 yrs)" : "");
+                ConsoleStatus = DriverStatus;
+                Log("✔ " + DriverStatus);
+            }
+
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) Apply();
+            else Avalonia.Threading.Dispatcher.UIThread.Post(Apply);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn("Driver scan failed", ex);
+            DriverStatus = $"Driver scan error: {ex.Message}";
+        }
+        finally
+        {
+            IsDriverBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task UpdateAllDriversAsync()
+    {
+        if (IsDriverBusy) return;
+        IsDriverBusy = true;
+        ConsoleTitle = "Update All Drivers";
+        ConsoleStatus = "Updating drivers via Microsoft Windows Update + PnP scan...";
+        ProgressIndeterminate = true;
+        Log("");
+        Log($"▶ Update All Drivers   {DateTime.Now:HH:mm:ss}");
+        DriverStatus = "Downloading & installing all available Microsoft-signed driver updates...";
+        try
+        {
+            var result = await _drivers.UpdateAllDriversAsync(
+                msg => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    ConsoleStatus = msg;
+                    Log("  " + msg);
+                }),
+                _lifetime.Token);
+
+            void Apply()
+            {
+                ProgressIndeterminate = false;
+                ProgressPercent = 100;
+                DriverStatus = result.Summary;
+                LastResult = result.Summary;
+                LastResultOk = result.FailedCount == 0;
+                ConsoleStatus = result.Summary;
+                Log((result.FailedCount == 0 ? "✔ " : "⚠ ") + result.Summary);
+                if (result.RebootRequired) RestartRequired = true;
+            }
+
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) Apply();
+            else Avalonia.Threading.Dispatcher.UIThread.Post(Apply);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UpdateAllDrivers failed", ex);
+            DriverStatus = $"Driver update failed: {ex.Message}";
+        }
+        finally
+        {
+            ProgressIndeterminate = false;
+            IsDriverBusy = false;
+        }
+
+        // Re-scan so the UI reflects newly updated drivers immediately
+        await ScanDriversAsync();
+    }
+
+    [RelayCommand]
+    private void OpenDriverUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not open vendor driver link {url}", ex);
+        }
+    }
+
+    [RelayCommand]
+    private void LaunchWindowsTool(string? toolKey)
+    {
+        if (!OperatingSystem.IsWindows() || string.IsNullOrWhiteSpace(toolKey)) return;
+        var (file, args) = toolKey switch
+        {
+            "devmgmt"  => ("devmgmt.msc", ""),
+            "services" => ("services.msc", ""),
+            "diskmgmt" => ("diskmgmt.msc", ""),
+            "eventvwr" => ("eventvwr.msc", ""),
+            "relmon"   => ("perfmon.exe", "/rel"),
+            "dxdiag"   => ("dxdiag.exe", ""),
+            "msinfo32" => ("msinfo32.exe", ""),
+            "winupd"   => ("ms-settings:windowsupdate", ""),
+            _ => ("", ""),
+        };
+        if (string.IsNullOrEmpty(file)) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, args) { UseShellExecute = true });
+            ConsoleStatus = $"Launched Windows tool: {file}";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not launch Windows tool {file}", ex);
+            ConsoleStatus = $"Could not launch {file}: {ex.Message}";
+        }
     }
 
     private static bool DetectAdmin()

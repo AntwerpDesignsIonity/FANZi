@@ -33,22 +33,37 @@
             <GradientStop Color="#8A2BFF" Offset="0.83"/>
             <GradientStop Color="#FF0040" Offset="1"/>
         </ConicGradientBrush>
-        <!-- 4.7 glass surfaces -->
+        <!-- 4.7+ obsidian prism glass surfaces -->
         <LinearGradientBrush x:Key="RgbGlass" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#E6121E36" Offset="0"/>
-            <GradientStop Color="#E60A1322" Offset="0.55"/>
-            <GradientStop Color="#E6100A26" Offset="1"/>
+            <GradientStop Color="#EA111C35" Offset="0"/>
+            <GradientStop Color="#EC0A1224" Offset="0.52"/>
+            <GradientStop Color="#EE110B26" Offset="1"/>
         </LinearGradientBrush>
         <LinearGradientBrush x:Key="RgbGlassTile" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#1FFFFFFF" Offset="0"/>
-            <GradientStop Color="#0AFFFFFF" Offset="0.4"/>
-            <GradientStop Color="#05FFFFFF" Offset="1"/>
+            <GradientStop Color="#D913213D" Offset="0"/>
+            <GradientStop Color="#D90B1427" Offset="0.55"/>
+            <GradientStop Color="#E0080E1D" Offset="1"/>
         </LinearGradientBrush>
         <LinearGradientBrush x:Key="RgbCardBorder" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="#55FF0040" Offset="0"/>
-            <GradientStop Color="#5500B3FF" Offset="0.5"/>
-            <GradientStop Color="#558A2BFF" Offset="1"/>
+            <GradientStop Color="#66EC4899" Offset="0"/>
+            <GradientStop Color="#6638BDF8" Offset="0.5"/>
+            <GradientStop Color="#668B5CF6" Offset="1"/>
         </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RgbJewelButton" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#6366F1" Offset="0"/>
+            <GradientStop Color="#0EA5E9" Offset="0.52"/>
+            <GradientStop Color="#D946EF" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RgbJewelButtonHover" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#818CF8" Offset="0"/>
+            <GradientStop Color="#38BDF8" Offset="0.52"/>
+            <GradientStop Color="#E879F9" Offset="1"/>
+        </LinearGradientBrush>
+        <RadialGradientBrush x:Key="OrbSpecular" Center="34%,26%" GradientOrigin="32%,22%" RadiusX="55%" RadiusY="50%">
+            <GradientStop Color="#88FFFFFF" Offset="0"/>
+            <GradientStop Color="#28FFFFFF" Offset="0.45"/>
+            <GradientStop Color="#00FFFFFF" Offset="1"/>
+        </RadialGradientBrush>
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -61,14 +76,15 @@
             <Setter Property="Padding" Value="18,16"/>
             <Setter Property="BoxShadow" Value="0 10 34 0 #50000000, inset 0 1 0 0 #18FFFFFF"/>
         </Style>
-        <!-- 4.7 device tile: glass face, glow in the device's owner colour -->
+        <!-- 4.7 device tile: obsidian glass face, glow in the device's owner colour -->
         <Style Selector="Border.device-tile">
             <Setter Property="Background" Value="{StaticResource RgbGlassTile}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="1.25"/>
             <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="Padding" Value="14,12"/>
             <Setter Property="Width" Value="320"/>
             <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="BoxShadow" Value="0 8 24 0 #55000000, inset 0 1 0 0 #26FFFFFF"/>
             <Setter Property="Transitions">
                 <Transitions>
                     <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
@@ -77,8 +93,8 @@
             </Setter>
         </Style>
         <Style Selector="Border.device-tile:pointerover">
-            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
-            <Setter Property="BoxShadow" Value="0 12 30 0 #60000000"/>
+            <Setter Property="RenderTransform" Value="translateY(-3px)"/>
+            <Setter Property="BoxShadow" Value="0 14 32 0 #70000000, inset 0 1 0 0 #38FFFFFF"/>
         </Style>
         <Style Selector="Button.owner-chip">
             <Setter Property="CornerRadius" Value="12"/>
@@ -115,24 +131,28 @@
             <Setter Property="BoxShadow" Value="0 0 14 0 #558A2BFF"/>
         </Style>
 
-        <!-- RGB solid button: full rainbow face for the main actions -->
+        <!-- RGB solid button: luminous chromatic jewel gradient with crisp white text -->
         <Style Selector="Button.rgb-solid">
-            <Setter Property="Background" Value="{StaticResource RgbRainbow}"/>
-            <Setter Property="Foreground" Value="#06101E"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="{StaticResource RgbJewelButton}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#66FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
+        <Style Selector="Button.rgb-solid /template/ ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 4 16 0 #558B5CF6, inset 0 1 0 0 #44FFFFFF"/>
+        </Style>
         <Style Selector="Button.rgb-solid:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource RgbRainbow}"/>
-            <Setter Property="Foreground" Value="#000000"/>
-            <Setter Property="BoxShadow" Value="0 0 18 2 #66FF00C8"/>
+            <Setter Property="Background" Value="{StaticResource RgbJewelButtonHover}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BoxShadow" Value="0 6 22 2 #77D946EF, inset 0 1 0 0 #55FFFFFF"/>
         </Style>
         <Style Selector="Button.rgb-solid:pressed /template/ ContentPresenter">
-            <Setter Property="Opacity" Value="0.85"/>
+            <Setter Property="Opacity" Value="0.88"/>
         </Style>
 
         <!-- Effect / theme / mood chips carry their own gradient as Background -->
@@ -275,19 +295,22 @@
         <!-- ══ HERO ═════════════════════════════════════════════════════════ -->
         <Border Classes="rgb-card" Padding="18,16">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
-                <!-- Live orb in a rotating rainbow ring -->
-                <Panel Grid.Column="0" Width="84" Height="84" VerticalAlignment="Center">
+                <!-- Live refractive crystal orb in a rotating chromatic prism ring -->
+                <Panel Grid.Column="0" Width="88" Height="88" VerticalAlignment="Center">
+                    <Ellipse Width="96" Height="96" Margin="-4" Fill="{StaticResource RgbRing}" Opacity="0.35" Effect="blur(12)" IsHitTestVisible="False"/>
                     <Border Classes="rgb-ring-spin" Width="84" Height="84" CornerRadius="42"
                             Background="{StaticResource RgbRing}" RenderTransformOrigin="50%,50%">
                         <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
                     </Border>
-                    <Border Width="74" Height="74" CornerRadius="37" Background="#070D18"/>
-                    <Border x:Name="HeroOrb" Width="58" Height="58" CornerRadius="29"
+                    <Border Width="76" Height="76" CornerRadius="38" Background="#060C18"/>
+                    <Border x:Name="HeroOrb" Width="62" Height="62" CornerRadius="31"
                             Background="{Binding PreviewColor, Converter={StaticResource RgbBrush}}"
-                            BoxShadow="0 0 26 6 #50FFFFFF">
+                            BorderBrush="#55FFFFFF" BorderThickness="1"
+                            BoxShadow="0 0 28 6 #55FFFFFF">
                         <Border.Transitions>
                             <Transitions><BrushTransition Property="Background" Duration="0:0:0.08"/></Transitions>
                         </Border.Transitions>
+                        <Border CornerRadius="30" Background="{StaticResource OrbSpecular}" IsHitTestVisible="False"/>
                     </Border>
                 </Panel>
 
@@ -306,9 +329,22 @@
                     <TextBlock Text="Lighting for every RGB device in your PC — driven by real temperatures, load and AEDi."
                                Foreground="#6E8DB5" FontSize="12" TextWrapping="Wrap"/>
                     <TextBlock x:Name="AiLightingStatusText" Text="{Binding AiLightingStatus}" Foreground="#A5F3FC" FontSize="11" TextWrapping="Wrap"/>
+                    <!-- Live LED Output Preview Strip -->
+                    <Border Height="6" CornerRadius="3" Margin="0,4,0,2"
+                            Background="{Binding PreviewColor, Converter={StaticResource RgbBrush}}"
+                            BoxShadow="0 0 14 2 #4438BDF8">
+                        <Border.Transitions>
+                            <Transitions><BrushTransition Property="Background" Duration="0:0:0.08"/></Transitions>
+                        </Border.Transitions>
+                    </Border>
                     <WrapPanel Margin="0,4,0,0">
-                        <Button Classes="rgb-solid" Content="⚡ Test RGB" Command="{Binding TestRgbCommand}" Margin="0,0,8,6"
+                        <Button Classes="rgb-solid" Content="⚡ Test RGB" Command="{Binding TestRgbCommand}" Margin="0,0,6,6"
                                 ToolTip.Tip="Cycle red, green, blue, white on all devices to verify output"/>
+                        <Button Classes="ghost" Content="IONITY Cyan" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="IonityCyan" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                        <Button Classes="ghost" Content="Cyber Violet" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="CyberViolet" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                        <Button Classes="ghost" Content="Hyper Rainbow" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="HyperRainbow" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                        <Button Classes="ghost" Content="Thermal Sync" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="ThermalSync" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                        <Button Classes="ghost" Content="Blackout" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="StealthOff" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
                         <Button x:Name="HeroRescanButton" Classes="rgb-outline" Content="⟳ Rescan" Command="{Binding RescanDevicesCommand}" Margin="0,0,8,6" IsVisible="{Binding ShowAdvancedRgb}"
                                 ToolTip.Tip="Re-enumerate OpenRGB devices"/>
                         <Button x:Name="HeroTakeControlButton" Classes="rgb-solid" Content="✓ Take control" Command="{Binding TakeControlCommand}" Margin="0,0,8,6" IsVisible="{Binding ShowAdvancedRgb}"
@@ -467,23 +503,28 @@
                     </Panel>
                 </StackPanel>
 
-                <!-- Live preview orb (large) -->
-                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" Width="150">
+                <!-- Live preview orb (large refractive prism crystal) -->
+                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" Width="154">
                     <TextBlock Text="LIVE PREVIEW" Classes="rgb-caption" HorizontalAlignment="Center"/>
-                    <Panel Width="132" Height="132" HorizontalAlignment="Center">
-                        <Border Classes="rgb-ring-spin" Width="132" Height="132" CornerRadius="66" Background="{StaticResource RgbRing}" Opacity="0.85"
+                    <Panel Width="136" Height="136" HorizontalAlignment="Center">
+                        <Ellipse Width="146" Height="146" Margin="-5" Fill="{StaticResource RgbRing}" Opacity="0.32" Effect="blur(14)" IsHitTestVisible="False"/>
+                        <Border Classes="rgb-ring-spin" Width="132" Height="132" CornerRadius="66" Background="{StaticResource RgbRing}" Opacity="0.92"
                                 RenderTransformOrigin="50%,50%">
                             <Border.RenderTransform><RotateTransform Angle="0"/></Border.RenderTransform>
                         </Border>
-                        <Border Width="122" Height="122" CornerRadius="61" Background="#070D18"/>
-                        <Border Width="106" Height="106" CornerRadius="53" BoxShadow="0 0 40 6 #500064FF"
+                        <Border Width="122" Height="122" CornerRadius="61" Background="#060C18"/>
+                        <Border Width="106" Height="106" CornerRadius="53" BorderBrush="#66FFFFFF" BorderThickness="1.25"
+                                BoxShadow="0 0 42 8 #550064FF"
                                 Background="{Binding PreviewColor, Converter={StaticResource RgbBrush}}">
                             <Border.Transitions><Transitions><BrushTransition Property="Background" Duration="0:0:0.08"/></Transitions></Border.Transitions>
+                            <Border CornerRadius="52" Background="{StaticResource OrbSpecular}" IsHitTestVisible="False"/>
                         </Border>
                     </Panel>
-                    <TextBlock Text="{Binding PreviewHex}" HorizontalAlignment="Center" FontFamily="Consolas,monospace" FontSize="14" FontWeight="Bold"
-                               Foreground="{Binding PreviewColor, Converter={StaticResource RgbBrush}}"/>
-                    <TextBlock Text="{Binding SelectedEffect}" HorizontalAlignment="Center" Foreground="#6E8DB5" FontSize="12"/>
+                    <Border Classes="pill" Padding="10,3" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding PreviewHex}" HorizontalAlignment="Center" FontFamily="Consolas,monospace" FontSize="13.5" FontWeight="Black"
+                                   Foreground="{Binding PreviewColor, Converter={StaticResource RgbBrush}}"/>
+                    </Border>
+                    <TextBlock Text="{Binding SelectedEffect}" HorizontalAlignment="Center" Foreground="#7A9EC6" FontSize="11.5" FontWeight="SemiBold"/>
                 </StackPanel>
             </Grid>
         </Border>

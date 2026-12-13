@@ -56,13 +56,14 @@ public sealed partial class SensorTileViewModel : ObservableObject
 
         // New brush instances (same shape every time) so BrushTransition interpolates old → new.
         AccentBrush = new ImmutableSolidColorBrush(color);
-        ValueBrush = new ImmutableSolidColorBrush(TemperatureColorScale.Lighten(color, 0.3));
-        BorderBrush = new ImmutableSolidColorBrush(TemperatureColorScale.WithAlpha(color, 0.55));
+        ValueBrush = new ImmutableSolidColorBrush(TemperatureColorScale.Lighten(color, 0.38));
+        BorderBrush = new ImmutableSolidColorBrush(TemperatureColorScale.WithAlpha(color, 0.72));
         BackgroundBrush = new ImmutableLinearGradientBrush(
             new[]
             {
-                new ImmutableGradientStop(0, TemperatureColorScale.WithAlpha(color, 0.30)),
-                new ImmutableGradientStop(1, TemperatureColorScale.WithAlpha(color, 0.07)),
+                new ImmutableGradientStop(0, TemperatureColorScale.WithAlpha(color, 0.24)),
+                new ImmutableGradientStop(0.65, TemperatureColorScale.WithAlpha(color, 0.09)),
+                new ImmutableGradientStop(1, Color.FromArgb(0xCC, 0x09, 0x11, 0x22)),
             },
             startPoint: new RelativePoint(0, 0, RelativeUnit.Relative),
             endPoint: new RelativePoint(1, 1, RelativeUnit.Relative));

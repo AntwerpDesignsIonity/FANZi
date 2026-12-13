@@ -357,10 +357,15 @@ public sealed class ThermalHistoryChart : Control
             DrawHeader(context, layout, typeface, labelBrush);
     }
 
+    private static readonly IBrush PlotWellBackground = new SolidColorBrush(Color.Parse("#99060D1A"));
+    private static readonly IPen PlotWellBorder = new Pen(new SolidColorBrush(Color.Parse("#192B4A")), 1);
+
     private void DrawGridAndAxes(DrawingContext context, Layout layout, Typeface typeface, IBrush labelBrush)
     {
         var plot = layout.Plot;
         var axis = layout.Axis;
+        context.DrawRectangle(PlotWellBackground, PlotWellBorder, plot, 6, 6);
+
         var gridPen = new Pen(GridBrush ?? DefaultGridBrush, 1);
         var faintPen = new Pen(GridBrush ?? DefaultGridBrush, 1, new DashStyle(new double[] { 2, 4 }, 0));
 
@@ -421,17 +426,20 @@ public sealed class ThermalHistoryChart : Control
             g.EndFigure(isClosed: true);
         }
 
-        // Area: colour by value, fading from ~40 % at the curve's highest point to 0 at the baseline.
+        // Area: colour by value, fading from ~48 % at the curve's highest point to 0 at the baseline.
         double top = plot.Bottom;
         foreach (var p in points) top = Math.Min(top, p.Y);
-        context.DrawGeometry(VerticalScaleBrush(top, plot.Bottom, layout, t => 0.42 * (1 - t)), null, area);
+        context.DrawGeometry(VerticalScaleBrush(top, plot.Bottom, layout, t => 0.48 * Math.Pow(1 - t, 1.15)), null, area);
 
-        // Line: soft wide glow underneath, crisp gradient stroke on top.
+        // Line: layered atmospheric bloom + inner neon glow + razor-sharp gradient core.
         double thickness = Math.Max(1, StrokeThickness);
-        var glowPen = new Pen(VerticalScaleBrush(plot.Top, plot.Bottom, layout, _ => 0.22), thickness * 3.5,
+        var bloomPen = new Pen(VerticalScaleBrush(plot.Top, plot.Bottom, layout, _ => 0.14), thickness * 5.2,
             lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        var linePen = new Pen(VerticalScaleBrush(plot.Top, plot.Bottom, layout, _ => 1), thickness,
+        var glowPen = new Pen(VerticalScaleBrush(plot.Top, plot.Bottom, layout, _ => 0.30), thickness * 2.7,
             lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var linePen = new Pen(VerticalScaleBrush(plot.Top, plot.Bottom, layout, _ => 1), thickness * 1.1,
+            lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        context.DrawGeometry(null, bloomPen, line);
         context.DrawGeometry(null, glowPen, line);
         context.DrawGeometry(null, linePen, line);
 

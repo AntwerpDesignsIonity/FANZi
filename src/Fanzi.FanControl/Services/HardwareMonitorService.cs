@@ -100,10 +100,10 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
             // 4.7: drive temperatures (NVMe / SSD / HDD) for the System monitor. Memory (SPD) stays off: reading DIMM
             // sensors goes over the same SMBus the RAM lighting uses.
             IsStorageEnabled = true,
-            IsBatteryEnabled = false,
-            IsNetworkEnabled = false,
-            IsPsuEnabled = false,
-            IsPowerMonitorEnabled = false,
+            IsBatteryEnabled = true,
+            IsNetworkEnabled = true,
+            IsPsuEnabled = true,
+            IsPowerMonitorEnabled = true,
         };
 
         try
@@ -395,23 +395,39 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
         return new CoolingLoopSnapshot(name, coolant?.Value, pump?.SpeedRpm, flow?.Value, pump?.CurrentControlPercent);
     }
 
-    /// <summary>4.7: drive and motherboard temperatures (not CPU / GPU, which have their own panels).</summary>
+    /// <summary>4.8: drive, motherboard, cooling, battery and smart PSU sensors (not CPU / GPU, which have their own panels).</summary>
     private static List<SystemReadingSnapshot> BuildSystemReadings(List<ISensor> sensors)
     {
         var list = new List<SystemReadingSnapshot>();
         foreach (var s in sensors)
         {
-            if (s.SensorType != SensorType.Temperature || s.Value is not float v || float.IsNaN(v) || v <= 0 || v > 150) continue;
+            if (s.Value is not float v || float.IsNaN(v)) continue;
             var t = s.Hardware.HardwareType;
-            string? group = t == HardwareType.Storage ? "Storage"
-                : t is HardwareType.SuperIO or HardwareType.EmbeddedController or HardwareType.Motherboard ? "Motherboard"
-                : t == HardwareType.Cooler ? "Cooling"
-                : null;
-            if (group is null) continue;
-            if (group == "Motherboard" && (s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) || s.Name.StartsWith("Temperature #", StringComparison.OrdinalIgnoreCase))) continue;
-            list.Add(new SystemReadingSnapshot(group, s.Hardware.Name, s.Name, Math.Round(v, 1), "°C"));
+
+            if (s.SensorType == SensorType.Temperature && v > 0 && v <= 150)
+            {
+                string? group = t == HardwareType.Storage ? "Storage"
+                    : t is HardwareType.SuperIO or HardwareType.EmbeddedController or HardwareType.Motherboard ? "Motherboard"
+                    : t == HardwareType.Cooler ? "Cooling"
+                    : t == HardwareType.Psu ? "PSU"
+                    : t == HardwareType.Battery ? "Battery"
+                    : null;
+                if (group is null) continue;
+                if (group == "Motherboard" && (s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) || s.Name.StartsWith("Temperature #", StringComparison.OrdinalIgnoreCase))) continue;
+                list.Add(new SystemReadingSnapshot(group, s.Hardware.Name, s.Name, Math.Round(v, 1), "°C"));
+            }
+            else if (t == HardwareType.Battery && s.SensorType is SensorType.Level or SensorType.Voltage && v >= 0)
+            {
+                string unit = s.SensorType == SensorType.Level ? "%" : "V";
+                list.Add(new SystemReadingSnapshot("Battery", s.Hardware.Name, s.Name, Math.Round(v, 1), unit));
+            }
+            else if (t == HardwareType.Psu && s.SensorType is SensorType.Power or SensorType.Level && v >= 0)
+            {
+                string unit = s.SensorType == SensorType.Power ? "W" : "%";
+                list.Add(new SystemReadingSnapshot("PSU", s.Hardware.Name, s.Name, Math.Round(v, 1), unit));
+            }
         }
-        return list.OrderBy(r => r.Group).ThenBy(r => r.Source).ThenBy(r => r.Name).Take(48).ToList();
+        return list.OrderBy(r => r.Group).ThenBy(r => r.Source).ThenBy(r => r.Name).Take(64).ToList();
     }
 
     public Task<SetFanControlResult> SetFanControlAsync(string channelId, double percent, CancellationToken cancellationToken = default)

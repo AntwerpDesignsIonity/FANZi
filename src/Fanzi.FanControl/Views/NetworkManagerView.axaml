@@ -1,36 +1,253 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
+             xmlns:svc="using:Fanzi.FanControl.Services"
              x:Class="Fanzi.FanControl.Views.NetworkManagerView"
              x:DataType="vm:NetworkManagerViewModel">
+    <Panel>
     <ScrollViewer Classes="tab-scroll">
     <Border Classes="panel">
         <StackPanel Spacing="14">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Network Manager" Classes="h1"/>
-                    <TextBlock Text="{Binding LastUpdated}" Foreground="#4A6A8F" FontSize="11"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Image Source="/Assets/Icons/ionity-network.png" Width="28" Height="28" VerticalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <StackPanel>
+                        <TextBlock Text="Network Manager &amp; Bandwidth Limiter" Classes="h1"/>
+                        <TextBlock Text="{Binding LastUpdated}" Foreground="#4A6A8F" FontSize="11"/>
+                    </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshNowCommand}" Padding="10,5" FontSize="11"/>
+                <Button Grid.Column="1" Content="↻ Refresh" Command="{Binding RefreshNowCommand}" Padding="10,5" FontSize="11"/>
                 <Button Grid.Column="2" Content="ncpa.cpl" Command="{Binding OpenNetworkAdaptersCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
             </Grid>
 
+            <!-- Live Throughput KPI Tiles -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <Border Grid.Column="0" Classes="tile">
-                    <StackPanel>
+                <Border Grid.Column="0" Classes="tile" Padding="14,10">
+                    <StackPanel Spacing="5">
                         <TextBlock Text="TOTAL DOWNLOAD" Classes="label-caps" LetterSpacing="1"/>
-                        <TextBlock Text="{Binding TotalDownloadRate}" FontSize="22" FontWeight="Black" Foreground="#22C55E"/>
+                        <TextBlock Text="{Binding TotalDownloadRate}" FontSize="22" FontWeight="Black" Foreground="#34D399"/>
+                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding DownloadBarPercent}"/>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Classes="tile">
-                    <StackPanel>
+                <Border Grid.Column="1" Classes="tile" Padding="14,10">
+                    <StackPanel Spacing="5">
                         <TextBlock Text="TOTAL UPLOAD" Classes="label-caps" LetterSpacing="1"/>
-                        <TextBlock Text="{Binding TotalUploadRate}" FontSize="22" FontWeight="Black" Foreground="#3B82F6"/>
+                        <TextBlock Text="{Binding TotalUploadRate}" FontSize="22" FontWeight="Black" Foreground="#38BDF8"/>
+                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding UploadBarPercent}"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <TextBlock Text="ACTIVE ADAPTERS" Classes="label-caps" Margin="0,6,0,0"/>
+            <!-- GOOGLE PING & LIVE SPEED TEST -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse Classes="live-beacon" Width="8" Height="8" Fill="{Binding SpeedTestGradeColor}" VerticalAlignment="Center"/>
+                            <TextBlock Text="GOOGLE PING (8.8.8.8) &amp; LIVE SPEED TEST" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" CornerRadius="8" Background="#0D1E34" BorderBrush="{Binding SpeedTestGradeColor}" BorderThickness="1" Padding="9,3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SpeedTestGrade}" FontSize="10" FontWeight="Black" Foreground="{Binding SpeedTestGradeColor}"/>
+                        </Border>
+                        <Button Grid.Column="2" Content="📡 Ping Google" Command="{Binding PingGoogleCommand}" IsEnabled="{Binding !IsSpeedTesting}"
+                                Classes="ghost" Padding="11,5" FontSize="11" FontWeight="Bold"/>
+                        <Button Grid.Column="3" Content="⚡ Run Speed Test" Command="{Binding RunSpeedTestCommand}" IsEnabled="{Binding !IsSpeedTesting}"
+                                Classes="primary" Padding="12,5" FontSize="11" FontWeight="Bold"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="GOOGLE PING" Classes="label-caps" FontSize="9"/>
+                                <TextBlock Text="{Binding GooglePingText}" FontSize="17" FontWeight="Black" Foreground="{Binding SpeedTestGradeColor}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="JITTER" Classes="label-caps" FontSize="9"/>
+                                <TextBlock Text="{Binding GoogleJitterText}" FontSize="17" FontWeight="Black" Foreground="#A78BFA"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="PACKET LOSS" Classes="label-caps" FontSize="9"/>
+                                <TextBlock Text="{Binding GoogleLossText}" FontSize="17" FontWeight="Black" Foreground="#FBBF24"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="↓ DOWNLOAD" Classes="label-caps" FontSize="9"/>
+                                <TextBlock Text="{Binding SpeedDownloadText}" FontSize="17" FontWeight="Black" Foreground="#34D399"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="4" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="↑ UPLOAD" Classes="label-caps" FontSize="9"/>
+                                <TextBlock Text="{Binding SpeedUploadText}" FontSize="17" FontWeight="Black" Foreground="#38BDF8"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding SpeedTestProgress}" Height="5"/>
+                    <TextBlock Text="{Binding SpeedTestStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- FULL NETWORK LIMITER & FIREWALL BLOCKER -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <StackPanel>
+                            <TextBlock Text="NETLIMITER — PER-APP BANDWIDTH THROTTLE &amp; FIREWALL BLOCKER" Classes="label-caps" FontSize="11"/>
+                            <TextBlock Text="Click any process below or type an .exe name to cap bandwidth (Windows QoS) or block internet access (Windows Firewall)."
+                                       Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="↻ Rules" Command="{Binding RefreshLimitsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                        <Button Grid.Column="2" Content="Clear All Limits" Command="{Binding ClearAllLimitsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <!-- Controls Row -->
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" Watermark="App exe (e.g. chrome.exe, steam.exe)" Text="{Binding RateLimitAppName, Mode=TwoWay}"
+                                 Background="#081320" Foreground="#C4D8F4" BorderBrush="#1E3A60" CornerRadius="8" Padding="10,6"/>
+                        <NumericUpDown Grid.Column="1" Value="{Binding RateLimitKbps, Mode=TwoWay}" Minimum="64" Maximum="1000000" Increment="256"
+                                       Width="132" FormatString="0 'kbps'" Background="#081320" Foreground="#C4D8F4"/>
+                        <Button Grid.Column="2" Content="⚡ Apply Limit" Command="{Binding ApplyRateLimitCommand}" Classes="primary" Padding="12,6" FontWeight="Bold"/>
+                        <Button Grid.Column="3" Content="⛔ Block" Command="{Binding BlockAppCommand}" Classes="danger" Padding="12,6" FontWeight="Bold"
+                                ToolTip.Tip="Block all inbound &amp; outbound traffic for this running app via Windows Firewall"/>
+                        <Button Grid.Column="4" Content="Remove" Command="{Binding RemoveRateLimitCommand}" Classes="ghost" Padding="12,6"/>
+                    </Grid>
+
+                    <!-- Quick Speed Presets -->
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="QUICK CAP:" Classes="label-caps" FontSize="10" VerticalAlignment="Center"/>
+                        <Button Content="512 kbps" Command="{Binding ApplyPresetLimitCommand}" CommandParameter="512" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                        <Button Content="2 Mbps" Command="{Binding ApplyPresetLimitCommand}" CommandParameter="2000" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                        <Button Content="5 Mbps" Command="{Binding ApplyPresetLimitCommand}" CommandParameter="5000" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                        <Button Content="10 Mbps" Command="{Binding ApplyPresetLimitCommand}" CommandParameter="10000" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                        <Button Content="25 Mbps" Command="{Binding ApplyPresetLimitCommand}" CommandParameter="25000" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                        <Button Content="Unblock" Command="{Binding UnblockAppCommand}" Classes="ghost" Padding="9,3" FontSize="10.5"/>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding RateLimitStatus}" Foreground="#38BDF8" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap"/>
+
+                    <!-- Active Rules List -->
+                    <StackPanel Spacing="6" IsVisible="{Binding HasActiveLimits}">
+                        <TextBlock Text="ACTIVE THROTTLES &amp; FIREWALL BLOCKS" Classes="label-caps" FontSize="10" Foreground="#34D399"/>
+                        <ItemsControl ItemsSource="{Binding ActiveLimits}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="svc:ActiveNetworkRule">
+                                    <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,6" Margin="0,0,0,5">
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0" Text="{Binding AppExe}" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="#6A8AAF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding LimitDisplay}" FontSize="11" FontWeight="Black" Foreground="{Binding AccentColor}" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3" Content="Remove" Classes="ghost" Padding="8,3" FontSize="10"
+                                                    Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).RemoveRuleCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- NETLIMITER-STYLE LIVE PROCESS CONTROL LIST (inline per-row Cap / Block / Clear) -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="LIVE PROCESS TRAFFIC — NETLIMITER INLINE CONTROLS" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="1-click cap or firewall block per app" FontSize="10" Foreground="#5A7899" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ActiveProcesses}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="svc:ProcessNetworkStats">
+                                    <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,6" Margin="0,0,0,5">
+                                        <Grid ColumnDefinitions="*,88,88,Auto" ColumnSpacing="8">
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Pid, StringFormat='PID {0}'}" FontSize="9.5" Foreground="#5A7899"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding DownloadBps, StringFormat='↓ {0:F0} B/s'}" FontSize="10.5" FontWeight="SemiBold" Foreground="#34D399" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding UploadBps, StringFormat='↑ {0:F0} B/s'}" FontSize="10.5" FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <Button Content="1M" Classes="ghost" Padding="7,3" FontSize="10" FontWeight="Bold"
+                                                        ToolTip.Tip="Throttle this app to 1 Mbps (1000 kbps)"
+                                                        Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).QuickLimitProcess1MCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="5M" Classes="ghost" Padding="7,3" FontSize="10" FontWeight="Bold"
+                                                        ToolTip.Tip="Throttle this app to 5 Mbps (5000 kbps)"
+                                                        Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).QuickLimitProcess5MCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Block" Classes="danger" Padding="8,3" FontSize="10" FontWeight="Bold"
+                                                        ToolTip.Tip="Block internet for this app via Windows Firewall"
+                                                        Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).QuickBlockProcessCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Clear" Classes="ghost" Padding="7,3" FontSize="10"
+                                                        ToolTip.Tip="Remove throttle &amp; firewall block for this app"
+                                                        Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).QuickClearProcessCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- LIVE LISTENING PORTS / CONNECTIONS (NetLimiter Connections View) -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="OPEN LISTENING PORTS &amp; ACTIVE SERVICES" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="↻ Refresh Ports" Command="{Binding RefreshListeningPortsCommand}" Classes="ghost" Padding="10,4" FontSize="10.5"/>
+                    </Grid>
+                    <Border Background="#061018" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="0" MaxHeight="180">
+                        <DataGrid ItemsSource="{Binding ListeningPorts}" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                                  Background="Transparent" Foreground="#C4D8F4" RowBackground="Transparent" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="80"/>
+                                <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="*"/>
+                                <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="90"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- PROCESS GROUPS (Batch Throttling) -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="APP GROUP BANDWIDTH PROFILES" Classes="label-caps" FontSize="11"/>
+                    <ItemsControl ItemsSource="{Binding ProcessGroups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProcessGroup">
+                                <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                    <Grid ColumnDefinitions="130,*,120,Auto" ColumnSpacing="10">
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding ProcessList}" FontSize="10.5" Foreground="#6A8AAF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <NumericUpDown Grid.Column="2" Value="{Binding DownloadLimitKbps, Mode=TwoWay}" Minimum="0" Maximum="1000000" Increment="500"
+                                                       FormatString="0 'kbps'" FontSize="11" Background="#061018" Foreground="#C4D8F4"/>
+                                        <Button Grid.Column="3" Content="Apply Group" Classes="primary" Padding="10,4" FontSize="10.5" FontWeight="Bold"
+                                                Command="{Binding $parent[UserControl].((vm:NetworkManagerViewModel)DataContext).ApplyGroupLimitsCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding SpeedLimitStatus}" Foreground="#34D399" FontSize="11"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ACTIVE ADAPTERS -->
+            <TextBlock Text="ACTIVE ADAPTERS" Classes="label-caps" Margin="0,2,0,0"/>
             <Border Classes="tile" Background="#061018" Padding="0">
                 <DataGrid ItemsSource="{Binding Adapters}" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                           Background="Transparent" Foreground="#C4D8F4" RowBackground="Transparent" BorderThickness="0">
@@ -45,35 +262,43 @@
                 </DataGrid>
             </Border>
 
-            <TextBlock Text="TOP NETWORK-ACTIVE PROCESSES" Classes="label-caps"/>
-            <Border Classes="tile" Background="#061018" Padding="0" MaxHeight="220">
-                <DataGrid ItemsSource="{Binding ActiveProcesses}" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                          Background="Transparent" Foreground="#C4D8F4" RowBackground="Transparent" BorderThickness="0">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
-                        <DataGridTextColumn Header="Process" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="↓ Down B/s" Binding="{Binding DownloadBps, StringFormat={}{0:F0}}" Width="120"/>
-                        <DataGridTextColumn Header="↑ Up B/s" Binding="{Binding UploadBps, StringFormat={}{0:F0}}" Width="120"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-
-            <Border Classes="tile" Padding="14,12">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Rate Limit (NetLimiter-style, Windows QoS)" FontSize="14" FontWeight="Bold" Foreground="#E8F0FF"/>
-                    <TextBlock Text="Apply a soft bandwidth cap to a specific .exe. Requires FANZI running as administrator."
-                               Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
-                        <TextBox Grid.Column="0" Watermark="App exe (e.g. chrome.exe)" Text="{Binding RateLimitAppName, Mode=TwoWay}" Background="#081320" Foreground="#C4D8F4" BorderBrush="#1E3A60" CornerRadius="8" Padding="10,6"/>
-                        <NumericUpDown Grid.Column="1" Value="{Binding RateLimitKbps, Mode=TwoWay}" Minimum="64" Maximum="1000000" Increment="100" Width="120" Background="#081320" Foreground="#C4D8F4"/>
-                        <Button Grid.Column="2" Content="Apply Limit" Command="{Binding ApplyRateLimitCommand}" Classes="primary" Padding="12,6"/>
-                        <Button Grid.Column="3" Content="Remove" Command="{Binding RemoveRateLimitCommand}" Classes="ghost" Padding="12,6"/>
-                    </Grid>
-                    <TextBlock Text="{Binding RateLimitStatus}" Foreground="#FB923C" FontSize="11"/>
-                </StackPanel>
-            </Border>
-
         </StackPanel>
     </Border>
     </ScrollViewer>
+
+    <!-- Sleek Obsidian Studio Glass feedback popup -->
+    <Border IsVisible="{Binding ShowNetworkPopup}"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,18" MaxWidth="360"
+            CornerRadius="14" Padding="14,10" BorderThickness="1.25" ZIndex="50"
+            BoxShadow="0 10 30 2 #88000000, 0 0 22 0 #3838BDF8, inset 0 1 0 0 #2EFFFFFF">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#F20B172A" Offset="0"/>
+                <GradientStop Color="#F20A1E2B" Offset="0.55"/>
+                <GradientStop Color="#F2081322" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#AA38BDF8" Offset="0"/>
+                <GradientStop Color="#AA34D399" Offset="0.55"/>
+                <GradientStop Color="#887C3AED" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Image Grid.Column="0" Source="/Assets/Icons/ionity-network.png" Width="28" Height="28" VerticalAlignment="Center"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding NetworkPopupTitle}" FontSize="11.5" FontWeight="Bold" Foreground="#C8E0FA" VerticalAlignment="Center"/>
+                    <Border CornerRadius="7" Background="#1A38BDF8" BorderBrush="#4438BDF8" BorderThickness="1" Padding="7,1">
+                        <TextBlock Text="{Binding NetworkPopupBadge}" FontSize="10.5" FontWeight="Black" Foreground="#38BDF8"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding NetworkPopupDetail}" FontSize="10.5" Foreground="#7EA0C6" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button Grid.Column="2" Content="×" Command="{Binding DismissNetworkPopupCommand}" Classes="ghost" Padding="6,2" FontSize="12" VerticalAlignment="Top"/>
+        </Grid>
+    </Border>
+    </Panel>
 </UserControl>

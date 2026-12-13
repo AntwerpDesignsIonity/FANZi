@@ -3,33 +3,106 @@
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
              x:Class="Fanzi.FanControl.Views.PowerMonitorView"
              x:DataType="vm:PowerMonitorViewModel">
+    <Panel>
     <ScrollViewer Classes="tab-scroll">
     <Border Classes="panel">
         <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Power Monitor &amp; Drives" Classes="h1"/>
-                    <TextBlock Text="{Binding LastUpdated}" Foreground="#4A6A8F" FontSize="11"/>
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Image Source="/Assets/Icons/ionity-power.png" Width="28" Height="28" VerticalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <StackPanel>
+                        <TextBlock Text="Power Saving, Hibernation &amp; Drives" Classes="h1"/>
+                        <TextBlock Text="{Binding LastUpdated}" Foreground="#4A6A8F" FontSize="11"/>
+                    </StackPanel>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshNowCommand}" Padding="10,5" FontSize="11"/>
+                <Button Grid.Column="1" Content="↻ Refresh" Command="{Binding RefreshNowCommand}" Padding="10,5" FontSize="11"/>
                 <Button Grid.Column="2" Content="Device Manager" Command="{Binding OpenDeviceManagerCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
-                <Button Grid.Column="3" Content="Disk Management" Command="{Binding OpenDiskManagementCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                <Button Grid.Column="3" Content="Disk Mgmt" Command="{Binding OpenDiskManagementCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
                 <Button Grid.Column="4" Content="Power Options" Command="{Binding OpenPowerOptionsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
             </Grid>
 
+            <!-- Live Power Draw KPIs -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Classes="tile" Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="MEASURED COMPONENT POWER" Classes="label-caps" LetterSpacing="1"/>
-                        <TextBlock Text="{Binding TotalComponentWatts}" FontSize="28" FontWeight="Black" Foreground="#FB923C"/>
+                        <TextBlock Text="{Binding TotalComponentWatts}" FontSize="26" FontWeight="Black" Foreground="#FB923C"/>
                         <TextBlock Text="Sum of CPU + GPU + components reporting power" Foreground="#5A7899" FontSize="11"/>
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Classes="tile" Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="ESTIMATED SYSTEM DRAW" Classes="label-caps" LetterSpacing="1"/>
-                        <TextBlock Text="{Binding TotalSystemWatts}" FontSize="28" FontWeight="Black" Foreground="#22C55E"/>
-                        <TextBlock Text="+ ~25 W for fans, board, accessories" Foreground="#5A7899" FontSize="11"/>
+                        <TextBlock Text="{Binding TotalSystemWatts}" FontSize="26" FontWeight="Black" Foreground="#34D399"/>
+                        <TextBlock Text="Includes board, RAM, drives, fans &amp; PSU efficiency" Foreground="#5A7899" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ═══ POWER SAVING MODES & CPU ECO CAP ═══ -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="POWER SAVING MODES &amp; CPU ECO CAP" Classes="label-caps" FontSize="11"/>
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="🌿 Ultra Eco Saver" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="UltraEco" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"
+                                ToolTip.Tip="Power Saver plan + 70% CPU cap + 5m display / 15m sleep / 45m hibernate"/>
+                        <Button Content="⚖ Balanced Eco" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Balanced" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                        <Button Content="⚡ High Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="HighPerf" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                        <Button Content="🚀 Ultimate Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Ultimate" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="CPU Max Power Cap:" Foreground="#98B8DC" FontSize="12" VerticalAlignment="Center"/>
+                        <Slider Grid.Column="1" Minimum="50" Maximum="100" Value="{Binding CpuMaxPowerPercent, Mode=TwoWay}" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding CpuMaxPowerPercent, StringFormat='{}{0}%'}" FontSize="13" FontWeight="Black" Foreground="#38BDF8" Width="44" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="Apply Cap" Command="{Binding ApplyCpuCapCommand}" Classes="primary" Padding="11,5" FontSize="11" FontWeight="Bold"/>
+                    </Grid>
+                    <TextBlock Text="{Binding EcoStatus}" Foreground="#38BDF8" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══ HIBERNATION, SLEEP TIMERS & INSTANT POWER ACTIONS ═══ -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <!-- Left: Hibernation & Instant Actions -->
+                <Border Grid.Column="0" Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="HIBERNATION &amp; INSTANT POWER" Classes="label-caps" FontSize="11"/>
+                        <TextBlock Text="{Binding HibernationStatus}" Foreground="#34D399" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Enable Full" Command="{Binding EnableHibernationCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Enable Compact (40%)" Command="{Binding EnableReducedHibernationCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"
+                                    ToolTip.Tip="Shrinks hiberfil.sys to 40% of RAM while keeping Fast Startup"/>
+                            <Button Content="Disable (Free GBs)" Command="{Binding DisableHibernationCommand}" Classes="danger" Padding="10,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"
+                                    ToolTip.Tip="Turns off Hibernation and deletes hiberfil.sys to reclaim 6–16 GB on C:"/>
+                        </WrapPanel>
+                        <TextBlock Text="INSTANT ACTIONS" Classes="label-caps" FontSize="9.5" Margin="0,2,0,0"/>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="🌙 Sleep Now" Command="{Binding SleepNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="❄ Hibernate Now" Command="{Binding HibernateNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="🖥 Display Off" Command="{Binding DisplayOffNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="🔒 Lock PC" Command="{Binding LockPcNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Sleep / Display / Hibernate Timers & Wake Timers -->
+                <Border Grid.Column="1" Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="SLEEP, DISPLAY &amp; WAKE TIMERS (AC)" Classes="label-caps" FontSize="11"/>
+                        <Grid ColumnDefinitions="*,110" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Display off after (min, 0 = Never)" Foreground="#98B8DC" FontSize="11.5" VerticalAlignment="Center"/>
+                            <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding DisplayTimeoutMin, Mode=TwoWay}" Minimum="0" Maximum="600" Increment="5" FormatString="0 'min'" FontSize="11"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Sleep PC after (min, 0 = Never)" Foreground="#98B8DC" FontSize="11.5" VerticalAlignment="Center"/>
+                            <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding SleepTimeoutMin, Mode=TwoWay}" Minimum="0" Maximum="600" Increment="5" FormatString="0 'min'" FontSize="11"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Hibernate after (min, 0 = Never)" Foreground="#98B8DC" FontSize="11.5" VerticalAlignment="Center"/>
+                            <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding HibernateTimeoutMin, Mode=TwoWay}" Minimum="0" Maximum="600" Increment="15" FormatString="0 'min'" FontSize="11"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Apply Timers" Command="{Binding ApplyTimersCommand}" Classes="primary" Padding="11,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Keep Awake (Never)" Command="{Binding KeepAwakeTimersCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Block Wake Timers" Command="{Binding DisableWakeTimersCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"
+                                    ToolTip.Tip="Stops Windows Update or scheduled tasks from waking your sleeping PC at night"/>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -46,7 +119,7 @@
                 </DataGrid>
             </Border>
 
-            <TextBlock Text="STORAGE DRIVES (click Disk Management above for full controls)" Classes="label-caps"/>
+            <TextBlock Text="STORAGE DRIVES (click Disk Mgmt above for full controls)" Classes="label-caps"/>
             <Border Classes="tile" Background="#061018" Padding="0">
                 <DataGrid ItemsSource="{Binding Drives}" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                           Background="Transparent" Foreground="#C4D8F4" RowBackground="Transparent" BorderThickness="0">
@@ -64,4 +137,40 @@
         </StackPanel>
     </Border>
     </ScrollViewer>
+
+    <!-- Sleek Obsidian Studio Glass feedback popup -->
+    <Border IsVisible="{Binding ShowPowerPopup}"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,18" MaxWidth="360"
+            CornerRadius="14" Padding="14,10" BorderThickness="1.25" ZIndex="50"
+            BoxShadow="0 10 30 2 #88000000, 0 0 22 0 #3834D399, inset 0 1 0 0 #2EFFFFFF">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#F20B172A" Offset="0"/>
+                <GradientStop Color="#F20A1E2B" Offset="0.55"/>
+                <GradientStop Color="#F2081322" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#AA34D399" Offset="0"/>
+                <GradientStop Color="#AA38BDF8" Offset="0.55"/>
+                <GradientStop Color="#887C3AED" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Image Grid.Column="0" Source="/Assets/Icons/ionity-power.png" Width="28" Height="28" VerticalAlignment="Center"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding PowerPopupTitle}" FontSize="11.5" FontWeight="Bold" Foreground="#C8E0FA" VerticalAlignment="Center"/>
+                    <Border CornerRadius="7" Background="#1A34D399" BorderBrush="#4434D399" BorderThickness="1" Padding="7,1">
+                        <TextBlock Text="{Binding PowerPopupBadge}" FontSize="10.5" FontWeight="Black" Foreground="#34D399"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding PowerPopupDetail}" FontSize="10.5" Foreground="#7EA0C6" TextWrapping="Wrap" MaxLines="2"/>
+            </StackPanel>
+            <Button Grid.Column="2" Content="×" Command="{Binding DismissPowerPopupCommand}" Classes="ghost" Padding="6,2" FontSize="12" VerticalAlignment="Top"/>
+        </Grid>
+    </Border>
+    </Panel>
 </UserControl>

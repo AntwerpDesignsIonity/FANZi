@@ -30,6 +30,14 @@ public sealed partial class SystemCleanerViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _ramStatus = "Click 'Trim RAM' to release working sets";
     [ObservableProperty] private bool _isWorking;
 
+    // Sleek slight savings popup (Obsidian Studio Glass) for Quick Actions & Clean Selected
+    [ObservableProperty] private bool _showSavingsPopup;
+    [ObservableProperty] private string _savingsPopupTitle = "";
+    [ObservableProperty] private string _savingsPopupAmount = "";
+    [ObservableProperty] private string _savingsPopupDetail = "";
+    private CancellationTokenSource? _popupCts;
+    public IRelayCommand DismissSavingsPopupCommand { get; }
+
     // Clean confirmation
     [ObservableProperty] private bool _showCleanConfirmation;
     [ObservableProperty] private string _cleanConfirmInput = "";
@@ -77,21 +85,10 @@ public sealed partial class SystemCleanerViewModel : ViewModelBase, IDisposable
         TrimRamCommand = new AsyncRelayCommand(TrimRamAsync);
         EmptyRecycleBinCommand = new AsyncRelayCommand(EmptyRecycleBinAsync);
         FlushDnsCommand = new AsyncRelayCommand(FlushDnsAsync);
-        WindowsCleanupCommand = new AsyncRelayCommand(async () =>
-        {
-            IsWorking = true; await _service.RunWindowsCleanupAsync(); IsWorking = false;
-            LastResult = "Windows Disk Cleanup launched";
-        });
-        OptimiseDriveCommand = new AsyncRelayCommand(async () =>
-        {
-            IsWorking = true; await _service.OptimiseSystemDriveAsync(); IsWorking = false;
-            LastResult = "TRIM/optimise issued to C:";
-        });
-        ResetSysMainCommand = new AsyncRelayCommand(async () =>
-        {
-            IsWorking = true; await _service.ResetSysMainAsync(); IsWorking = false;
-            LastResult = "SysMain restarted — Superfetch RAM released";
-        });
+        WindowsCleanupCommand = new AsyncRelayCommand(RunWindowsCleanupAsync);
+        OptimiseDriveCommand = new AsyncRelayCommand(OptimiseDriveAsync);
+        ResetSysMainCommand = new AsyncRelayCommand(ResetSysMainAsync);
+        DismissSavingsPopupCommand = new RelayCommand(DismissSavingsPopup);
         SelectAllCommand = new RelayCommand(() => { foreach (var t in Targets) t.IsSelected = true; UpdateSelectedSize(); });
         SelectNoneCommand = new RelayCommand(() => { foreach (var t in Targets) t.IsSelected = false; UpdateSelectedSize(); });
 
@@ -264,7 +261,14 @@ public sealed partial class SystemCleanerViewModel : ViewModelBase, IDisposable
 
         IsWorking = true;
         var result = await _service.CleanAsync(picked, _cts.Token);
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => LastResult = result.Summary);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            LastResult = result.Summary;
+            string saved = result.BytesFreed > 0
+                ? $"+{SystemCleanerService.FormatBytes(result.BytesFreed)} freed"
+                : "0 MB freed";
+            TriggerSavingsPopup("Deep Clean Complete", saved, $"{result.FilesDeleted} files removed · {result.Errors} skipped");
+        });
         IsWorking = false;
         await ScanAsync();
     }
@@ -275,23 +279,105 @@ public sealed partial class SystemCleanerViewModel : ViewModelBase, IDisposable
         RamStatus = "Trimming working sets...";
         var r = await _service.TrimAllWorkingSetsAsync(_cts.Token);
         RamStatus = r.Summary;
+        string saved = r.FreedMb > 0 ? $"+{r.FreedMb} MB RAM freed" : "RAM already compact";
+        TriggerSavingsPopup("RAM Trimmed", saved, $"{r.BeforeMb} → {r.AfterMb} MB · {r.ProcessesTrimmed} processes trimmed");
         IsWorking = false;
     }
 
     private async Task EmptyRecycleBinAsync()
     {
         IsWorking = true;
-        await _service.EmptyRecycleBinAsync();
-        LastResult = "Recycle Bin emptied";
+        LastResult = "Emptying Recycle Bin...";
+        var r = await _service.EmptyRecycleBinWithStatsAsync();
+        LastResult = r.Summary;
+        TriggerSavingsPopup("Recycle Bin Emptied", r.SavingsText, r.Summary);
         IsWorking = false;
     }
 
     private async Task FlushDnsAsync()
     {
         IsWorking = true;
-        bool ok = await _service.FlushDnsCacheAsync();
-        LastResult = ok ? "DNS cache flushed" : "DNS flush failed (admin needed?)";
+        LastResult = "Flushing DNS cache...";
+        var r = await _service.FlushDnsWithStatsAsync();
+        LastResult = r.Summary;
+        TriggerSavingsPopup("DNS Cache Flushed", r.SavingsText, r.Summary);
         IsWorking = false;
+    }
+
+    private async Task RunWindowsCleanupAsync()
+    {
+        IsWorking = true;
+        LastResult = "Running Windows Disk Cleanup...";
+        var r = await _service.RunWindowsCleanupWithStatsAsync();
+        LastResult = r.BytesFreed > 0
+            ? $"Windows Cleanup finished — freed {SystemCleanerService.FormatBytes(r.BytesFreed)} on C:"
+            : "Windows Disk Cleanup completed";
+        TriggerSavingsPopup("Windows Cleanup", r.SavingsText, LastResult);
+        IsWorking = false;
+    }
+
+    private async Task OptimiseDriveAsync()
+    {
+        IsWorking = true;
+        LastResult = "Optimising C: (TRIM)...";
+        var r = await _service.OptimiseSystemDriveWithStatsAsync();
+        LastResult = r.BytesFreed > 0
+            ? $"C: TRIM/optimise complete — +{SystemCleanerService.FormatBytes(r.BytesFreed)} free"
+            : "TRIM/optimise issued to C:";
+        string highlight = r.BytesFreed > 0 ? $"+{SystemCleanerService.FormatBytes(r.BytesFreed)} reclaimed" : "C: TRIM completed";
+        TriggerSavingsPopup("Drive Optimised (TRIM)", highlight, LastResult);
+        IsWorking = false;
+    }
+
+    private async Task ResetSysMainAsync()
+    {
+        IsWorking = true;
+        LastResult = "Restarting SysMain / Superfetch...";
+        var r = await _service.ResetSysMainWithStatsAsync();
+        LastResult = r.Summary;
+        TriggerSavingsPopup("SysMain / Superfetch Reset", r.SavingsText, r.Summary);
+        IsWorking = false;
+    }
+
+    private void TriggerSavingsPopup(string title, string amount, string detail)
+    {
+        _popupCts?.Cancel();
+        _popupCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _popupCts = cts;
+
+        void Apply()
+        {
+            SavingsPopupTitle = title;
+            SavingsPopupAmount = amount;
+            SavingsPopupDetail = detail;
+            ShowSavingsPopup = true;
+        }
+
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+            Apply();
+        else
+            Avalonia.Threading.Dispatcher.UIThread.Post(Apply);
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5.5), cts.Token);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (!cts.IsCancellationRequested)
+                        ShowSavingsPopup = false;
+                });
+            }
+            catch (OperationCanceledException) { }
+        });
+    }
+
+    private void DismissSavingsPopup()
+    {
+        _popupCts?.Cancel();
+        ShowSavingsPopup = false;
     }
 
     private void UpdateSelectedSize()
@@ -302,6 +388,8 @@ public sealed partial class SystemCleanerViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        _popupCts?.Cancel();
+        _popupCts?.Dispose();
         _cts.Cancel();
         _cts.Dispose();
     }

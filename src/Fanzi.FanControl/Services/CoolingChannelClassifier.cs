@@ -41,15 +41,17 @@ public static class CoolingChannelClassifier
     // phrase where it contains a space.
     private static readonly string[] PumpTokens =
     {
-        "pump", "wpump", "apump", "aio", "aiopump", "d5", "ddc", "flow", "liquid", "hydro", "waterblock",
+        "pump", "wpump", "apump", "aio", "aiopump", "iopump", "d5", "ddc", "flow", "liquid", "hydro", "waterblock",
         "kraken", "asetek", "ryujin", "ryuo", "eisbaer", "celsius", "liqtech", "coolit", "castle", "galahad",
-        "h60", "h80", "h100", "h100i", "h110", "h115", "h115i", "h150", "h150i", "h170", "h170i",
+        "waterforce", "coreliquid", "masterliquid", "hydroshift", "mystique", "nucleus", "capellix", "nautilus",
+        "pump1", "pump2", "h60", "h80", "h100", "h100i", "h110", "h115", "h115i", "h150", "h150i", "h170", "h170i",
     };
 
     private static readonly string[] PumpPhrases =
     {
-        "w_pump", "a_pump", "aio_pump", "aio pump", "water pump", "pump fan", "liquid cooler", "water cooling", "watercooling",
-        "custom loop", "io_pump", "io pump",
+        "w_pump", "a_pump", "aio_pump", "aio pump", "water pump", "pump fan", "pump_fan", "sys_fan5_pump",
+        "sys_fan6_pump", "cha_fan4_pump", "liquid cooler", "liquid freezer", "water cooling", "watercooling",
+        "custom loop", "io_pump", "io pump", "pure loop", "silent loop",
     };
 
     private static readonly string[] CpuTokens = { "cpu", "processor", "cpufan", "cpuopt" };
@@ -116,7 +118,13 @@ public static class CoolingChannelClassifier
     {
         if (string.IsNullOrWhiteSpace(hardwareName)) return false;
         string h = hardwareName.ToLowerInvariant();
-        string[] marks = { "kraken", "hydro", "liquid", "aio", "asetek", "ryujin", "ryuo", "celsius", "eisbaer", "castle", "galahad", "capellix", "h100", "h115", "h150", "h170", "waterforce", "coreliquid", "mag core" };
+        string[] marks =
+        {
+            "kraken", "hydro", "liquid", "aio", "asetek", "ryujin", "ryuo", "celsius", "eisbaer", "castle",
+            "galahad", "hydroshift", "capellix", "nautilus", "h100", "h115", "h150", "h170", "waterforce",
+            "coreliquid", "mag core", "masterliquid", "deepcool", "mystique", "thermalright", "frozen",
+            "arctic", "nucleus", "pure loop", "silent loop", "toughliquid", "frostflow"
+        };
         return marks.Any(m => h.Contains(m, StringComparison.Ordinal));
     }
 

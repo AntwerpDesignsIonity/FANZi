@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,10 +10,19 @@ namespace Fanzi.FanControl.Services;
 
 /// <summary>
 /// Lightweight Task-Manager-style process monitor. Samples CPU time twice with a delay
-/// to derive per-process CPU%, plus memory + thread + handle counts.
+/// to derive per-process CPU%, plus memory + thread + handle counts, memory trim,
+/// priority control, and freeze/unfreeze (suspend/resume).
 /// </summary>
 public sealed class ProcessMonitorService
 {
+    [DllImport("psapi.dll")]
+    private static extern int EmptyWorkingSet(IntPtr hProcess);
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtSuspendProcess(IntPtr processHandle);
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtResumeProcess(IntPtr processHandle);
     private readonly Dictionary<int, (DateTime Ts, TimeSpan CpuTime)> _lastSample = new();
     private static readonly int LogicalCpuCount = Environment.ProcessorCount;
 
@@ -88,6 +98,58 @@ public sealed class ProcessMonitorService
         {
             using var p = Process.GetProcessById(pid);
             p.PriorityClass = priority;
+            return true;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>Trims a single process's working set and returns MB freed (or -1 if denied).</summary>
+    public double TrimProcessMemoryMb(int pid)
+    {
+        if (!OperatingSystem.IsWindows()) return -1;
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            double beforeMb = p.WorkingSet64 / 1024.0 / 1024.0;
+            if (EmptyWorkingSet(p.Handle) == 0) return -1;
+            p.Refresh();
+            double afterMb = p.WorkingSet64 / 1024.0 / 1024.0;
+            return Math.Max(0, beforeMb - afterMb);
+        }
+        catch { return -1; }
+    }
+
+    public bool SuspendProcess(int pid)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return NtSuspendProcess(p.Handle) == 0;
+        }
+        catch { return false; }
+    }
+
+    public bool ResumeProcess(int pid)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return NtResumeProcess(p.Handle) == 0;
+        }
+        catch { return false; }
+    }
+
+    public bool OpenFileLocation(int pid)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            string? path = p.MainModule?.FileName;
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
             return true;
         }
         catch { return false; }

@@ -12,10 +12,14 @@
             <StackPanel Spacing="14">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <StackPanel>
-                        <TextBlock Text="Tools &amp; Maintenance" Classes="h1" FontSize="22" TextWrapping="Wrap"/>
-                        <TextBlock Text="Disk optimiser (defrag / TRIM), drive health, Windows repair, network fixes and gaming power settings"
-                                   Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                        <StackPanel>
+                            <TextBlock Text="Tools &amp; Maintenance" Classes="h1" FontSize="22" TextWrapping="Wrap"/>
+                            <TextBlock Text="Driver updater &amp; known vendor scanner, disk optimiser (defrag / TRIM), drive health, Windows repair and gaming power"
+                                       Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="1" Content="🛟 Restore point first" Classes="ghost" Padding="12,6" VerticalAlignment="Center"
                             Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
@@ -38,6 +42,90 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="Run it" Command="{Binding ConfirmPendingCommand}" Classes="danger" Padding="16,6" FontWeight="Bold"/>
                             <Button Content="Cancel" Command="{Binding CancelPendingCommand}" Classes="ghost" Padding="14,6"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═════ DRIVER UPDATER & KNOWN DRIVERS (v4.8.0) ═════ -->
+                <Border x:Name="DriverUpdaterCard" Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Image Source="/Assets/Icons/ionity-cpu.png" Width="20" Height="20" VerticalAlignment="Center"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                <TextBlock Text="DRIVER UPDATER &amp; KNOWN DRIVERS" Classes="label-caps" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="🔍 Scan Drivers" Command="{Binding ScanDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
+                                    Classes="ghost" Padding="12,6" FontWeight="Bold"
+                                    ToolTip.Tip="Scans installed hardware, matches known vendors (NVIDIA, AMD, Intel, Realtek, NVMe, peripherals) and checks Microsoft Windows Update for driver updates"/>
+                            <Button Grid.Column="2" Content="⬇ Update All Drivers" Command="{Binding UpdateAllDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
+                                    Classes="primary" Padding="12,6" FontWeight="Bold"
+                                    ToolTip.Tip="Downloads and installs all available Microsoft-signed Windows Update driver updates and rescans Plug-and-Play hardware"/>
+                        </Grid>
+                        <TextBlock Text="{Binding DriverStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+
+                        <!-- Pending Windows Update Drivers -->
+                        <StackPanel Spacing="6" IsVisible="{Binding HasPendingDriverUpdates}">
+                            <TextBlock Text="AVAILABLE WINDOWS UPDATE DRIVERS" Classes="label-caps" FontSize="10" Foreground="#34D399"/>
+                            <ItemsControl ItemsSource="{Binding PendingDriverUpdates}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="tools:PendingDriverUpdate">
+                                        <Border Background="#091C16" BorderBrush="#1C6E4E" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF" TextWrapping="Wrap"/>
+                                                    <TextBlock FontSize="10" Foreground="#7EA896">
+                                                        <Run Text="{Binding Manufacturer}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding DriverClass}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding DriverDate}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Border Grid.Column="1" CornerRadius="8" Background="#123626" Padding="8,3" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SizeDisplay}" FontSize="10" FontWeight="Bold" Foreground="#34D399"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Known & Installed Hardware Drivers -->
+                        <StackPanel Spacing="6" IsVisible="{Binding HasKnownDrivers}">
+                            <TextBlock Text="DETECTED KNOWN HARDWARE DRIVERS" Classes="label-caps" FontSize="10"/>
+                            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding KnownDrivers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:InstalledDriverInfo">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <StackPanel Grid.Column="0" Spacing="1">
+                                                        <TextBlock Text="{Binding DeviceName}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock FontSize="10" Foreground="#6A8AAF" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding KnownVendorName}"/>
+                                                            <Run Text=" · "/>
+                                                            <Run Text="{Binding DeviceClass}"/>
+                                                            <Run Text=" · v"/>
+                                                            <Run Text="{Binding Version}"/>
+                                                            <Run Text=" · "/>
+                                                            <Run Text="{Binding DriverDate}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding StatusLabel}" Foreground="{Binding StatusColor}"
+                                                               FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                    <Button Grid.Column="2" Content="Official ↗" IsVisible="{Binding HasOfficialLink}"
+                                                            Classes="ghost" Padding="8,3" FontSize="10" VerticalAlignment="Center"
+                                                            Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).OpenDriverUrlCommand}"
+                                                            CommandParameter="{Binding OfficialUrl}"
+                                                            ToolTip.Tip="Open official first-party vendor driver download page"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -161,6 +249,18 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <TextBlock Text="WINDOWS POWER LAUNCHERS" Classes="label-caps" FontSize="11"/>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Device Manager" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="devmgmt" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Services" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="services" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Disk Management" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="diskmgmt" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Event Viewer" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="eventvwr" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Reliability Monitor" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="relmon" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="DirectX Diag" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="dxdiag" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="System Info" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="msinfo32" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                            <Button Content="Windows Update" Command="{Binding LaunchWindowsToolCommand}" CommandParameter="winupd" Classes="ghost" Margin="0,0,6,6" Padding="10,6" FontSize="11" FontWeight="Bold"/>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 

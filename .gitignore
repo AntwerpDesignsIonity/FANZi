@@ -4,6 +4,7 @@
 bin/
 obj/
 publish/
+dist/
 
 # User-specific files
 *.user

@@ -80,6 +80,14 @@ public sealed class SystemToolsService
             new("chkdsk-scan", "Repair", "💽", $"CHKDSK online scan {sys}",
                 "Scans the system volume for file-system errors while Windows runs (no reboot, no changes; spot-fix is scheduled if needed).",
                 new ToolCommand($"CHKDSK {sys} /scan", "chkdsk.exe", $"{sys} /scan")),
+            new("backup-drivers", "Repair", "💾", "Backup all drivers",
+                "Exports every installed third-party driver on this PC into Documents\\FANZi\\DriverBackup using DISM.",
+                new ToolCommand("Export installed drivers", "powershell.exe",
+                    "-NoProfile -Command \"$d = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'FANZi\\DriverBackup'; New-Item -ItemType Directory -Force -Path $d | Out-Null; dism.exe /online /export-driver /destination:$d; Write-Output ('Drivers backed up to: ' + $d)\"")),
+            new("power-report", "Repair", "⚡", "Power efficiency report",
+                "Runs Windows powercfg /energy (60 s) and saves an HTML diagnostic report to your Desktop.",
+                new ToolCommand("Power efficiency report", "powershell.exe",
+                    "-NoProfile -Command \"$out = Join-Path ([Environment]::GetFolderPath('Desktop')) 'FANZi-Energy-Report.html'; powercfg.exe /energy /output $out /duration 15; Write-Output ('Saved: ' + $out)\"")),
 
             // ── Network ──
             new("flush-dns", "Network", "🌐", "Flush DNS",
@@ -100,6 +108,9 @@ public sealed class SystemToolsService
             new("time-sync", "Network", "🕒", "Sync clock",
                 "Forces Windows Time to resync with the internet time server (fixes certificate / login errors from clock drift).",
                 new ToolCommand("Sync clock", "cmd.exe", "/c net start w32time >nul 2>&1 & w32tm /resync /force")),
+            new("flush-arp", "Network", "📡", "Flush ARP & NetBIOS",
+                "Clears stale local LAN ARP & NetBIOS name tables — fixes unreachable local devices.",
+                new ToolCommand("Flush ARP & NetBIOS", "cmd.exe", "/c arp -d * & nbtstat -R & echo ARP and NetBIOS caches cleared.")),
 
             // ── Quick fixes ──
             new("restart-explorer", "Fixes", "🗂", "Restart Explorer",
@@ -124,6 +135,10 @@ public sealed class SystemToolsService
             new("memory-test", "Fixes", "🧠", "Memory diagnostic",
                 "Opens Windows Memory Diagnostic to test RAM on the next restart (you choose when).",
                 new ToolCommand("Windows Memory Diagnostic", "mdsched.exe", "")),
+            new("flush-spooler", "Fixes", "🖨", "Clear print spooler",
+                "Stops the Print Spooler, clears stuck print queue files, and restarts printing cleanly.",
+                new ToolCommand("Clear print spooler", "cmd.exe",
+                    "/c net stop spooler & del /q /f \"%windir%\\System32\\spool\\PRINTERS\\*.*\" 2>nul & net start spooler & echo Print queue cleared.")),
         };
         return list;
     }

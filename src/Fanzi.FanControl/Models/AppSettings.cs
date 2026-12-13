@@ -183,6 +183,22 @@ public sealed class AppSettings
     public int SmtpPort { get; set; } = 587;
     public string SmtpUser { get; set; } = string.Empty;
 
+    // ── 4.8: Local KB-capped telemetry logs + strictly optional Firebase sharing ──
+    /// <summary>Save compact local FANZi telemetry snapshots under %APPDATA%\FANZI\telemetry (hard-capped at 512 KB).</summary>
+    public bool LocalTelemetryLogsEnabled { get; set; } = true;
+
+    /// <summary>Strictly opt-in: share anonymized KB-sized telemetry summaries (~1-2 KB, max 4 KB) with Ionity Firebase. Default off.</summary>
+    public bool ShareTelemetryWithFirebase { get; set; }
+
+    /// <summary>Anonymized random install hash (zero personal info) used only when Firebase telemetry sharing is enabled.</summary>
+    public string TelemetryInstallId { get; set; } = string.Empty;
+
+    /// <summary>Firebase project ID for optional KB-capped telemetry summaries.</summary>
+    public string FirebaseProjectId { get; set; } = "fanzi-io-nity";
+
+    /// <summary>4.8: Version string of the Terms &amp; Conditions last accepted by the user (shown after install &amp; each update).</summary>
+    public string AcceptedTermsVersion { get; set; } = string.Empty;
+
     /// <summary>4.6: SMTP password protected with Windows DPAPI ("dpapi:…"); never clear text. Null = not saved.</summary>
     public string? SmtpPasswordProtected { get; set; }
 

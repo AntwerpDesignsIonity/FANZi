@@ -87,6 +87,25 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private bool _showToolsTab = true;
     [ObservableProperty] private bool _showBenchTab = true;
 
+    // ── 4.8: Local KB-capped Logs & Telemetry + Optional Firebase Sharing ──
+    private readonly TelemetryLogService _telemetryLogs = new();
+    private DateTime _lastLocalTelemetryUtc = DateTime.MinValue;
+    public ObservableCollection<string> LogEntries { get; } = new();
+    [ObservableProperty] private bool _localTelemetryLogsEnabled = true;
+    [ObservableProperty] private bool _shareTelemetryWithFirebase;
+    [ObservableProperty] private string _logFilterLevel = "All";
+    [ObservableProperty] private string _localTelemetrySizeText = "0.0 KB / 512 KB max";
+    [ObservableProperty] private string _firebaseTelemetryStatus = "Optional sharing is OFF — all logs & telemetry stay strictly on your PC.";
+    [ObservableProperty] private bool _isSyncingTelemetry;
+
+    // ── 4.8: First-run & post-update Terms & Conditions gate ──
+    [ObservableProperty] private bool _showTermsGate;
+    [ObservableProperty] private bool _termsAcceptedCheck;
+    public string TermsVersionText => $"FANZi by Ionity · v{AppVersion.Display}";
+
+    // ── 4.8: AEDi AI Smart Diagnostics ──
+    [ObservableProperty] private string _aediAiSummary = "AEDi AI ready — click Auto-Tune or Analyze PC for live thermal & performance optimization.";
+
     // ── Observable properties ─────────────────────────────────────────────────
 
     [ObservableProperty] private string _statusMessage = "Initializing hardware monitor...";
@@ -228,6 +247,17 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     public IRelayCommand PinToStartCommand { get; }
     public IRelayCommand CreateDesktopShortcutCommand { get; }
     public IRelayCommand OpenProfilesFolderCommand { get; }
+    public IRelayCommand RefreshLogsCommand { get; }
+    public IRelayCommand OpenLogsFolderCommand { get; }
+    public IRelayCommand ClearLocalLogsCommand { get; }
+    public IRelayCommand<string> SetLogFilterCommand { get; }
+    public IAsyncRelayCommand SyncTelemetryNowCommand { get; }
+    public IRelayCommand AcceptTermsCommand { get; }
+    public IRelayCommand DeclineTermsCommand { get; }
+    public IRelayCommand UnlockAllFansCommand { get; }
+    public IAsyncRelayCommand AediAutoTuneCommand { get; }
+    public IRelayCommand AediAnalyzeSystemCommand { get; }
+    public IRelayCommand<string> AediQuickModeCommand { get; }
     public IAsyncRelayCommand SaveCurrentProfileCommand { get; }
     public IAsyncRelayCommand RefreshProfileListCommand { get; }
     public IRelayCommand<ProfileFileInfo> LoadProfileFromDiskCommand { get; }
@@ -291,6 +321,17 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         PinToStartCommand = new RelayCommand(PinToStart);
         CreateDesktopShortcutCommand = new RelayCommand(CreateDesktopShortcut);
         OpenProfilesFolderCommand = new RelayCommand(() => _profileMgr.OpenProfilesFolder());
+        RefreshLogsCommand = new RelayCommand(RefreshLogs);
+        OpenLogsFolderCommand = new RelayCommand(OpenLogsFolder);
+        ClearLocalLogsCommand = new RelayCommand(ClearLocalLogs);
+        SetLogFilterCommand = new RelayCommand<string>(lvl => { if (!string.IsNullOrWhiteSpace(lvl)) { LogFilterLevel = lvl; RefreshLogs(); } });
+        SyncTelemetryNowCommand = new AsyncRelayCommand(SyncTelemetryNowAsync);
+        AcceptTermsCommand = new RelayCommand(AcceptTerms, () => TermsAcceptedCheck);
+        DeclineTermsCommand = new RelayCommand(DeclineTerms);
+        UnlockAllFansCommand = new RelayCommand(UnlockAllFans);
+        AediAutoTuneCommand = new AsyncRelayCommand(AediAutoTuneAsync);
+        AediAnalyzeSystemCommand = new RelayCommand(AediAnalyzeSystem);
+        AediQuickModeCommand = new RelayCommand<string>(ApplyAediQuickMode);
         SaveCurrentProfileCommand = new AsyncRelayCommand(() => SafeExecuteAsync(SaveCurrentProfileToDiskAsync, "Save profile"));
         RefreshProfileListCommand = new AsyncRelayCommand(() => SafeExecuteAsync(RefreshDiskProfilesAsync, "Refresh profile list"));
         LoadProfileFromDiskCommand = new RelayCommand<ProfileFileInfo>(LoadProfileFromDisk);
@@ -610,6 +651,23 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         catch (Exception ex) { AppLog.Warn("Restoring Google session failed", ex); }
     }
 
+    private const string CloudProfileBundleFileName = "fanzi_user_profiles.json";
+
+    /// <summary>
+    /// Minimal cloud backup payload stored exclusively in the signed-in user's private Google Drive
+    /// appDataFolder. Contains only fan profiles and cooling preferences — no hardware serials,
+    /// no telemetry, and no personal data.
+    /// </summary>
+    private sealed class CloudProfileBundle
+    {
+        public int SchemaVersion { get; set; } = 1;
+        public DateTime SavedAtUtc { get; set; } = DateTime.UtcNow;
+        public string ActiveProfileName { get; set; } = string.Empty;
+        public string AutopilotGoal { get; set; } = string.Empty;
+        public bool AutopilotQuietHours { get; set; }
+        public List<FanProfile> Profiles { get; set; } = new();
+    }
+
     private async Task GoogleLoginAsync()
     {
         GoogleStatus = "Signing in to Google...";
@@ -618,6 +676,20 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         GoogleUserName = _googleProfile.UserName ?? "";
         GoogleUserEmail = _googleProfile.UserEmail ?? "";
         GoogleStatus = _googleProfile.Status;
+        if (ok)
+        {
+            // Automatically back up minor profile preferences on first sign-in if no cloud backup exists yet.
+            try
+            {
+                var existing = await _googleProfile.DownloadProfileAsync(CloudProfileBundleFileName, _disposeTokenSource.Token);
+                if (existing is not null)
+                    GoogleSyncStatus = "Cloud profile found — press Sync Down to restore or Sync Up to overwrite";
+                else
+                    await GoogleSyncUpAsync();
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { AppLog.Warn("Post-login cloud check failed", ex); }
+        }
     }
 
     private void GoogleLogout()
@@ -633,15 +705,36 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private async Task GoogleSyncUpAsync()
     {
         if (!IsLoggedInGoogle) { GoogleSyncStatus = "Sign in first"; return; }
-        var active = _activeProfileTab?.Profile;
-        if (active is null) { GoogleSyncStatus = "No active profile"; return; }
+        if (Profiles.Count == 0) { GoogleSyncStatus = "No profiles to save"; return; }
 
         try
         {
-            var json = System.Text.Json.JsonSerializer.Serialize(active);
-            string fileName = $"fanzi_profile_{active.Name.Replace(' ', '_')}.json";
-            bool ok = await _googleProfile.UploadProfileAsync(json, fileName, _disposeTokenSource.Token);
-            GoogleSyncStatus = ok ? $"Uploaded '{active.Name}' to Google Drive" : "Upload failed";
+            // Minor data only: fan curves, duty targets & cooling preferences (strip notification email).
+            var sanitized = Profiles.Select(t => new FanProfile
+            {
+                Id = t.Profile.Id,
+                Name = t.Profile.Name,
+                CpuFanDesiredPercent = t.Profile.CpuFanDesiredPercent,
+                CpuWarningThresholdDegrees = t.Profile.CpuWarningThresholdDegrees,
+                NotificationEmail = string.Empty,
+                FanCurve = t.Profile.FanCurve is not null ? new List<FanCurvePoint>(t.Profile.FanCurve) : new(),
+                FanChannelPercents = t.Profile.FanChannelPercents is not null ? new Dictionary<string, double>(t.Profile.FanChannelPercents) : new(),
+            }).ToList();
+
+            var bundle = new CloudProfileBundle
+            {
+                SavedAtUtc = DateTime.UtcNow,
+                ActiveProfileName = _activeProfileTab?.Profile.Name ?? sanitized[0].Name,
+                AutopilotGoal = _appSettings.AutopilotGoal.ToString(),
+                AutopilotQuietHours = AutopilotQuietHours,
+                Profiles = sanitized,
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(bundle);
+            bool ok = await _googleProfile.UploadProfileAsync(json, CloudProfileBundleFileName, _disposeTokenSource.Token);
+            GoogleSyncStatus = ok
+                ? $"Saved {sanitized.Count} profile(s) to your private Google Drive"
+                : _googleProfile.Status;
         }
         catch (Exception ex) { GoogleSyncStatus = $"Sync up failed: {ex.Message}"; }
     }
@@ -649,31 +742,81 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private async Task GoogleSyncDownAsync()
     {
         if (!IsLoggedInGoogle) { GoogleSyncStatus = "Sign in first"; return; }
-        var active = _activeProfileTab?.Profile;
-        if (active is null) { GoogleSyncStatus = "No active profile"; return; }
 
         try
         {
-            string fileName = $"fanzi_profile_{active.Name.Replace(' ', '_')}.json";
-            var json = await _googleProfile.DownloadProfileAsync(fileName, _disposeTokenSource.Token);
+            var json = await _googleProfile.DownloadProfileAsync(CloudProfileBundleFileName, _disposeTokenSource.Token);
             if (json is not null)
             {
-                var loaded = System.Text.Json.JsonSerializer.Deserialize<FanProfile>(json);
+                var bundle = System.Text.Json.JsonSerializer.Deserialize<CloudProfileBundle>(json);
+                if (bundle?.Profiles is { Count: > 0 })
+                {
+                    int updated = 0;
+                    foreach (var remote in bundle.Profiles)
+                    {
+                        var tab = Profiles.FirstOrDefault(p =>
+                            string.Equals(p.Profile.Name, remote.Name, StringComparison.OrdinalIgnoreCase));
+                        if (tab is not null)
+                        {
+                            tab.Profile.CpuFanDesiredPercent = remote.CpuFanDesiredPercent;
+                            tab.Profile.CpuWarningThresholdDegrees = remote.CpuWarningThresholdDegrees;
+                            tab.Profile.FanCurve = remote.FanCurve ?? new();
+                            tab.Profile.FanChannelPercents = remote.FanChannelPercents ?? new();
+                            updated++;
+                        }
+                        else
+                        {
+                            remote.NotificationEmail ??= string.Empty;
+                            remote.FanCurve ??= new();
+                            remote.FanChannelPercents ??= new();
+                            _appSettings.Profiles.Add(remote);
+                            Profiles.Add(new ProfileTabViewModel(remote, OnSelectProfile, OnDeleteProfile, OnRenameProfile));
+                            updated++;
+                        }
+                    }
+
+                    if (Enum.TryParse<AI.AutopilotGoal>(bundle.AutopilotGoal, ignoreCase: true, out var goal))
+                        _appSettings.AutopilotGoal = goal.ToString();
+                    AutopilotQuietHours = bundle.AutopilotQuietHours;
+
+                    var targetTab = Profiles.FirstOrDefault(p =>
+                        string.Equals(p.Profile.Name, bundle.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+                        ?? _activeProfileTab
+                        ?? Profiles.FirstOrDefault();
+                    if (targetTab is not null)
+                        ActivateProfileTab(targetTab, applyToVm: true);
+
+                    _ = SaveSettingsAsync();
+                    GoogleSyncStatus = $"Restored {updated} profile(s) from your Google Drive";
+                    return;
+                }
+            }
+
+            // Fallback to legacy single-profile cloud file
+            var active = _activeProfileTab?.Profile;
+            if (active is null) { GoogleSyncStatus = "No cloud profile found yet"; return; }
+            string legacyName = $"fanzi_profile_{active.Name.Replace(' ', '_')}.json";
+            var legacyJson = await _googleProfile.DownloadProfileAsync(legacyName, _disposeTokenSource.Token);
+            if (legacyJson is not null)
+            {
+                var loaded = System.Text.Json.JsonSerializer.Deserialize<FanProfile>(legacyJson);
                 if (loaded is not null && _activeProfileTab is not null)
                 {
                     var existing = _activeProfileTab.Profile;
                     if (!string.IsNullOrWhiteSpace(loaded.Name)) existing.Name = loaded.Name;
                     existing.CpuFanDesiredPercent = loaded.CpuFanDesiredPercent;
                     existing.CpuWarningThresholdDegrees = loaded.CpuWarningThresholdDegrees;
-                    existing.NotificationEmail = loaded.NotificationEmail;
-                    existing.NotificationEmail ??= string.Empty;
+                    existing.NotificationEmail = loaded.NotificationEmail ?? string.Empty;
                     existing.FanCurve = loaded.FanCurve ?? new();
                     existing.FanChannelPercents = loaded.FanChannelPercents ?? new();
                     ApplyProfileToVm(existing);
-                    GoogleSyncStatus = $"Downloaded '{existing.Name}' from Google Drive";
+                    _ = SaveSettingsAsync();
+                    GoogleSyncStatus = $"Restored '{existing.Name}' from your Google Drive";
+                    return;
                 }
             }
-            else GoogleSyncStatus = "Profile not found in Google Drive";
+
+            GoogleSyncStatus = "No saved profile in Google Drive yet — press Sync Up";
         }
         catch (Exception ex) { GoogleSyncStatus = $"Sync down failed: {ex.Message}"; }
     }
@@ -683,6 +826,85 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void AediSearch()
     {
         if (string.IsNullOrWhiteSpace(AediQuery)) return;
+        string q = AediQuery.Trim().ToLowerInvariant();
+
+        // 4.8: Actionable AEDi AI natural-language commands
+        if (q.Contains("unlock fan") || q.Contains("all fans"))
+        {
+            UnlockAllFans();
+            SelectedTabIndex = 1;
+            return;
+        }
+        if (q.Contains("auto tune") || q.Contains("autotune") || q.Contains("optimize"))
+        {
+            _ = AediAutoTuneAsync();
+            return;
+        }
+        if (q.Contains("quiet") || q.Contains("whisper") || q.Contains("silent"))
+        {
+            ApplyAediQuickMode("Whisper");
+            return;
+        }
+        if (q.Contains("cool down") || q.Contains("max cool") || q.Contains("full speed"))
+        {
+            ApplyAediQuickMode("MaxCool");
+            return;
+        }
+        if (q.Contains("boost") || q.Contains("gaming"))
+        {
+            ApplyAediQuickMode("Boost");
+            return;
+        }
+        if (q.Contains("speed test") || q.Contains("speedtest"))
+        {
+            SelectedTabIndex = 5;
+            if (NetworkManagerVm.RunSpeedTestCommand.CanExecute(null))
+                NetworkManagerVm.RunSpeedTestCommand.Execute(null);
+            AediWelcome = "Running live Google Ping & Speed Test on Network tab.";
+            return;
+        }
+        if (q.Contains("ping google"))
+        {
+            SelectedTabIndex = 5;
+            if (NetworkManagerVm.PingGoogleCommand.CanExecute(null))
+                NetworkManagerVm.PingGoogleCommand.Execute(null);
+            AediWelcome = "Pinging Google (8.8.8.8) on Network tab.";
+            return;
+        }
+        if (q.Contains("driver"))
+        {
+            SelectedTabIndex = 8;
+            if (ToolsVm.ScanDriversCommand.CanExecute(null))
+                ToolsVm.ScanDriversCommand.Execute(null);
+            AediWelcome = "Scanning installed & Windows Update drivers on Tools tab.";
+            return;
+        }
+        if (q.Contains("trim ram") || q.Contains("free ram"))
+        {
+            SelectedTabIndex = 7;
+            if (SystemCleanerVm.TrimRamCommand.CanExecute(null))
+                SystemCleanerVm.TrimRamCommand.Execute(null);
+            AediWelcome = "Trimming RAM working sets on Cleaner tab.";
+            return;
+        }
+        if (q.Contains("blackout") || q.Contains("rgb off"))
+        {
+            RgbControl.ApplyStudioSceneCommand.Execute("StealthOff");
+            AediWelcome = "RGB Studio set to Stealth Blackout.";
+            return;
+        }
+        if (q.Contains("rgb cyan") || q.Contains("ionity cyan"))
+        {
+            RgbControl.ApplyStudioSceneCommand.Execute("IonityCyan");
+            AediWelcome = "RGB Studio set to IONITY Cyan.";
+            return;
+        }
+        if (q.Contains("rgb rainbow"))
+        {
+            RgbControl.ApplyStudioSceneCommand.Execute("HyperRainbow");
+            AediWelcome = "RGB Studio set to Hyper Rainbow.";
+            return;
+        }
 
         // Try quick command first
         var ping = _aediEngine.Ping(AediQuery);
@@ -947,6 +1169,20 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             ShowSystemCleanerTab = _appSettings.ShowSystemCleanerTab;
             ShowToolsTab = _appSettings.ShowToolsTab;
             ShowBenchTab = _appSettings.ShowBenchTab;
+            LocalTelemetryLogsEnabled = _appSettings.LocalTelemetryLogsEnabled;
+            ShareTelemetryWithFirebase = _appSettings.ShareTelemetryWithFirebase;
+            if (string.IsNullOrWhiteSpace(_appSettings.TelemetryInstallId))
+                _appSettings.TelemetryInstallId = TelemetryLogService.CreateAnonymousInstallId();
+            RefreshLogs();
+
+            // 4.8: Show Terms & Conditions gate once after fresh install and once after every version update
+            bool isTestHost = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FANZI_RENDER_TESTS"))
+                || AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase);
+            if (!isTestHost && !string.Equals(_appSettings.AcceptedTermsVersion, AppVersion.Display, StringComparison.OrdinalIgnoreCase))
+            {
+                TermsAcceptedCheck = false;
+                ShowTermsGate = true;
+            }
             OverlayTransparent = _appSettings.OverlayTransparent;
             OverlayOpacity = _appSettings.OverlayOpacity;
             OverlayTopmost = _appSettings.OverlayTopmost;
@@ -1052,6 +1288,260 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (_suppressProfileSync) return;
         _appSettings.ShowBenchTab = value;
         _ = SaveSettingsAsync();
+    }
+
+    partial void OnLocalTelemetryLogsEnabledChanged(bool value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.LocalTelemetryLogsEnabled = value;
+        _ = SaveSettingsAsync();
+        RefreshLogs();
+    }
+
+    partial void OnShareTelemetryWithFirebaseChanged(bool value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.ShareTelemetryWithFirebase = value;
+        if (value && string.IsNullOrWhiteSpace(_appSettings.TelemetryInstallId))
+            _appSettings.TelemetryInstallId = TelemetryLogService.CreateAnonymousInstallId();
+        FirebaseTelemetryStatus = value
+            ? $"Opt-in ON: sends ~1-2 KB anonymized summaries every 30 min to Ionity Firebase ({_appSettings.FirebaseProjectId})."
+            : "Optional sharing is OFF — all logs & telemetry stay strictly on your PC.";
+        _ = SaveSettingsAsync();
+    }
+
+    private TelemetrySample BuildCurrentTelemetrySample()
+    {
+        var recent = _telemetryLogs.ReadRecentAppLogs(60, "All");
+        int warns = recent.Count(l => l.Contains("[WARN", StringComparison.OrdinalIgnoreCase));
+        int errs = recent.Count(l => l.Contains("[ERROR", StringComparison.OrdinalIgnoreCase));
+        return new TelemetrySample(
+            TimestampUtc: DateTime.UtcNow,
+            AppVersion: AppVersion.Display,
+            OsVersion: Environment.OSVersion.VersionString,
+            CpuModel: CpuName ?? "",
+            GpuModel: GpuName ?? "",
+            CpuTempC: CpuGaugeTempValue > 0 ? CpuGaugeTempValue : null,
+            GpuTempC: GpuCoreTempValue > 0 ? GpuCoreTempValue : null,
+            FanCount: FanChannels.Count,
+            HealthGrade: HealthGrade ?? "—",
+            WarningCount: warns,
+            ErrorCount: errs);
+    }
+
+    partial void OnTermsAcceptedCheckChanged(bool value) => AcceptTermsCommand.NotifyCanExecuteChanged();
+
+    private void AcceptTerms()
+    {
+        if (!TermsAcceptedCheck) return;
+        _appSettings.AcceptedTermsVersion = AppVersion.Display;
+        ShowTermsGate = false;
+        _ = SaveSettingsAsync();
+    }
+
+    private void DeclineTerms()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.Shutdown(0);
+    }
+
+    private void UnlockAllFans()
+    {
+        UseBiosFanControl = false;
+        AediWelcome = "All controllable fan headers unlocked — every fan slider is now adjustable.";
+        AediAiSummary = "Unlocked motherboard & GPU fan control. Adjust any slider on the Fans tab or let AEDi Autopilot drive them.";
+        _ = RefreshAsync();
+    }
+
+    private void ApplyAediQuickMode(string? mode)
+    {
+        if (string.IsNullOrWhiteSpace(mode)) return;
+        UseBiosFanControl = false;
+        switch (mode)
+        {
+            case "Whisper":
+                IsAutopilotQuiet = true;
+                AutopilotEnabled = true;
+                AediAiSummary = "🔇 AI Whisper active: fans unlocked & tuned for minimum acoustic noise.";
+                break;
+            case "Balanced":
+                IsAutopilotBalanced = true;
+                AutopilotEnabled = true;
+                AediAiSummary = "⚖ AI Balanced active: calm at desktop, firm ramp under load.";
+                break;
+            case "Boost":
+                IsAutopilotCool = true;
+                AutopilotEnabled = true;
+                AediAiSummary = "🎮 AI Boost active: early fan ramp & gaming-ready cooling curves.";
+                break;
+            case "MaxCool":
+                AutopilotEnabled = false;
+                AiAutoFanEnabled = false;
+                foreach (var ch in FanChannels)
+                {
+                    if (!ch.IsPump) ch.DesiredPercent = 100;
+                }
+                _ = ApplyAllFansAsync();
+                AediAiSummary = "🧊 AI Max Cool active: all controllable fans ramped to 100% (pumps protected).";
+                break;
+        }
+        AediWelcome = AediAiSummary;
+    }
+
+    private async Task AediAutoTuneAsync()
+    {
+        UseBiosFanControl = false;
+        double cpu = CpuGaugeTempValue ?? 0;
+        double gpu = GpuCoreTempValue ?? 0;
+        double peak = Math.Max(cpu, gpu);
+        string chosenGoal;
+
+        if (peak >= 78)
+        {
+            IsAutopilotCool = true;
+            AutopilotEnabled = true;
+            chosenGoal = "Cool";
+        }
+        else if (peak >= 58)
+        {
+            IsAutopilotBalanced = true;
+            AutopilotEnabled = true;
+            chosenGoal = "Balanced";
+        }
+        else
+        {
+            IsAutopilotQuiet = true;
+            AutopilotEnabled = true;
+            chosenGoal = "Quiet";
+        }
+
+        string ramNote = "";
+        if (RamUsedPercentValue >= 72)
+        {
+            await SystemCleanerVm.TrimRamCommand.ExecuteAsync(null);
+            ramNote = " + RAM trimmed";
+        }
+
+        AediAiSummary = $"🩺 AI Auto-Tune complete: unlocked fans, set Autopilot → {chosenGoal} (CPU {cpu:F0}°C · GPU {gpu:F0}°C){ramNote}.";
+        AediWelcome = AediAiSummary;
+        AediResults = AediAiSummary;
+        HasAediResults = true;
+    }
+
+    private void AediAnalyzeSystem()
+    {
+        double cpu = CpuGaugeTempValue ?? 0;
+        double gpu = GpuCoreTempValue ?? 0;
+        int controllable = FanChannels.Count(f => f.CanControl);
+        int totalFans = FanChannels.Count;
+        string thermalVerdict = Math.Max(cpu, gpu) switch
+        {
+            >= 85 => "Hot — recommend AI Max Cool or Boost + check dust/paste.",
+            >= 70 => "Warm under load — AI Balanced or Cool recommended.",
+            > 0 => "Healthy thermal headroom — AI Quiet/Balanced ideal.",
+            _ => "Waiting for live thermal sensors."
+        };
+        string fanVerdict = UseBiosFanControl
+            ? "Fans are currently BIOS-locked — click 'Unlock All Fans' to enable sliders."
+            : $"{controllable}/{totalFans} fan channel(s) unlocked and controllable.";
+        string ramVerdict = RamUsedPercentValue >= 75
+            ? $"RAM usage high ({RamUsedPercentValue:F0}%) — run Cleaner → Trim RAM."
+            : $"RAM usage comfortable ({RamUsedPercentValue:F0}%).";
+
+        AediAiSummary = $"CPU {cpu:F0}°C · GPU {gpu:F0}°C · Health {HealthScore}/100 ({HealthGrade})";
+        AediResults = $"🤖 AEDi Deep System Analysis\n• Thermals: {thermalVerdict}\n• Cooling: {fanVerdict}\n• Memory: {ramVerdict}";
+        HasAediResults = true;
+        AediWelcome = "AEDi Deep Analysis updated below.";
+    }
+
+    private void RefreshLogs()
+    {
+        var lines = _telemetryLogs.ReadRecentAppLogs(120, LogFilterLevel);
+        LogEntries.Clear();
+        foreach (var l in lines) LogEntries.Add(l);
+        var (telKb, logKb) = _telemetryLogs.GetLocalStorageKb();
+        LocalTelemetrySizeText = $"Telemetry: {telKb:F1} KB / 512 KB cap · App logs: {logKb:F1} KB";
+    }
+
+    private void OpenLogsFolder()
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(_telemetryLogs.LogsDirectory);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_telemetryLogs.LogsDirectory) { UseShellExecute = true });
+        }
+        catch (Exception ex) { AppLog.Warn("Could not open logs folder", ex); }
+    }
+
+    private void ClearLocalLogs()
+    {
+        FirebaseTelemetryStatus = _telemetryLogs.ClearLocalLogsAndTelemetry();
+        RefreshLogs();
+    }
+
+    private async Task SyncTelemetryNowAsync()
+    {
+        if (IsSyncingTelemetry) return;
+        IsSyncingTelemetry = true;
+        try
+        {
+            var sample = BuildCurrentTelemetrySample();
+            if (LocalTelemetryLogsEnabled)
+                _telemetryLogs.RecordLocalSample(sample);
+
+            if (!ShareTelemetryWithFirebase)
+            {
+                FirebaseTelemetryStatus = LocalTelemetryLogsEnabled
+                    ? $"Saved compact snapshot locally ({DateTime.Now:HH:mm:ss}). Enable Firebase sharing above to also sync ~1 KB to server."
+                    : "Both local telemetry and Firebase sharing are OFF.";
+                RefreshLogs();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_appSettings.TelemetryInstallId))
+                _appSettings.TelemetryInstallId = TelemetryLogService.CreateAnonymousInstallId();
+
+            var issues = _telemetryLogs.ReadRecentAppLogs(30, "WARN")
+                .Concat(_telemetryLogs.ReadRecentAppLogs(30, "ERROR"))
+                .TakeLast(4)
+                .ToList();
+
+            FirebaseTelemetryStatus = "Sending compact KB summary to Ionity Firebase...";
+            var res = await _telemetryLogs.UploadCompactTelemetryAsync(
+                _appSettings.FirebaseProjectId,
+                _appSettings.TelemetryInstallId,
+                sample,
+                issues);
+            FirebaseTelemetryStatus = res.Message;
+            RefreshLogs();
+        }
+        finally
+        {
+            IsSyncingTelemetry = false;
+        }
+    }
+
+    /// <summary>Called periodically from the live telemetry loop; respects 60s local & 30m Firebase KB budgets.</summary>
+    private void TickTelemetryLogs()
+    {
+        if (!LocalTelemetryLogsEnabled && !ShareTelemetryWithFirebase) return;
+        var now = DateTime.UtcNow;
+        if (now - _lastLocalTelemetryUtc < TimeSpan.FromSeconds(60)) return;
+        _lastLocalTelemetryUtc = now;
+
+        var sample = BuildCurrentTelemetrySample();
+        if (LocalTelemetryLogsEnabled)
+            _telemetryLogs.RecordLocalSample(sample);
+
+        if (ShareTelemetryWithFirebase && _telemetryLogs.IsAutoUploadDue() && !string.IsNullOrWhiteSpace(_appSettings.TelemetryInstallId))
+        {
+            var issues = _telemetryLogs.ReadRecentAppLogs(20, "ERROR").TakeLast(4).ToList();
+            _ = Task.Run(() => _telemetryLogs.UploadCompactTelemetryAsync(
+                _appSettings.FirebaseProjectId,
+                _appSettings.TelemetryInstallId,
+                sample,
+                issues));
+        }
     }
 
     partial void OnAiAutoFanEnabledChanged(bool value)
@@ -1397,6 +1887,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             RunPollStep("Cooling summary", () => UpdateCoolingSummary(snapshot));
             RunPollStep("Cooling guard", () => UpdateCoolingGuard(snapshot));
             LastUpdated = $"Updated {snapshot.Timestamp.LocalDateTime:HH:mm:ss}";
+            TickTelemetryLogs();
             StatusMessage = snapshot.StatusMessage;
 
             // Each consumer is isolated: one failing (e.g. a duplicate channel) must not stop the

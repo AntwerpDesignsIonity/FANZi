@@ -149,6 +149,11 @@ public partial class ThermalGauge : UserControl
         PART_UnitText.Margin = new Thickness(2, size * 0.04, 0, 0);
         PART_LabelText.FontSize = Math.Max(8, size * 0.06);
         PART_LabelText.MaxWidth = size - thickness * 4;
+
+        PART_DialFace.GaugeSize = size;
+        PART_DialFace.GaugeThickness = thickness;
+        PART_TipBeacon.GaugeSize = size;
+        PART_TipBeacon.GaugeThickness = thickness;
     }
 
     /// <summary>
@@ -194,17 +199,23 @@ public partial class ThermalGauge : UserControl
         PART_Value.Transitions = animate ? _sweepTransitions : null;
         PART_Glow.Transitions = animate ? _glowTransitions : null;
 
-        PART_Value.SweepAngle = ComputeSweep(value, Minimum, Maximum);
+        double sweep = ComputeSweep(value, Minimum, Maximum);
+        PART_Value.SweepAngle = sweep;
         PART_Value.IsVisible = value.HasValue;
 
         var glowColor = value.HasValue ? ColorAt(value.Value, Minimum, Maximum, IsInverted) : IdleGlowColor;
+        PART_DialFace.AccentColor = glowColor;
+        PART_TipBeacon.SweepAngle = sweep;
+        PART_TipBeacon.TipColor = glowColor;
+        PART_TipBeacon.IsVisible = value.HasValue && sweep > 1.5;
+
         PART_Glow.Fill = new RadialGradientBrush
         {
             GradientStops =
             {
-                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.10), 0),
-                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.14), 0.6),
-                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.40), 0.77),
+                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.12), 0),
+                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.18), 0.58),
+                new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0.48), 0.77),
                 new GradientStop(TemperatureColorScale.WithAlpha(glowColor, 0), 1),
             },
         };
@@ -273,5 +284,154 @@ public partial class ThermalGauge : UserControl
         if (string.IsNullOrWhiteSpace(valueText) || valueText == "--") return name + ": no reading";
         string reading = string.IsNullOrEmpty(unit) ? valueText : unit.StartsWith('/') ? valueText + unit : valueText + " " + unit;
         return name + " " + reading;
+    }
+}
+
+/// <summary>
+/// Precision recessed obsidian-glass dial well, specular bezel ring, and 270° radial instrument ticks
+/// drawn behind the <see cref="ThermalGauge"/> arcs.
+/// </summary>
+public sealed class GaugeDialFace : Control
+{
+    public static readonly StyledProperty<double> GaugeSizeProperty =
+        AvaloniaProperty.Register<GaugeDialFace, double>(nameof(GaugeSize), 160);
+
+    public static readonly StyledProperty<double> GaugeThicknessProperty =
+        AvaloniaProperty.Register<GaugeDialFace, double>(nameof(GaugeThickness), 12);
+
+    public static readonly StyledProperty<Color> AccentColorProperty =
+        AvaloniaProperty.Register<GaugeDialFace, Color>(nameof(AccentColor), Color.FromRgb(0x38, 0xBD, 0xF8));
+
+    private static readonly IPen MajorTickPen = new Pen(new SolidColorBrush(Color.FromArgb(0x70, 0x94, 0xB8, 0xE0)), 1.35, lineCap: PenLineCap.Round);
+    private static readonly IPen MinorTickPen = new Pen(new SolidColorBrush(Color.FromArgb(0x34, 0x70, 0x94, 0xC0)), 1.0, lineCap: PenLineCap.Round);
+
+    static GaugeDialFace()
+    {
+        AffectsRender<GaugeDialFace>(GaugeSizeProperty, GaugeThicknessProperty, AccentColorProperty);
+    }
+
+    public double GaugeSize { get => GetValue(GaugeSizeProperty); set => SetValue(GaugeSizeProperty, value); }
+    public double GaugeThickness { get => GetValue(GaugeThicknessProperty); set => SetValue(GaugeThicknessProperty, value); }
+    public Color AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
+
+    public override void Render(DrawingContext context)
+    {
+        double size = Bounds.Width > 1 ? Math.Min(Bounds.Width, Bounds.Height) : GaugeSize;
+        if (size < 24) return;
+        double cx = size / 2.0, cy = size / 2.0;
+        var center = new Point(cx, cy);
+        double thickness = Math.Clamp(GaugeThickness, 1, size / 4.0);
+        double innerRadius = Math.Max(8, size / 2.0 - thickness - 2.5);
+
+        // Recessed obsidian glass inner dial plate with subtle top specular reflection
+        var dialFill = new RadialGradientBrush
+        {
+            Center = new RelativePoint(0.5, 0.28, RelativeUnit.Relative),
+            GradientOrigin = new RelativePoint(0.5, 0.22, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.68, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.68, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0xE8, 0x11, 0x1E, 0x36), 0),
+                new GradientStop(Color.FromArgb(0xEE, 0x07, 0x0E, 0x1D), 0.65),
+                new GradientStop(Color.FromArgb(0xF5, 0x04, 0x08, 0x13), 1),
+            },
+        };
+        var bezelBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0x42, 0xA8, 0xCE, 0xFF), 0),
+                new GradientStop(TemperatureColorScale.WithAlpha(AccentColor, 0.26), 0.55),
+                new GradientStop(Color.FromArgb(0x14, 0x1E, 0x35, 0x5C), 1),
+            },
+        };
+        context.DrawEllipse(dialFill, new Pen(bezelBrush, 1.0), center, innerRadius, innerRadius);
+
+        // Subtle inner ambient accent rim glow + 270° radial precision scale ticks on full-size gauges
+        if (size >= 110)
+        {
+            var innerAmbient = new RadialGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(0x00, 0x00, 0x00, 0x00), 0.65),
+                    new GradientStop(TemperatureColorScale.WithAlpha(AccentColor, 0.14), 0.96),
+                    new GradientStop(Color.FromArgb(0x00, 0x00, 0x00, 0x00), 1),
+                },
+            };
+            context.DrawEllipse(innerAmbient, null, center, innerRadius, innerRadius);
+
+            const int steps = 25;
+            double rOuter = innerRadius - 3.5;
+            for (int i = 0; i <= steps; i++)
+            {
+                bool major = i % 5 == 0;
+                double deg = ThermalGauge.ArcStartAngle + (ThermalGauge.ArcSweep * i / steps);
+                double rad = deg * Math.PI / 180.0;
+                double rInner = rOuter - (major ? 6.5 : 3.5);
+                var p0 = new Point(cx + Math.Cos(rad) * rInner, cy + Math.Sin(rad) * rInner);
+                var p1 = new Point(cx + Math.Cos(rad) * rOuter, cy + Math.Sin(rad) * rOuter);
+                context.DrawLine(major ? MajorTickPen : MinorTickPen, p0, p1);
+            }
+        }
+    }
+}
+
+/// <summary>
+/// Glowing active tip dot positioned at the leading edge of <see cref="ThermalGauge"/>'s value arc.
+/// </summary>
+public sealed class GaugeTipBeacon : Control
+{
+    public static readonly StyledProperty<double> GaugeSizeProperty =
+        AvaloniaProperty.Register<GaugeTipBeacon, double>(nameof(GaugeSize), 160);
+
+    public static readonly StyledProperty<double> GaugeThicknessProperty =
+        AvaloniaProperty.Register<GaugeTipBeacon, double>(nameof(GaugeThickness), 12);
+
+    public static readonly StyledProperty<double> SweepAngleProperty =
+        AvaloniaProperty.Register<GaugeTipBeacon, double>(nameof(SweepAngle), 0);
+
+    public static readonly StyledProperty<Color> TipColorProperty =
+        AvaloniaProperty.Register<GaugeTipBeacon, Color>(nameof(TipColor), Color.FromRgb(0x38, 0xBD, 0xF8));
+
+    static GaugeTipBeacon()
+    {
+        AffectsRender<GaugeTipBeacon>(GaugeSizeProperty, GaugeThicknessProperty, SweepAngleProperty, TipColorProperty);
+    }
+
+    public double GaugeSize { get => GetValue(GaugeSizeProperty); set => SetValue(GaugeSizeProperty, value); }
+    public double GaugeThickness { get => GetValue(GaugeThicknessProperty); set => SetValue(GaugeThicknessProperty, value); }
+    public double SweepAngle { get => GetValue(SweepAngleProperty); set => SetValue(SweepAngleProperty, value); }
+    public Color TipColor { get => GetValue(TipColorProperty); set => SetValue(TipColorProperty, value); }
+
+    public override void Render(DrawingContext context)
+    {
+        if (SweepAngle <= 1.0) return;
+        double size = Bounds.Width > 1 ? Math.Min(Bounds.Width, Bounds.Height) : GaugeSize;
+        if (size < 24) return;
+
+        double thickness = Math.Clamp(GaugeThickness, 1, size / 4.0);
+        double radius = (size - thickness) / 2.0;
+        double deg = ThermalGauge.ArcStartAngle + SweepAngle;
+        double rad = deg * Math.PI / 180.0;
+        var pt = new Point(size / 2.0 + Math.Cos(rad) * radius, size / 2.0 + Math.Sin(rad) * radius);
+
+        double haloR = thickness * 1.15;
+        var halo = new RadialGradientBrush
+        {
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0xEE, 0xFF, 0xFF, 0xFF), 0),
+                new GradientStop(TemperatureColorScale.WithAlpha(TipColor, 0.85), 0.35),
+                new GradientStop(TemperatureColorScale.WithAlpha(TipColor, 0.25), 0.68),
+                new GradientStop(TemperatureColorScale.WithAlpha(TipColor, 0), 1),
+            },
+        };
+        context.DrawEllipse(halo, null, pt, haloR, haloR);
+        double coreR = Math.Max(2.2, thickness * 0.26);
+        context.DrawEllipse(Brushes.White, null, pt, coreR, coreR);
     }
 }

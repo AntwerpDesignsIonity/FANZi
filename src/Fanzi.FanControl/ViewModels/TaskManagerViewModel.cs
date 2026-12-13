@@ -29,6 +29,16 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _lastUpdated = "";
     [ObservableProperty] private int _selectedCount;
     [ObservableProperty] private string _endTaskStatus = "";
+    [ObservableProperty] private string _sortMode = "CPU";
+    [ObservableProperty] private double _cpuBarPercent;
+    [ObservableProperty] private double _ramBarPercent;
+
+    // Sleek Obsidian Studio Glass action popup
+    [ObservableProperty] private bool _showActionPopup;
+    [ObservableProperty] private string _actionPopupTitle = "";
+    [ObservableProperty] private string _actionPopupBadge = "";
+    [ObservableProperty] private string _actionPopupDetail = "";
+    private CancellationTokenSource? _popupCts;
 
     public IRelayCommand RefreshNowCommand { get; }
     public IRelayCommand KillSelectedCommand { get; }
@@ -37,6 +47,13 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
     public IRelayCommand SelectNoneCommand { get; }
     public IRelayCommand OpenWindowsTaskMgrCommand { get; }
     public IRelayCommand OpenResourceMonitorCommand { get; }
+    public IRelayCommand TrimSelectedRamCommand { get; }
+    public IRelayCommand SuspendSelectedCommand { get; }
+    public IRelayCommand ResumeSelectedCommand { get; }
+    public IRelayCommand<string> SetPriorityCommand { get; }
+    public IRelayCommand OpenSelectedLocationCommand { get; }
+    public IRelayCommand<string> SetSortModeCommand { get; }
+    public IRelayCommand DismissActionPopupCommand { get; }
 
     public TaskManagerViewModel()
     {
@@ -47,6 +64,13 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
         SelectNoneCommand = new RelayCommand(SelectNone);
         OpenWindowsTaskMgrCommand = new RelayCommand(PowerMonitorService.OpenTaskManager);
         OpenResourceMonitorCommand = new RelayCommand(PowerMonitorService.OpenResourceMonitor);
+        TrimSelectedRamCommand = new RelayCommand(TrimSelectedRam, () => SelectedProcess is not null);
+        SuspendSelectedCommand = new RelayCommand(SuspendSelected, () => SelectedProcess is not null);
+        ResumeSelectedCommand = new RelayCommand(ResumeSelected, () => SelectedProcess is not null);
+        SetPriorityCommand = new RelayCommand<string>(SetSelectedPriority, _ => SelectedProcess is not null);
+        OpenSelectedLocationCommand = new RelayCommand(OpenSelectedLocation, () => SelectedProcess is not null);
+        SetSortModeCommand = new RelayCommand<string>(m => { if (!string.IsNullOrWhiteSpace(m)) SortMode = m; });
+        DismissActionPopupCommand = new RelayCommand(() => { _popupCts?.Cancel(); ShowActionPopup = false; });
 
         // v4: refreshed by the shared live-sync heartbeat (same frame as the dashboard); the timer only
         // takes over when nothing drives the hub (tests, dashboard loop paused).
@@ -86,11 +110,19 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
         double totalMem = 0;
         var visible = new List<ProcessInfoItem>(procs.Count);
         var existing = Processes.ToDictionary(p => p.Pid);
-        foreach (var p in procs)
+        IEnumerable<ProcessInfo> ordered = SortMode switch
+        {
+            "RAM" => procs.OrderByDescending(p => p.MemoryMb).ThenByDescending(p => p.CpuPercent),
+            "Name" => procs.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            _ => procs.OrderByDescending(p => p.CpuPercent).ThenByDescending(p => p.MemoryMb),
+        };
+        foreach (var p in ordered)
         {
             totalCpu += p.CpuPercent;
             totalMem += p.MemoryMb;
-            if (!string.IsNullOrWhiteSpace(Filter) && !p.Name.Contains(Filter, StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(Filter)
+                && !p.Name.Contains(Filter, StringComparison.OrdinalIgnoreCase)
+                && !p.Description.Contains(Filter, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             if (!existing.TryGetValue(p.Pid, out var item))
@@ -110,6 +142,8 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
         ProcessCount = procs.Count;
         TotalCpuPercent = Math.Round(totalCpu, 1);
         TotalMemoryGb = Math.Round(totalMem / 1024.0, 2);
+        CpuBarPercent = Math.Clamp(TotalCpuPercent, 0, 100);
+        RamBarPercent = Math.Clamp(TotalMemoryGb / 32.0 * 100.0, 0, 100);
         LastUpdated = $"Live · {DateTime.Now:HH:mm:ss}";
         UpdateSelectedCount();
     }
@@ -137,15 +171,31 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
         foreach (var p in Processes) p.IsSelected = false;
     }
 
-    // Instant: re-filter the last sample instead of waiting for the next poll.
+    // Instant: re-filter/re-sort the last sample instead of waiting for the next poll.
     partial void OnFilterChanged(string value) => Apply(_lastProcs);
-    partial void OnSelectedProcessChanged(ProcessInfoItem? value) => KillSelectedCommand.NotifyCanExecuteChanged();
+    partial void OnSortModeChanged(string value) => Apply(_lastProcs);
+    partial void OnSelectedProcessChanged(ProcessInfoItem? value)
+    {
+        KillSelectedCommand.NotifyCanExecuteChanged();
+        TrimSelectedRamCommand.NotifyCanExecuteChanged();
+        SuspendSelectedCommand.NotifyCanExecuteChanged();
+        ResumeSelectedCommand.NotifyCanExecuteChanged();
+        SetPriorityCommand.NotifyCanExecuteChanged();
+        OpenSelectedLocationCommand.NotifyCanExecuteChanged();
+    }
 
     private void KillSelected()
     {
         if (SelectedProcess is null) return;
-        bool ok = _service.KillProcess(SelectedProcess.Pid);
-        EndTaskStatus = ok ? $"Ended: {SelectedProcess.Name} (PID {SelectedProcess.Pid})" : $"Could not end {SelectedProcess.Name}";
+        string name = SelectedProcess.Name;
+        int pid = SelectedProcess.Pid;
+        double mem = SelectedProcess.MemoryMb;
+        bool ok = _service.KillProcess(pid);
+        EndTaskStatus = ok ? $"Ended: {name} (PID {pid})" : $"Could not end {name}";
+        if (ok)
+            ShowPopup("Process Ended", $"+{mem:F0} MB freed", $"{name} (PID {pid}) terminated cleanly");
+        else
+            ShowPopup("End Task Failed", "Access Denied", $"Could not end {name} (protected system process)");
         SelectedProcess.IsSelected = false;
         _ = RefreshAsync();
     }
@@ -154,16 +204,113 @@ public sealed partial class TaskManagerViewModel : ViewModelBase, IDisposable
     {
         var selected = Processes.Where(p => p.IsSelected).ToList();
         int killed = 0;
+        double freedMb = 0;
         foreach (var p in selected)
         {
-            if (_service.KillProcess(p.Pid)) killed++;
+            if (_service.KillProcess(p.Pid))
+            {
+                killed++;
+                freedMb += p.MemoryMb;
+            }
         }
         EndTaskStatus = $"Ended {killed} of {selected.Count} process(es)";
+        ShowPopup("Batch End Task", $"+{freedMb:F0} MB freed", $"Ended {killed} of {selected.Count} selected process(es)");
         _ = RefreshAsync();
+    }
+
+    private void TrimSelectedRam()
+    {
+        if (SelectedProcess is null) return;
+        string name = SelectedProcess.Name;
+        int pid = SelectedProcess.Pid;
+        double freed = _service.TrimProcessMemoryMb(pid);
+        if (freed >= 0)
+        {
+            EndTaskStatus = $"Trimmed {name}: +{freed:F1} MB RAM freed";
+            ShowPopup("Process RAM Trimmed", $"+{freed:F1} MB freed", $"{name} (PID {pid}) working set compacted");
+            _ = RefreshAsync();
+        }
+        else
+        {
+            EndTaskStatus = $"Could not trim {name} (access denied)";
+            ShowPopup("Trim Failed", "Access Denied", $"{name} (PID {pid}) requires elevated access");
+        }
+    }
+
+    private void SuspendSelected()
+    {
+        if (SelectedProcess is null) return;
+        string name = SelectedProcess.Name;
+        int pid = SelectedProcess.Pid;
+        bool ok = _service.SuspendProcess(pid);
+        EndTaskStatus = ok ? $"Frozen: {name} (PID {pid})" : $"Could not freeze {name}";
+        ShowPopup(ok ? "Process Frozen" : "Freeze Failed", ok ? "0% CPU" : "Denied", $"{name} (PID {pid})");
+    }
+
+    private void ResumeSelected()
+    {
+        if (SelectedProcess is null) return;
+        string name = SelectedProcess.Name;
+        int pid = SelectedProcess.Pid;
+        bool ok = _service.ResumeProcess(pid);
+        EndTaskStatus = ok ? $"Resumed: {name} (PID {pid})" : $"Could not resume {name}";
+        ShowPopup(ok ? "Process Resumed" : "Resume Failed", ok ? "Active" : "Denied", $"{name} (PID {pid})");
+    }
+
+    private void SetSelectedPriority(string? level)
+    {
+        if (SelectedProcess is null || string.IsNullOrWhiteSpace(level)) return;
+        var cls = level switch
+        {
+            "Low" => ProcessPriorityClass.BelowNormal,
+            "High" => ProcessPriorityClass.High,
+            _ => ProcessPriorityClass.Normal,
+        };
+        string name = SelectedProcess.Name;
+        int pid = SelectedProcess.Pid;
+        bool ok = _service.SetPriority(pid, cls);
+        EndTaskStatus = ok ? $"Priority set to {level}: {name}" : $"Could not change priority for {name}";
+        ShowPopup("Priority Updated", ok ? level : "Denied", $"{name} (PID {pid}) → {cls}");
+    }
+
+    private void OpenSelectedLocation()
+    {
+        if (SelectedProcess is null) return;
+        bool ok = _service.OpenFileLocation(SelectedProcess.Pid);
+        if (!ok)
+            ShowPopup("Location Unavailable", "Protected", $"Cannot inspect path for {SelectedProcess.Name}");
+    }
+
+    private void ShowPopup(string title, string badge, string detail)
+    {
+        _popupCts?.Cancel();
+        _popupCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _popupCts = cts;
+
+        ActionPopupTitle = title;
+        ActionPopupBadge = badge;
+        ActionPopupDetail = detail;
+        ShowActionPopup = true;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(4.5), cts.Token);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (!cts.IsCancellationRequested) ShowActionPopup = false;
+                });
+            }
+            catch (OperationCanceledException) { }
+        });
     }
 
     public void Dispose()
     {
+        _popupCts?.Cancel();
+        _popupCts?.Dispose();
         _liveSync.Dispose();
         _timer.Stop();
         _timer.Dispose();

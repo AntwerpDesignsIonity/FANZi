@@ -420,7 +420,8 @@ public sealed class FanCurveEditor : Control
         var typeface = new Typeface(TextElement.GetFontFamily(this));
         var labelBrush = LabelBrush ?? DefaultLabelBrush;
 
-        context.DrawRectangle(PlotBackground ?? DefaultPlotBackground, null, plot, 8, 8);
+        var plotBorder = new Pen(new SolidColorBrush(Color.Parse("#223860")), 1);
+        context.DrawRectangle(PlotBackground ?? DefaultPlotBackground, plotBorder, plot, 10, 10);
         DrawGrid(context, plot, typeface, labelBrush);
 
         var pts = DisplayPoints;
@@ -512,8 +513,10 @@ public sealed class FanCurveEditor : Control
         using (context.PushOpacityMask(fade, plot))
             context.DrawGeometry(TemperatureBrush(plot, 1), null, area);
 
-        var glow = new Pen(TemperatureBrush(plot, 0.22), 9, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        var stroke = new Pen(TemperatureBrush(plot, 1), 2.75, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var bloom = new Pen(TemperatureBrush(plot, 0.14), 14, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var glow = new Pen(TemperatureBrush(plot, 0.30), 7, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var stroke = new Pen(TemperatureBrush(plot, 1), 3, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        context.DrawGeometry(null, bloom, line);
         context.DrawGeometry(null, glow, line);
         context.DrawGeometry(null, stroke, line);
     }
@@ -584,11 +587,18 @@ public sealed class FanCurveEditor : Control
             bool isHover = i == _hoverIndex || i == _dragIndex;
             if (isSelected || isHover)
             {
-                context.DrawEllipse(new SolidColorBrush(TemperatureColorScale.WithAlpha(color, isSelected ? 0.35 : 0.22)),
-                    null, positions[i], 13, 13);
+                context.DrawEllipse(new SolidColorBrush(TemperatureColorScale.WithAlpha(color, isSelected ? 0.38 : 0.24)),
+                    null, positions[i], 14, 14);
+            }
+            else
+            {
+                context.DrawEllipse(new SolidColorBrush(TemperatureColorScale.WithAlpha(color, 0.18)),
+                    null, positions[i], 10, 10);
             }
             double r = isSelected ? 7.5 : isHover ? 7 : 6;
             context.DrawEllipse(new SolidColorBrush(color), isSelected ? SelectedOutline : PointOutline, positions[i], r, r);
+            context.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xC8, 0xFF, 0xFF, 0xFF)), null,
+                new Point(positions[i].X - r * 0.25, positions[i].Y - r * 0.28), 1.6, 1.6);
         }
     }
 

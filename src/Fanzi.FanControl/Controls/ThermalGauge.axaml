@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Fanzi.FanControl.Controls"
              x:Class="Fanzi.FanControl.Controls.ThermalGauge"
              ClipToBounds="False"
              HorizontalAlignment="Center"
@@ -9,13 +10,13 @@
              set from code and dropped under Reduce motion, so the animations stop). -->
         <Style Selector="Ellipse.gauge-aura.living">
             <Style.Animations>
-                <Animation Duration="0:0:16" IterationCount="Infinite">
+                <Animation Duration="0:0:14" IterationCount="Infinite">
                     <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
                     <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
                 </Animation>
-                <Animation Duration="0:0:3.6" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
-                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.55"/></KeyFrame>
-                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.95"/></KeyFrame>
+                <Animation Duration="0:0:3.2" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.58"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.98"/></KeyFrame>
                 </Animation>
             </Style.Animations>
         </Style>
@@ -24,18 +25,18 @@
     <!-- Sizes, strokes, brushes and texts are driven from code-behind (ThermalGauge.axaml.cs). -->
     <Panel x:Name="PART_Root" Width="160" Height="160">
 
-        <!-- Living gradient aura: conic ring (value heat colour + brand violet / blue), masked to a soft band -->
+        <!-- Living gradient aura: conic ring (value heat colour + brand violet / cyan), masked to a soft band -->
         <Ellipse x:Name="PART_Aura" Classes="gauge-aura" Margin="-10" IsHitTestVisible="False"
-                 Opacity="0.75" RenderTransformOrigin="50%,50%">
+                 Opacity="0.8" RenderTransformOrigin="50%,50%">
             <Ellipse.RenderTransform>
                 <RotateTransform Angle="0"/>
             </Ellipse.RenderTransform>
             <Ellipse.OpacityMask>
                 <RadialGradientBrush>
                     <GradientStop Color="#00000000" Offset="0"/>
-                    <GradientStop Color="#00000000" Offset="0.66"/>
+                    <GradientStop Color="#00000000" Offset="0.64"/>
                     <GradientStop Color="#FF000000" Offset="0.80"/>
-                    <GradientStop Color="#B0000000" Offset="0.90"/>
+                    <GradientStop Color="#B8000000" Offset="0.91"/>
                     <GradientStop Color="#00000000" Offset="1"/>
                 </RadialGradientBrush>
             </Ellipse.OpacityMask>
@@ -50,10 +51,13 @@
             </Ellipse.Transitions>
         </Ellipse>
 
+        <!-- Precision instrument face: recessed obsidian glass well, bezel hairline, and 270° radial scale ticks -->
+        <controls:GaugeDialFace x:Name="PART_DialFace" IsHitTestVisible="False"/>
+
         <!-- Track: 270° from bottom-left, clockwise over the top, to bottom-right -->
         <Arc x:Name="PART_Track"
              StartAngle="135" SweepAngle="270"
-             Stroke="#142238" StrokeThickness="12"
+             Stroke="#0E1A30" StrokeThickness="12"
              StrokeLineCap="Round"/>
 
         <!-- Value arc -->
@@ -69,14 +73,17 @@
             </Arc.Transitions>
         </Arc>
 
+        <!-- Glowing active reading tip indicator rendered above the value arc -->
+        <controls:GaugeTipBeacon x:Name="PART_TipBeacon" IsHitTestVisible="False"/>
+
         <!-- Centre readout -->
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock x:Name="PART_ValueText" Text="--" FontWeight="Black" VerticalAlignment="Bottom"/>
-                <TextBlock x:Name="PART_UnitText" FontWeight="Bold" Foreground="#6A8AAF"
+                <TextBlock x:Name="PART_UnitText" FontWeight="Bold" Foreground="#7A9CC4"
                            VerticalAlignment="Top" Margin="2,6,0,0"/>
             </StackPanel>
-            <TextBlock x:Name="PART_LabelText" FontWeight="Bold" Foreground="#5A7FA8"
+            <TextBlock x:Name="PART_LabelText" FontWeight="Black" Foreground="#648BB5"
                        LetterSpacing="2" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
     </Panel>
