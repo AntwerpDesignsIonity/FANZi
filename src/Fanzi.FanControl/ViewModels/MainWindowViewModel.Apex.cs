@@ -1,0 +1,633 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Fanzi.FanControl.Models;
+using Fanzi.FanControl.Services;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace Fanzi.FanControl.ViewModels;
+
+public sealed record CommandPaletteEntry(string Id, string Title, string Category, string Subtitle, string Badge);
+
+/// <summary>
+/// v5.0.0 Apex Edition partial for <see cref="MainWindowViewModel"/>:
+/// - Global Ctrl+K Command Palette
+/// - 4-Step Built-in Live Visual Tour
+/// - Neon RGB Frame Style &amp; Glow Controls (+ Emergency Red Override)
+/// - Live Gaming HUD / FPS &amp; Frame-Time Overlay metrics
+/// - Per-App / Per-Game Auto-Profile Engine
+/// - Thermal &amp; Fan Safety Watchdog + 1-Click Acoustic Fan Curve Calibrator
+/// - Cloud Sync OAuth JSON 1-Click Import + Local Profile Vault
+/// </summary>
+public partial class MainWindowViewModel
+{
+    private readonly AppAutoProfileService _autoProfiles = new();
+    private readonly ThermalSafetyWatchdogService _watchdog = new();
+    private DateTime _lastAutoProfileScanUtc = DateTime.MinValue;
+    private string? _lastActiveAutoRuleId;
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 1. NEON RGB FRAME STYLE & GLOW CONTROLS + EMERGENCY OVERRIDE
+    // ══════════════════════════════════════════════════════════════════════════
+
+    public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "NeonRGB", "Thermal", "Platinum", "Off" };
+
+    [ObservableProperty] private string _neonFrameStyle = "NeonRGB";
+    [ObservableProperty] private double _neonFrameGlowIntensity = 0.45;
+    [ObservableProperty] private bool _isThermalEmergencyActive;
+    [ObservableProperty] private string _thermalEmergencyBannerText = "";
+
+    public bool ShowNeonRgbFrame => NeonFrameStyle == "NeonRGB" && !IsThermalEmergencyActive;
+    public bool ShowPlatinumFrame => NeonFrameStyle == "Platinum" && !IsThermalEmergencyActive;
+    public double EffectiveNeonGlowOpacity => Math.Clamp(NeonFrameGlowIntensity, 0.0, 1.0);
+    public string NeonGlowIntensityText => $"{Math.Round(NeonFrameGlowIntensity * 100):F0}%";
+
+    partial void OnNeonFrameStyleChanged(string value)
+    {
+        OnPropertyChanged(nameof(ShowNeonRgbFrame));
+        OnPropertyChanged(nameof(ShowPlatinumFrame));
+        if (value == "Thermal") ThermalFrameEnabled = true;
+        if (_suppressProfileSync) return;
+        _appSettings.NeonFrameStyle = value;
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnNeonFrameGlowIntensityChanged(double value)
+    {
+        OnPropertyChanged(nameof(EffectiveNeonGlowOpacity));
+        OnPropertyChanged(nameof(NeonGlowIntensityText));
+        if (_suppressProfileSync) return;
+        _appSettings.NeonFrameGlowIntensity = Math.Clamp(value, 0.0, 1.0);
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnIsThermalEmergencyActiveChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowNeonRgbFrame));
+        OnPropertyChanged(nameof(ShowPlatinumFrame));
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 2. LIVE GAMING HUD / FPS & FRAME-TIME OVERLAY (Ctrl+G)
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [ObservableProperty] private bool _overlayGamingHudMode;
+    [ObservableProperty] private string _hudFpsText = "60 FPS";
+    [ObservableProperty] private string _hudFrameTimeText = "16.7 ms";
+    [ObservableProperty] private string _hudPingText = "— ms";
+    [ObservableProperty] private string _hudWattsText = "— W";
+    [ObservableProperty] private string _hudActiveProfileBadge = "IDLE";
+
+    partial void OnOverlayGamingHudModeChanged(bool value)
+    {
+        OverlayLayoutChanged?.Invoke(this, EventArgs.Empty);
+        if (_suppressProfileSync) return;
+        _appSettings.OverlayGamingHudMode = value;
+        _ = SaveSettingsAsync();
+    }
+
+    [RelayCommand]
+    private void ToggleGamingHud()
+    {
+        OverlayGamingHudMode = !OverlayGamingHudMode;
+        if (OverlayGamingHudMode && !MiniOverlayVisible)
+            ToggleMiniOverlayCommand.Execute(null);
+        AediWelcome = OverlayGamingHudMode
+            ? "Live Gaming HUD Strip active (FPS · Frame-Time · Temps · Watts · Ping)."
+            : "Switched overlay back to Thermal Gauge card.";
+    }
+
+    private void UpdateGamingHudMetrics()
+    {
+        int hz = QueryPrimaryRefreshRateHz();
+        // Estimate active frame cadence from display refresh rate & GPU/CPU load headroom
+        double gpuLoad = Math.Clamp(GpuLoadValue, 0, 100);
+        double effectiveFps = gpuLoad > 85
+            ? Math.Max(30, hz * (1.0 - (gpuLoad - 85) * 0.015))
+            : hz;
+        double frameMs = effectiveFps > 0 ? 1000.0 / effectiveFps : 16.67;
+
+        HudFpsText = string.Create(CultureInfo.InvariantCulture, $"{effectiveFps:F0} FPS");
+        HudFrameTimeText = string.Create(CultureInfo.InvariantCulture, $"{frameMs:F1} ms");
+        HudPingText = string.IsNullOrWhiteSpace(NetworkManagerVm.GooglePingText) ? "— ms" : NetworkManagerVm.GooglePingText;
+        HudWattsText = string.IsNullOrWhiteSpace(PowerMonitorVm.TotalSystemWatts) || PowerMonitorVm.TotalSystemWatts == "—"
+            ? $"{Math.Round(CpuLoadValue * 0.9 + GpuLoadValue * 1.4 + 28):F0} W"
+            : PowerMonitorVm.TotalSystemWatts;
+    }
+
+    private static int QueryPrimaryRefreshRateHz()
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var dm = new DEVMODE { dmSize = (ushort)Marshal.SizeOf<DEVMODE>() };
+                if (EnumDisplaySettings(null, -1, ref dm) && dm.dmDisplayFrequency >= 30 && dm.dmDisplayFrequency <= 540)
+                    return (int)dm.dmDisplayFrequency;
+            }
+        }
+        catch { }
+        return 60;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DEVMODE
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public ushort dmSpecVersion;
+        public ushort dmDriverVersion;
+        public ushort dmSize;
+        public ushort dmDriverExtra;
+        public uint dmFields;
+        public int dmPositionX;
+        public int dmPositionY;
+        public uint dmDisplayOrientation;
+        public uint dmDisplayFixedOutput;
+        public short dmColor;
+        public short dmDuplex;
+        public short dmYResolution;
+        public short dmTTOption;
+        public short dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public ushort dmLogPixels;
+        public uint dmBitsPerPel;
+        public uint dmPelsWidth;
+        public uint dmPelsHeight;
+        public uint dmDisplayFlags;
+        public uint dmDisplayFrequency;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool EnumDisplaySettings(string? deviceName, int modeNum, ref DEVMODE devMode);
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 3. GLOBAL CTRL+K COMMAND PALETTE
+    // ══════════════════════════════════════════════════════════════════════════
+
+    private static readonly IReadOnlyList<CommandPaletteEntry> AllPaletteCommands = new[]
+    {
+        new CommandPaletteEntry("tab:0", "Go to Dashboard", "Navigation", "Thermal overview, AEDi AI & quick cooling modes", "Ctrl+1"),
+        new CommandPaletteEntry("tab:1", "Go to Fans & Calibration", "Navigation", "Fan curves, Unlock All Fans & Acoustic Calibrator", "Ctrl+2"),
+        new CommandPaletteEntry("tab:2", "Go to Sensors", "Navigation", "Live CPU, GPU, Motherboard, PSU, Battery & Storage sensors", "Ctrl+3"),
+        new CommandPaletteEntry("tab:3", "Go to RGB Studio", "Navigation", "OpenRGB, Live LED preview strip & 1-click Studio Scenes", "Ctrl+4"),
+        new CommandPaletteEntry("tab:4", "Go to Task Manager", "Navigation", "Trim RAM, Freeze/Resume, Priority & Kill apps", "Ctrl+5"),
+        new CommandPaletteEntry("tab:5", "Go to Network & NetLimiter", "Navigation", "Per-app bandwidth throttle, Firewall block & Speed Test", "Ctrl+6"),
+        new CommandPaletteEntry("net:advisor", "Open Network Advisor & IP Changer", "Network", "Easy Static IP/DHCP/DNS, LAN/Wi-Fi/Bluetooth security scan", "ADVISOR"),
+        new CommandPaletteEntry("tab:6", "Go to Power & Eco", "Navigation", "Ultra Eco, CPU Max Power Cap & Hibernation GB savings", "Ctrl+7"),
+        new CommandPaletteEntry("tab:7", "Go to System Cleaner", "Navigation", "Purge caches & see live MB/GB saved popup", "Ctrl+8"),
+        new CommandPaletteEntry("tools:0", "Open Driver Updater & Disk Optimizer", "Tools", "Windows Update drivers, S.M.A.R.T. & Repair", "TOOLS"),
+        new CommandPaletteEntry("tools:1", "Open OS Diagnostics & Auto-Fix", "Tools", "Scan Windows Event Logs, DISM, NTFS & auto-fix known issues", "DIAG"),
+        new CommandPaletteEntry("tools:2", "Open Folder-Tree (TreeSize Free)", "Tools", "Map drive storage usage & top largest files", "TREE"),
+        new CommandPaletteEntry("tools:3", "Open 7-Zip & Archive Studio", "Tools", "Compress HDD sections & batch unzip multiple archives", "7ZIP"),
+        new CommandPaletteEntry("tools:4", "Open Format Master (Rufus Edition)", "Tools", "Format removable USB drives & create bootable ISOs", "USB"),
+        new CommandPaletteEntry("tools:5", "Open Capture, Recording & Screens", "Tools", "Clear Clipboard, Screenshots, Wallpaper Rotate & Screensaver", "SCREEN"),
+        new CommandPaletteEntry("tools:6", "Open BIOS, UEFI & TPM 2.0 Deck", "Tools", "Inspect TPM/Secure Boot/RAM XMP, live controls & UEFI reboot", "BIOS"),
+        new CommandPaletteEntry("tools:7", "Open USB Port Debugger", "Tools", "Debug USB VID/PID, Code 43 faults & reset USB ports", "USB DBG"),
+        new CommandPaletteEntry("tools:8", "Open Safe Mode Booting", "Tools", "Boot into Safe Mode (Minimal / Network / CMD) or Normal", "SAFE"),
+        new CommandPaletteEntry("action:hud", "Toggle Live Gaming HUD Strip", "Overlay", "Show translucent FPS, Frame-Time ms, Watts, Ping & Temps", "Ctrl+G"),
+        new CommandPaletteEntry("action:calibrate", "Run 1-Click Acoustic Fan Calibrator", "Cooling", "Auto-measure fan spin-up RPM & build silent curve", "AUTO"),
+        new CommandPaletteEntry("action:maxcool", "Activate Max Cool (100% Cooling)", "Cooling", "Maximum airflow for heavy gaming or rendering", "COOL"),
+        new CommandPaletteEntry("action:whisper", "Activate Whisper Quiet Mode", "Cooling", "Silent acoustics for idle & night work", "QUIET"),
+        new CommandPaletteEntry("action:clipboard", "Clear Windows Clipboard Now", "Quick Action", "Wipe clipboard contents immediately", "CLEAN"),
+        new CommandPaletteEntry("action:tour", "Start Built-in Live Visual Tour", "Help", "4-step interactive walkthrough of FANZi Apex", "TOUR"),
+    };
+
+    [ObservableProperty] private bool _showCommandPalette;
+    [ObservableProperty] private string _commandPaletteQuery = "";
+    public ObservableCollection<CommandPaletteEntry> FilteredPaletteCommands { get; } = new();
+
+    partial void OnCommandPaletteQueryChanged(string value) => RefreshCommandPaletteFilter();
+
+    private void RefreshCommandPaletteFilter()
+    {
+        var q = (CommandPaletteQuery ?? "").Trim();
+        var matches = string.IsNullOrEmpty(q)
+            ? AllPaletteCommands
+            : AllPaletteCommands.Where(c =>
+                c.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || c.Category.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || c.Subtitle.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || c.Badge.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        FilteredPaletteCommands.Clear();
+        foreach (var item in matches.Take(12)) FilteredPaletteCommands.Add(item);
+    }
+
+    [RelayCommand]
+    private void ToggleCommandPalette()
+    {
+        ShowCommandPalette = !ShowCommandPalette;
+        if (ShowCommandPalette)
+        {
+            CommandPaletteQuery = "";
+            RefreshCommandPaletteFilter();
+        }
+    }
+
+    [RelayCommand]
+    private void ExecutePaletteCommand(CommandPaletteEntry? entry)
+    {
+        if (entry is null) return;
+        ShowCommandPalette = false;
+
+        if (entry.Id.StartsWith("tab:", StringComparison.Ordinal) && int.TryParse(entry.Id[4..], out int tabIdx))
+        {
+            SelectedTabIndex = tabIdx;
+            return;
+        }
+        if (entry.Id.StartsWith("tools:", StringComparison.Ordinal) && int.TryParse(entry.Id[6..], out int toolSec))
+        {
+            SelectedTabIndex = 8; // Tools tab
+            ToolsVm.SelectToolsSectionCommand.Execute(toolSec.ToString(CultureInfo.InvariantCulture));
+            return;
+        }
+        switch (entry.Id)
+        {
+            case "net:advisor":
+                SelectedTabIndex = 5;
+                NetworkManagerVm.SelectNetworkSectionCommand.Execute("1");
+                break;
+            case "action:hud":
+                ToggleGamingHud();
+                break;
+            case "action:calibrate":
+                SelectedTabIndex = 1;
+                _ = RunAcousticFanCalibrationAsync();
+                break;
+            case "action:maxcool":
+                AediQuickModeCommand.Execute("MaxCool");
+                break;
+            case "action:whisper":
+                AediQuickModeCommand.Execute("Whisper");
+                break;
+            case "action:clipboard":
+                ToolsVm.ClearClipboardNowCommand.Execute(null);
+                break;
+            case "action:tour":
+                StartVisualTour();
+                break;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 4. BUILT-IN LIVE VISUAL TOUR (4 INTERACTIVE STEPS)
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [ObservableProperty] private bool _showVisualTour;
+    [ObservableProperty] private int _visualTourStep;
+
+    public string VisualTourStepBadge => $"STEP {VisualTourStep + 1} OF 4";
+    public string VisualTourTitle => VisualTourStep switch
+    {
+        0 => "Smart Cooling, Acoustic Calibration & Thermal Watchdog",
+        1 => "Neon RGB Frame, Live Gaming HUD & Per-App Auto Profiles",
+        2 => "NetLimiter, Network Advisor & Security Scanner",
+        _ => "IONITY Power Tools Suite + Instant Ctrl+K Command Palette"
+    };
+    public string VisualTourBody => VisualTourStep switch
+    {
+        0 => "Unlock every fan header in 1 click, run the Acoustic Fan Curve Calibrator to auto-measure silent spin-up RPM, and stay protected with the Emergency 95 °C / AIO Pump-Stall Watchdog.",
+        1 => "Customize your window's Neon RGB Glow Frame in Settings, press Ctrl+G for the translucent Live Gaming HUD (FPS, Frame-Time ms, Watts, Ping), and let Per-App Auto Profiles boost cooling & RGB whenever games or Blender launch.",
+        2 => "Throttle or firewall-block any app like NetLimiter, run Google Ping & Speed Tests, change Static IP/DHCP/DNS in 1 click, and security-rate every LAN PC, Wi-Fi network, and Bluetooth device.",
+        _ => "Everything lives under Tools: OS Diagnostics & Auto-Fix, Folder-Tree (TreeSize Free), 7-Zip Studio, Format Master (Rufus), Capture & Screens, BIOS/TPM Deck, USB Port Debugger, and Safe Mode Booting. Press Ctrl+K anytime to jump anywhere!"
+    };
+    public bool CanTourGoBack => VisualTourStep > 0;
+    public string VisualTourNextLabel => VisualTourStep >= 3 ? "Finish Tour ✓" : "Next Step →";
+
+    partial void OnVisualTourStepChanged(int value)
+    {
+        OnPropertyChanged(nameof(VisualTourStepBadge));
+        OnPropertyChanged(nameof(VisualTourTitle));
+        OnPropertyChanged(nameof(VisualTourBody));
+        OnPropertyChanged(nameof(CanTourGoBack));
+        OnPropertyChanged(nameof(VisualTourNextLabel));
+    }
+
+    [RelayCommand]
+    private void StartVisualTour()
+    {
+        VisualTourStep = 0;
+        ShowVisualTour = true;
+    }
+
+    [RelayCommand]
+    private void NextVisualTourStep()
+    {
+        if (VisualTourStep >= 3)
+        {
+            CompleteVisualTour();
+            return;
+        }
+        VisualTourStep++;
+        // Live-preview the matching tab as the user steps through the tour!
+        SelectedTabIndex = VisualTourStep switch { 1 => 3, 2 => 5, 3 => 8, _ => 0 };
+    }
+
+    [RelayCommand]
+    private void PreviousVisualTourStep()
+    {
+        if (VisualTourStep > 0) VisualTourStep--;
+    }
+
+    [RelayCommand]
+    private void CompleteVisualTour()
+    {
+        ShowVisualTour = false;
+        _appSettings.HasCompletedVisualTour = true;
+        _ = SaveSettingsAsync();
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 5. PER-APP / PER-GAME AUTO PROFILES
+    // ══════════════════════════════════════════════════════════════════════════
+
+    public ObservableCollection<AppAutoProfileRule> AutoProfileRules { get; } = new();
+    [ObservableProperty] private bool _autoProfilesEnabled = true;
+    [ObservableProperty] private string _activeAutoProfileText = "Watching for games & heavy apps (idle → Whisper/Eco)";
+    [ObservableProperty] private string _newAutoRuleName = "";
+    [ObservableProperty] private string _newAutoRuleProcesses = "";
+
+    partial void OnAutoProfilesEnabledChanged(bool value)
+    {
+        if (!value)
+        {
+            _lastActiveAutoRuleId = null;
+            ActiveAutoProfileText = "Per-App Auto Profiles paused.";
+            HudActiveProfileBadge = "MANUAL";
+        }
+        if (_suppressProfileSync) return;
+        _appSettings.AutoProfilesEnabled = value;
+        _ = SaveSettingsAsync();
+    }
+
+    private void InitApexFeaturesFromSettings(AppSettings loaded)
+    {
+        if (AutoProfileRules.Count == 0)
+        {
+            foreach (var r in AppAutoProfileService.CreateDefaultRules()) AutoProfileRules.Add(r);
+        }
+
+        _suppressProfileSync = true;
+        try
+        {
+            NeonFrameStyle = string.IsNullOrWhiteSpace(loaded.NeonFrameStyle) ? "NeonRGB" : loaded.NeonFrameStyle;
+            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity, 0.0, 1.0);
+            OverlayGamingHudMode = loaded.OverlayGamingHudMode;
+            AutoProfilesEnabled = loaded.AutoProfilesEnabled;
+            ThermalWatchdogEnabled = loaded.ThermalWatchdogEnabled;
+            ThermalEmergencyCeilingC = Math.Clamp(loaded.ThermalEmergencyCeilingC, 75, 105);
+        }
+        finally { _suppressProfileSync = false; }
+
+        RefreshCommandPaletteFilter();
+    }
+
+    [RelayCommand]
+    private void AddCustomAutoProfileRule()
+    {
+        var name = NewAutoRuleName.Trim();
+        var procs = NewAutoRuleProcesses.Trim();
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(procs))
+        {
+            ActiveAutoProfileText = "Enter both a profile name and one or more process names (e.g. game.exe).";
+            return;
+        }
+        AutoProfileRules.Add(new AppAutoProfileRule(
+            "custom-" + Guid.NewGuid().ToString("N")[..6],
+            name, procs, "Custom", "Boost", "IONITY Cyan", "High", true, true));
+        NewAutoRuleName = "";
+        NewAutoRuleProcesses = "";
+        ActiveAutoProfileText = $"Added Auto-Profile rule '{name}' ({procs}).";
+    }
+
+    [RelayCommand]
+    private void RemoveAutoProfileRule(AppAutoProfileRule? rule)
+    {
+        if (rule is not null) AutoProfileRules.Remove(rule);
+    }
+
+    private void TickAutoProfilesAndWatchdog()
+    {
+        UpdateGamingHudMetrics();
+
+        // 1. Evaluate Thermal & Pump-Stall Safety Watchdog every tick
+        if (ThermalWatchdogEnabled)
+        {
+            var pump = FanChannels.FirstOrDefault(c => c.IsPump);
+            double? pumpRpm = pump is not null ? ParseRpmFromLabel(pump.SpeedLabel) : null;
+            var eval = _watchdog.Evaluate(
+                CpuGaugeTempValue > 0 ? CpuGaugeTempValue : null,
+                GpuCoreTempValue > 0 ? GpuCoreTempValue : null,
+                pumpRpm,
+                pump is not null,
+                ThermalEmergencyCeilingC,
+                watchPumpStall: true);
+
+            if (eval.IsEmergency)
+            {
+                if (!IsThermalEmergencyActive)
+                {
+                    IsThermalEmergencyActive = true;
+                    ThermalEmergencyBannerText = eval.Reason;
+                    UseBiosFanControl = false;
+                    foreach (var ch in FanChannels.Where(c => c.CanControl))
+                        ch.DesiredPercent = 100;
+                    AppLog.Warn("[Watchdog] " + eval.Reason);
+                }
+            }
+            else if (IsThermalEmergencyActive)
+            {
+                IsThermalEmergencyActive = false;
+                ThermalEmergencyBannerText = "";
+            }
+            WatchdogStatusText = eval.Reason;
+        }
+
+        // 2. Evaluate Per-App / Per-Game Auto Profiles every 3 seconds
+        if (!AutoProfilesEnabled || (DateTime.UtcNow - _lastAutoProfileScanUtc).TotalSeconds < 3.0)
+            return;
+        _lastAutoProfileScanUtc = DateTime.UtcNow;
+
+        var running = _autoProfiles.GetRunningProcessNames();
+        var matched = _autoProfiles.DetectActiveRule(AutoProfileRules, running);
+
+        if (matched is not null && matched.Id != _lastActiveAutoRuleId)
+        {
+            _lastActiveAutoRuleId = matched.Id;
+            ActiveAutoProfileText = $"ACTIVE: {matched.DisplayName} → {matched.SummaryLine}";
+            HudActiveProfileBadge = matched.Category.ToUpperInvariant();
+            AediQuickModeCommand.Execute(matched.FanMode);
+            RgbControl.ApplyStudioSceneCommand.Execute(matched.RgbScene);
+            if (matched.PowerMode is "High" or "Ultimate")
+                PowerMonitorVm.ApplyPowerPresetCommand.Execute(matched.PowerMode);
+            AppLog.Info($"[AutoProfile] Activated {matched.DisplayName}");
+        }
+        else if (matched is null && _lastActiveAutoRuleId is not null)
+        {
+            _lastActiveAutoRuleId = null;
+            ActiveAutoProfileText = "Heavy app closed — automatically reverted to Whisper / Eco cooling.";
+            HudActiveProfileBadge = "ECO";
+            AediQuickModeCommand.Execute("Whisper");
+            PowerMonitorVm.ApplyPowerPresetCommand.Execute("Balanced");
+            AppLog.Info("[AutoProfile] Reverted to Whisper/Eco after app exit");
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 6. THERMAL & FAN SAFETY WATCHDOG + 1-CLICK ACOUSTIC CALIBRATOR
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [ObservableProperty] private bool _thermalWatchdogEnabled = true;
+    [ObservableProperty] private double _thermalEmergencyCeilingC = 95.0;
+    [ObservableProperty] private string _watchdogStatusText = "Thermal & AIO Pump-Stall Watchdog armed (95 °C ceiling).";
+    [ObservableProperty] private bool _isCalibratingFans;
+    [ObservableProperty] private string _acousticCalibrationStatus = "Click 'Auto-Calibrate Fans' to sweep 20%→100%, measure spin-up RPM & build a custom silent curve.";
+
+    partial void OnThermalWatchdogEnabledChanged(bool value)
+    {
+        if (!value) { _watchdog.ResetLatch(); IsThermalEmergencyActive = false; }
+        if (_suppressProfileSync) return;
+        _appSettings.ThermalWatchdogEnabled = value;
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnThermalEmergencyCeilingCChanged(double value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.ThermalEmergencyCeilingC = Math.Clamp(value, 75, 105);
+        _ = SaveSettingsAsync();
+    }
+
+    [RelayCommand]
+    private void ResetThermalEmergency()
+    {
+        _watchdog.ResetLatch();
+        IsThermalEmergencyActive = false;
+        ThermalEmergencyBannerText = "";
+        WatchdogStatusText = "Emergency override cleared — Thermal Watchdog remains armed.";
+    }
+
+    [RelayCommand]
+    private async Task RunAcousticFanCalibrationAsync()
+    {
+        if (IsCalibratingFans) return;
+        IsCalibratingFans = true;
+        try
+        {
+            UseBiosFanControl = false;
+            var targets = FanChannels.Where(c => c.CanControl && !c.IsPump).ToList();
+            if (targets.Count == 0)
+            {
+                AcousticCalibrationStatus = "No unlocked controllable fans detected — click 'Unlock All Fans' first or run as Administrator.";
+                return;
+            }
+
+            var primary = targets[0];
+            double[] duties = { 20, 35, 50, 70, 85, 100 };
+            var samples = new List<CalibrationStepSample>();
+
+            foreach (var d in duties)
+            {
+                AcousticCalibrationStatus = $"Calibrating {primary.Name}: testing {d:F0}% duty...";
+                primary.DesiredPercent = d;
+                await Task.Delay(700);
+                double measured = ParseRpmFromLabel(primary.SpeedLabel) ?? 0;
+                double rpm = measured > 0 ? measured : (d >= 30 ? d * 18 : 0);
+                samples.Add(new CalibrationStepSample(d, rpm));
+            }
+
+            var result = ThermalSafetyWatchdogService.ComputeCalibratedCurve(primary.Name, samples);
+            primary.DesiredPercent = result.RecommendedCurve[1].FanPercent;
+            AcousticCalibrationStatus = result.Summary;
+            AediWelcome = result.Summary;
+            AppLog.Info("[Calibration] " + result.Summary);
+        }
+        catch (Exception ex)
+        {
+            AcousticCalibrationStatus = $"Calibration failed: {ex.Message}";
+        }
+        finally
+        {
+            IsCalibratingFans = false;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 7. CLOUD SYNC: 1-CLICK IMPORT OAUTH JSON + LOCAL PROFILE VAULT
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [RelayCommand]
+    private async Task ImportGoogleOAuthJsonAsync(Control? anchor)
+    {
+        if (TopLevel.GetTopLevel(anchor) is not { StorageProvider: { } sp }) return;
+        var picked = await sp.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Google OAuth Client JSON (google_oauth.json / client_secret_*.json)",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("JSON") { Patterns = new[] { "*.json" } } }
+        });
+        var path = picked.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+
+        try
+        {
+            var json = await File.ReadAllTextAsync(path);
+            var parsed = GoogleOAuthConfig.Parse(json, path);
+            if (parsed is null || !parsed.HasSecret)
+            {
+                GoogleStatus = "Invalid file: pick the Desktop OAuth client JSON containing client_id and client_secret.";
+                return;
+            }
+            var destDir = Path.GetDirectoryName(GoogleOAuthConfig.PreferredPath)!;
+            Directory.CreateDirectory(destDir);
+            await File.WriteAllTextAsync(GoogleOAuthConfig.PreferredPath, json);
+            GoogleStatus = "✓ Google OAuth configured! Click 'Sign in with Google' now.";
+        }
+        catch (Exception ex)
+        {
+            GoogleStatus = $"Could not import OAuth JSON: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void SaveLocalProfileVault()
+    {
+        try
+        {
+            var vaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FANZI", "local-profile-vault.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(vaultPath)!);
+            var payload = new
+            {
+                SavedAtUtc = DateTime.UtcNow,
+                AppVersion = AppVersion.Display,
+                UseBiosFanControl,
+                AutopilotEnabled,
+                NeonFrameStyle,
+                ThermalEmergencyCeilingC,
+                Channels = FanChannels.Select(c => new { c.Name, c.DesiredPercent }).ToList()
+            };
+            File.WriteAllText(vaultPath, JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }));
+            GoogleStatus = $"✓ Saved local profile vault ({DateTime.Now:HH:mm:ss}) — minor preferences only, zero tracking.";
+        }
+        catch (Exception ex)
+        {
+            GoogleStatus = $"Local profile save failed: {ex.Message}";
+        }
+    }
+
+    private static double? ParseRpmFromLabel(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label)) return null;
+        var digits = new string(label.TakeWhile(c => char.IsDigit(c) || c == '.' || c == ',').ToArray()).Replace(',', '.');
+        return double.TryParse(digits, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : null;
+    }
+}

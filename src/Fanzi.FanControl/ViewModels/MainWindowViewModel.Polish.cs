@@ -97,6 +97,12 @@ public partial class MainWindowViewModel
             case ShortcutAction.Help:
                 ToggleHelpCommand.Execute(null);
                 return true;
+            case ShortcutAction.CommandPalette:
+                ToggleCommandPaletteCommand.Execute(null);
+                return true;
+            case ShortcutAction.ToggleGamingHud:
+                ToggleGamingHudCommand.Execute(null);
+                return true;
             default:
                 return false;
         }

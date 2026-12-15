@@ -83,6 +83,7 @@
             <Border.ContextMenu>
                 <ContextMenu>
                     <MenuItem x:Name="CompactModeMenuItem" Header="Compact (gauges only)" ToggleType="CheckBox" IsChecked="{Binding OverlayCompact, Mode=TwoWay}"/>
+                    <MenuItem Header="Live Gaming HUD Strip (FPS &amp; Frame-Time)" ToggleType="CheckBox" IsChecked="{Binding OverlayGamingHudMode, Mode=TwoWay}"/>
                     <MenuItem Header="Always on top" ToggleType="CheckBox" IsChecked="{Binding OverlayTopmost, Mode=TwoWay}"/>
                     <MenuItem Header="Transparent background" ToggleType="CheckBox" IsChecked="{Binding OverlayTransparent, Mode=TwoWay}"/>
                     <MenuItem Header="Show">
@@ -149,6 +150,37 @@
                     <Button Grid.Column="4" Classes="overlay-close" Content="✕" Click="OnHideClick" ToolTip.Tip="Hide overlay (Ctrl+O)"
                             AutomationProperties.Name="Hide overlay"/>
                 </Grid>
+
+                <!-- v5.0 Live Gaming HUD Strip: FPS · Frame-Time ms · Watts · Ping · Profile -->
+                <Border IsVisible="{Binding OverlayGamingHudMode}" Margin="0,6,0,0" CornerRadius="10"
+                        Background="#CC060E1C" BorderBrush="#4438BDF8" BorderThickness="1" Padding="8,6">
+                    <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="LIVE GAMING HUD" FontSize="8.5" FontWeight="Black" LetterSpacing="1.5" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" CornerRadius="5" Background="#1A34D399" Padding="5,1">
+                                <TextBlock Text="{Binding HudActiveProfileBadge}" FontSize="8.5" FontWeight="Black" Foreground="#34D399"/>
+                            </Border>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="FPS" FontSize="8" Foreground="#6080A6"/>
+                                <TextBlock Text="{Binding HudFpsText}" FontSize="11.5" FontWeight="Black" Foreground="#34D399"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="FRAME" FontSize="8" Foreground="#6080A6"/>
+                                <TextBlock Text="{Binding HudFrameTimeText}" FontSize="11" FontWeight="Black" Foreground="#38BDF8"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="POWER" FontSize="8" Foreground="#6080A6"/>
+                                <TextBlock Text="{Binding HudWattsText}" FontSize="11" FontWeight="Black" Foreground="#FBBF24"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="PING" FontSize="8" Foreground="#6080A6"/>
+                                <TextBlock Text="{Binding HudPingText}" FontSize="11" FontWeight="Black" Foreground="#A78BFA"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
                 <!-- Mini CPU / GPU gauges (UniformGrid: one visible gauge centres itself) -->
                 <UniformGrid x:Name="OverlayGauges" Rows="1" Margin="0,6,0,0" IsVisible="{Binding OverlayGaugesVisible}">

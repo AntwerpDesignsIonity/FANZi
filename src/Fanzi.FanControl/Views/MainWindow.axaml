@@ -109,6 +109,19 @@
                                        VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
+                    <!-- v5.0: Global Command Palette (Ctrl+K), Live Gaming HUD (Ctrl+G), Visual Tour -->
+                    <Button Command="{Binding ToggleCommandPaletteCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Open Global Command Palette (Ctrl+K) — jump to any tool or setting">
+                        <TextBlock Text="⌘ Ctrl+K" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
+                    </Button>
+                    <Button Command="{Binding ToggleGamingHudCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Toggle Live Gaming HUD Strip (FPS · Frame-Time · Watts · Ping) (Ctrl+G)">
+                        <TextBlock Text="🎮 HUD" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                    </Button>
+                    <Button Command="{Binding StartVisualTourCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Launch 4-step Built-in Live Visual Tour">
+                        <TextBlock Text="✨ Tour" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
+                    </Button>
                     <!-- v4: one-click mini overlay (also Ctrl+O, tray menu and Settings → Overlay Studio) -->
                     <Button x:Name="OverlayTitleButton" Command="{Binding ToggleMiniOverlayCommand}"
                             Classes="title-overlay" Classes.active="{Binding MiniOverlayVisible}"
@@ -947,6 +960,60 @@
                                 </Grid>
                                 <TextBlock x:Name="FanLockSummaryText" Text="{Binding FanLockSummary}" IsVisible="{Binding HasFanLockSummary}" Classes="muted" FontSize="11" TextWrapping="Wrap"/>
 
+                                <!-- 5.0: Thermal & Fan Safety Watchdog + Acoustic Calibration + Per-App Auto Profiles -->
+                                <Border Classes="card" Padding="20,14">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Thermal &amp; Fan Safety Watchdog + Acoustic Calibration" FontSize="15" FontWeight="Black" Foreground="#E8F0FF"/>
+                                                <TextBlock Text="{Binding WatchdogStatusText}" Foreground="#7098C2" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="🎚 Auto-Calibrate Fans" Command="{Binding RunAcousticFanCalibrationCommand}"
+                                                    IsEnabled="{Binding !IsCalibratingFans}" Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding ThermalWatchdogEnabled, Mode=TwoWay}" OnContent="Armed" OffContent="Off" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="Auto,130,*" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0" Text="Emergency 100% Ceiling:" FontSize="11.5" Foreground="#A0C0E0" VerticalAlignment="Center"/>
+                                            <NumericUpDown Grid.Column="1" Value="{Binding ThermalEmergencyCeilingC, Mode=TwoWay}" Minimum="75" Maximum="105" Increment="1" FormatString="0 '°C'" Background="#081320" Foreground="#E8F0FF"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding AcousticCalibrationStatus}" FontSize="11" Foreground="#34D399" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card" Padding="20,14">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Per-App / Per-Game Auto Profiles" FontSize="15" FontWeight="Black" Foreground="#E8F0FF"/>
+                                                <TextBlock Text="{Binding ActiveAutoProfileText}" Foreground="#38BDF8" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoProfilesEnabled, Mode=TwoWay}" OnContent="Active" OffContent="Off" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding AutoProfileRules}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="services:AppAutoProfileRule">
+                                                    <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                                <TextBlock Text="{Binding SummaryLine}" FontSize="10" Foreground="#34D399"/>
+                                                                <TextBlock Text="{Binding ProcessNamesCsv}" FontSize="9.5" Foreground="#5A7899" TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                            <Button Grid.Column="1" Content="×" Classes="ghost" Padding="8,3" VerticalAlignment="Center"
+                                                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveAutoProfileRuleCommand}" CommandParameter="{Binding}"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Grid ColumnDefinitions="180,*,Auto" ColumnSpacing="8">
+                                            <TextBox Grid.Column="0" Text="{Binding NewAutoRuleName, Mode=TwoWay}" Watermark="Rule name (e.g. Cyberpunk)" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                                            <TextBox Grid.Column="1" Text="{Binding NewAutoRuleProcesses, Mode=TwoWay}" Watermark="Process exe(s) separated by ; (e.g. game.exe;render.exe)" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                                            <Button Grid.Column="2" Content="+ Add Auto Rule" Command="{Binding AddCustomAutoProfileRuleCommand}" Classes="primary" Padding="12,5" FontWeight="Bold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- 4.7: liquid cooling — pump guard, coolant / flow, cooler inventory -->
                                 <Border x:Name="CoolingGuardCard" Classes="card" Padding="20,14">
                                     <StackPanel Spacing="10">
@@ -1530,6 +1597,29 @@
                                                           HorizontalAlignment="Right" VerticalAlignment="Center"
                                                           AutomationProperties.Name="Thermal frame"/>
                                         </Grid>
+                                        <Grid ColumnDefinitions="*,180" ColumnSpacing="16">
+                                            <StackPanel Spacing="3">
+                                                <TextBlock Text="Outer Neon Frame Style" Foreground="#A0C0E0" FontSize="13"/>
+                                                <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
+                                                           Text="Choose between Neon RGB Glow, Thermal Reactive, Monochrome Platinum, or Off."/>
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding NeonFrameStyles}" SelectedItem="{Binding NeonFrameStyle, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,180,44" ColumnSpacing="12">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Neon Frame Glow Intensity" Foreground="#A0C0E0" FontSize="13"/>
+                                                <TextBlock Classes="muted" FontSize="11" Text="Adjust the ambient halo brightness around the application frame."/>
+                                            </StackPanel>
+                                            <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding NeonFrameGlowIntensity, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding NeonGlowIntensityText}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Built-in Live Visual Tour" Foreground="#A0C0E0" FontSize="13"/>
+                                                <TextBlock Classes="muted" FontSize="11" Text="Replay the interactive 4-step walkthrough of FANZi Apex features."/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="✨ Replay Tour" Command="{Binding StartVisualTourCommand}" Classes="ghost" Padding="12,5" VerticalAlignment="Center"/>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
@@ -2012,6 +2102,12 @@
                                         <TextBlock Text="Sign in with Google" FontWeight="Bold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
+                                    <Button Grid.Column="0" Content="Import OAuth…" Command="{Binding ImportGoogleOAuthJsonCommand}" CommandParameter="{Binding $self}"
+                                            Classes="ghost" Padding="6,4" FontSize="9.5" ToolTip.Tip="Import google_oauth.json from Google Cloud Console"/>
+                                    <Button Grid.Column="1" Content="💾 Local Vault" Command="{Binding SaveLocalProfileVaultCommand}"
+                                            Classes="ghost" Padding="6,4" FontSize="9.5" ToolTip.Tip="Save minor profile snapshot locally right now"/>
+                                </Grid>
                                 <TextBlock Text="Saves only minor profile data (fan curves &amp; cooling preferences) in your private Google Drive app folder. Zero tracking or data collection."
                                            FontSize="9.5" Foreground="#5B7DA6" TextWrapping="Wrap" LineHeight="13"/>
                             </StackPanel>
@@ -2120,10 +2216,73 @@
             </Border>
         </Panel>
 
-        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v4.9.0) ═══════════════ -->
-        <!-- Subtle thin luminous neon RGB border + soft ambient halo wrapping the entire application frame -->
-        <Border x:Name="NeonRgbFrameGlow" ZIndex="294" IsHitTestVisible="False"
-                CornerRadius="8" BorderThickness="3.5" Opacity="0.42" Effect="blur(6)">
+        <!-- ═══════════════ THERMAL WATCHDOG EMERGENCY BANNER (5.0) ═══════════════ -->
+        <Border IsVisible="{Binding IsThermalEmergencyActive}" ZIndex="275" VerticalAlignment="Top" HorizontalAlignment="Center"
+                Margin="0,54,0,0" CornerRadius="12" Background="#F036090F" BorderBrush="#EF4444" BorderThickness="1.5" Padding="16,10"
+                BoxShadow="0 8 28 2 #AAEF4444">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding ThermalEmergencyBannerText}" FontSize="12.5" FontWeight="Black" Foreground="#FECACA" VerticalAlignment="Center"/>
+                <Button Content="Dismiss / Reset" Command="{Binding ResetThermalEmergencyCommand}" Classes="danger" Padding="10,4" FontSize="11"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ═══════════════ GLOBAL CTRL+K COMMAND PALETTE (5.0) ═══════════════ -->
+        <Panel IsVisible="{Binding ShowCommandPalette}" ZIndex="280" Background="#CC02050C">
+            <Border Classes="card-accent" Width="620" MaxHeight="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,90,0,0" Padding="18,16">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="⌘ IONITY COMMAND PALETTE (Ctrl+K)" FontSize="13" FontWeight="Black" LetterSpacing="1.2" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="✕ Esc" Command="{Binding ToggleCommandPaletteCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                    </Grid>
+                    <TextBox Grid.Row="1" Text="{Binding CommandPaletteQuery, Mode=TwoWay}" Watermark="Jump anywhere: Format Master, USB Debugger, Safe Mode, BIOS, Folder-Tree, 7-Zip, IP Changer, HUD..."
+                             Background="#060D1A" Foreground="#E8F0FF" BorderBrush="#284878" CornerRadius="10" Padding="12,9" FontSize="13"/>
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding FilteredPaletteCommands}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CommandPaletteEntry">
+                                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,8" Margin="0,0,0,5"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExecutePaletteCommandCommand}" CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="#6A8AAF"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" CornerRadius="6" Background="#0C1B33" BorderBrush="#224070" BorderThickness="1" Padding="8,3" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="Bold" Foreground="#38BDF8"/>
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Panel>
+
+        <!-- ═══════════════ BUILT-IN LIVE VISUAL TOUR (5.0) ═══════════════ -->
+        <Panel IsVisible="{Binding ShowVisualTour}" ZIndex="285" Background="#C803060E">
+            <Border Classes="card-accent" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,20">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Border CornerRadius="8" Background="#122440" BorderBrush="#38BDF8" BorderThickness="1" Padding="9,3" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding VisualTourStepBadge}" FontSize="10" FontWeight="Black" Foreground="#38BDF8"/>
+                        </Border>
+                        <Button Grid.Column="1" Content="Skip Tour" Command="{Binding CompleteVisualTourCommand}" Classes="ghost" Padding="10,3" FontSize="10.5"/>
+                    </Grid>
+                    <TextBlock Text="{Binding VisualTourTitle}" FontSize="18" FontWeight="Black" Foreground="#E8F0FF" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding VisualTourBody}" FontSize="12.5" Foreground="#A8C4E4" TextWrapping="Wrap" LineHeight="19"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6,0,0">
+                        <Button Grid.Column="0" Content="← Back" Command="{Binding PreviousVisualTourStepCommand}" IsVisible="{Binding CanTourGoBack}" Classes="ghost" Padding="14,6"/>
+                        <Button Grid.Column="2" Content="{Binding VisualTourNextLabel}" Command="{Binding NextVisualTourStepCommand}" Classes="primary" Padding="18,7" FontWeight="Bold"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v5.0.0) ═══════════════ -->
+        <Border x:Name="NeonRgbFrameGlow" ZIndex="294" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
+                CornerRadius="8" BorderThickness="3.5" Opacity="{Binding EffectiveNeonGlowOpacity}" Effect="blur(6)">
             <Border.BorderBrush>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
                     <GradientStop Color="#22D3EE" Offset="0.00"/>
@@ -2134,7 +2293,7 @@
                 </LinearGradientBrush>
             </Border.BorderBrush>
         </Border>
-        <Border x:Name="NeonRgbFrameLine" ZIndex="295" IsHitTestVisible="False"
+        <Border x:Name="NeonRgbFrameLine" ZIndex="295" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
                 CornerRadius="8" BorderThickness="1.5" Opacity="0.88">
             <Border.BorderBrush>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -2146,6 +2305,10 @@
                 </LinearGradientBrush>
             </Border.BorderBrush>
         </Border>
+        <Border x:Name="PlatinumFrameLine" ZIndex="295" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
+                CornerRadius="8" BorderThickness="1.5" BorderBrush="#94A3B8" Opacity="0.75"/>
+        <Border x:Name="EmergencyRedFrameLine" ZIndex="296" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"
+                CornerRadius="8" BorderThickness="2.5" BorderBrush="#EF4444" Opacity="0.95"/>
 
         <!-- ═══════════════ THERMAL FRAME (4.1) ═══════════════ -->
         <!-- Running temperature line around the whole window: blue cold · green stable · red hot.

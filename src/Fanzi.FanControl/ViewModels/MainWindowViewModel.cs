@@ -1146,6 +1146,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private void ApplySettingsToVm()
     {
+        InitApexFeaturesFromSettings(_appSettings);
         _suppressProfileSync = true;
         try
         {
@@ -1336,6 +1337,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (!TermsAcceptedCheck) return;
         _appSettings.AcceptedTermsVersion = AppVersion.Display;
         ShowTermsGate = false;
+        if (!_appSettings.HasCompletedVisualTour)
+            StartVisualTour();
         _ = SaveSettingsAsync();
     }
 
@@ -1888,6 +1891,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             RunPollStep("Cooling guard", () => UpdateCoolingGuard(snapshot));
             LastUpdated = $"Updated {snapshot.Timestamp.LocalDateTime:HH:mm:ss}";
             TickTelemetryLogs();
+            RunPollStep("Apex Watchdog & AutoProfiles", TickAutoProfilesAndWatchdog);
             StatusMessage = snapshot.StatusMessage;
 
             // Each consumer is isolated: one failing (e.g. a duplicate channel) must not stop the

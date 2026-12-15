@@ -57,6 +57,12 @@
 
                         <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
                         <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🔌 USB Debugger" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="primary" IsVisible="{Binding IsUsbDebugSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🔌 USB Debugger" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" IsVisible="{Binding !IsUsbDebugSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
                     </WrapPanel>
                 </Border>
 
@@ -895,6 +901,114 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 7: USB PORT DEBUGGING STUDIO ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsUsbDebugSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="USB PORT DEBUGGING &amp; HID / AIO / RGB CONTROLLER INSPECTOR" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Inspect live USB hubs, VID/PID endpoints, Code 43/10/28 faults — reset stuck USB ports or disable USB Selective Suspend."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="🔍 Scan USB Ports" Command="{Binding ScanUsbDevicesCommand}" IsEnabled="{Binding !IsUsbScanning}" Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="↻ Rescan Bus" Command="{Binding RescanUsbBusCommand}" Classes="ghost" Padding="10,6" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8">
+                                        <Run Text="USB / HID Devices: "/>
+                                        <Run Text="{Binding UsbTotalCount}"/>
+                                    </TextBlock>
+                                </Border>
+                                <Border Grid.Column="1" Background="#1C0E12" BorderBrush="#6B202A" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#FCA5A5">
+                                        <Run Text="Port / Driver Faults: "/>
+                                        <Run Text="{Binding UsbFaultCount}"/>
+                                    </TextBlock>
+                                </Border>
+                                <CheckBox Grid.Column="2" IsChecked="{Binding UsbIncludeDisconnected, Mode=TwoWay}" Content="Show disconnected" Foreground="#C4D8F4" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="⚡ Disable USB Suspend" Command="{Binding DisableUsbSelectiveSuspendQuickCommand}" Classes="ghost" Padding="10,5" FontSize="10.5"
+                                        ToolTip.Tip="Stops Windows from powering down USB AIO pumps &amp; RGB hubs"/>
+                            </Grid>
+
+                            <TextBlock Text="{Binding UsbDebugStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+
+                            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding UsbDevices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:UsbDeviceDebugInfo">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding FriendlyName}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Subtitle}" FontSize="9.5" Foreground="#6080A6" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding ProblemDescription}" FontSize="9.5" Foreground="{Binding StatusColor}" IsVisible="{Binding HasFault}" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" CornerRadius="6" Background="#0D1C30" BorderBrush="{Binding StatusColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusBadge}" FontSize="9.5" FontWeight="Black" Foreground="{Binding StatusColor}"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                        <Button Content="Reset Port" Classes="primary" Padding="8,3" FontSize="10" FontWeight="Bold"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).RestartUsbDeviceCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="Disable" Classes="ghost" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).DisableUsbDeviceCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="Enable" Classes="ghost" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).EnableUsbDeviceCommand}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 8: SAFE MODE BOOTING CONTROLLER ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsSafeModeSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="WINDOWS SAFE MODE BOOT CONTROLLER (BCDEDIT)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Switch next restart cleanly between Safe Mode (Minimal, Networking, Command Prompt) and Normal Windows Boot."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="9" Background="#0A182C" BorderBrush="{Binding SafeModeColor}" BorderThickness="1.5" Padding="12,5" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SafeModeLabel}" FontSize="11" FontWeight="Black" Foreground="{Binding SafeModeColor}"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="↻ Check BCD" Command="{Binding RefreshSafeModeStatusCommand}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="🛡 Safe Mode (Minimal)" Command="{Binding SetSafeModeOptionCommand}" CommandParameter="Minimal" Classes="ghost" Padding="13,7" Margin="0,0,8,8" FontWeight="Bold"/>
+                                <Button Content="🌐 Safe Mode + Networking" Command="{Binding SetSafeModeOptionCommand}" CommandParameter="Network" Classes="primary" Padding="13,7" Margin="0,0,8,8" FontWeight="Bold"/>
+                                <Button Content="⌨ Safe Mode + Command Prompt" Command="{Binding SetSafeModeOptionCommand}" CommandParameter="Cmd" Classes="ghost" Padding="13,7" Margin="0,0,8,8" FontWeight="Bold"/>
+                                <Button Content="✅ Restore Normal Windows Boot" Command="{Binding SetSafeModeOptionCommand}" CommandParameter="Normal" Classes="ghost" Padding="13,7" Margin="0,0,8,8" FontWeight="Bold"/>
+                            </WrapPanel>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <TextBlock Grid.Column="0" Text="{Binding SafeModeStatus}" Foreground="#93C5FD" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="↻ Restart PC Now…" Command="{Binding ArmSafeModeRebootCommand}" Classes="danger" Padding="14,6" FontWeight="Bold"/>
+                            </Grid>
+
+                            <Border Classes="banner danger" Padding="12,9" IsVisible="{Binding SafeModeRebootArmed}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="CONFIRM WINDOWS RESTART INTO SELECTED BOOT MODE?" FontSize="12" FontWeight="Black" Foreground="#FCA5A5"/>
+                                    <TextBlock Text="Save all open work first. Windows will restart in 5 seconds using the BCD boot mode shown above." FontSize="10.5" Foreground="#FECACA" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Restart Windows Now (5s)" Command="{Binding ConfirmSafeModeRebootCommand}" Classes="danger" Padding="12,5" FontWeight="Bold"/>
+                                        <Button Content="Cancel" Command="{Binding CancelSafeModeRebootCommand}" Classes="ghost" Padding="10,5"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>

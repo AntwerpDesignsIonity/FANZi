@@ -199,6 +199,29 @@ public sealed class AppSettings
     /// <summary>4.8: Version string of the Terms &amp; Conditions last accepted by the user (shown after install &amp; each update).</summary>
     public string AcceptedTermsVersion { get; set; } = string.Empty;
 
+    // ── 5.0 Apex Edition ─────────────────────────────────────────────────────
+
+    /// <summary>5.0: Outer neon frame style ("NeonRGB", "Thermal", "Platinum", "Off").</summary>
+    public string NeonFrameStyle { get; set; } = "NeonRGB";
+
+    /// <summary>5.0: Outer neon frame glow opacity (0.0 – 1.0).</summary>
+    public double NeonFrameGlowIntensity { get; set; } = 0.45;
+
+    /// <summary>5.0: Live Gaming HUD Strip mode on the overlay (FPS, Frame-Time ms, Ping, Watts, Temps).</summary>
+    public bool OverlayGamingHudMode { get; set; }
+
+    /// <summary>5.0: True once the user has completed or skipped the built-in Live Visual Tour.</summary>
+    public bool HasCompletedVisualTour { get; set; }
+
+    /// <summary>5.0: Automatically switch Fan + RGB + Power + NetLimiter when games or render apps launch.</summary>
+    public bool AutoProfilesEnabled { get; set; } = true;
+
+    /// <summary>5.0: Emergency Thermal &amp; Pump-Stall Watchdog (forces 100% fans + red frame above ceiling).</summary>
+    public bool ThermalWatchdogEnabled { get; set; } = true;
+
+    /// <summary>5.0: Emergency CPU/GPU temperature ceiling (°C) that triggers instant 100% fan override.</summary>
+    public double ThermalEmergencyCeilingC { get; set; } = 95.0;
+
     /// <summary>4.6: SMTP password protected with Windows DPAPI ("dpapi:…"); never clear text. Null = not saved.</summary>
     public string? SmtpPasswordProtected { get; set; }
 

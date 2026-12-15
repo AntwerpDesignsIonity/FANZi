@@ -32,6 +32,8 @@ public sealed partial class ToolsViewModel
     private readonly FormatMasterService _formatMaster = new();
     private readonly CaptureDisplayService _captureDisplay = new();
     private readonly BiosFirmwareService _bios = new();
+    private readonly UsbDebugService _usbDebug = new();
+    private readonly SafeModeBootService _safeMode = new();
 
     private CancellationTokenSource? _suiteCts;
     private System.Timers.Timer? _wallpaperTimer;
@@ -50,6 +52,8 @@ public sealed partial class ToolsViewModel
     public bool IsFormatMasterSection => ToolsSectionIndex == 4;
     public bool IsCaptureDisplaySection => ToolsSectionIndex == 5;
     public bool IsBiosSection => ToolsSectionIndex == 6;
+    public bool IsUsbDebugSection => ToolsSectionIndex == 7;
+    public bool IsSafeModeSection => ToolsSectionIndex == 8;
 
     partial void OnToolsSectionIndexChanged(int value)
     {
@@ -60,12 +64,16 @@ public sealed partial class ToolsViewModel
         OnPropertyChanged(nameof(IsFormatMasterSection));
         OnPropertyChanged(nameof(IsCaptureDisplaySection));
         OnPropertyChanged(nameof(IsBiosSection));
+        OnPropertyChanged(nameof(IsUsbDebugSection));
+        OnPropertyChanged(nameof(IsSafeModeSection));
 
         if (value == 2 && FolderTreeDrives.Count == 0) InitFolderTreeDrives();
         if (value == 3) RefreshArchiveEnvironment();
         if (value == 4 && RemovableDrives.Count == 0) _ = RefreshRemovableDrivesAsync();
         if (value == 5 && Screensavers.Count == 0) LoadCaptureAndDisplayState();
         if (value == 6 && BiosSettings.Count == 0) _ = LoadBiosSnapshotAsync();
+        if (value == 7 && UsbDevices.Count == 0) _ = ScanUsbDevicesAsync();
+        if (value == 8) _ = RefreshSafeModeStatusAsync();
     }
 
     [RelayCommand]
@@ -937,6 +945,134 @@ public sealed partial class ToolsViewModel
         RebootToUefiArmed = false;
         var (ok, msg) = await _bios.RebootToUefiBiosAsync(_lifetime.Token);
         BiosStatus = msg;
+        Log((ok ? "  ✓ " : "  ✕ ") + msg);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 7. USB PORT DEBUGGING STUDIO
+    // ══════════════════════════════════════════════════════════════════════════
+
+    public ObservableCollection<UsbDeviceDebugInfo> UsbDevices { get; } = new();
+    [ObservableProperty] private bool _isUsbScanning;
+    [ObservableProperty] private bool _usbIncludeDisconnected;
+    [ObservableProperty] private int _usbTotalCount;
+    [ObservableProperty] private int _usbFaultCount;
+    [ObservableProperty] private string _usbDebugStatus = "Scan USB ports, root hubs, HID/AIO/RGB controllers, inspect VID/PID & Code 43 faults, or reset stuck ports.";
+
+    [RelayCommand]
+    private async Task ScanUsbDevicesAsync()
+    {
+        if (IsUsbScanning) return;
+        IsUsbScanning = true;
+        UsbDebugStatus = "Scanning USB controllers, root hubs & HID endpoints...";
+        try
+        {
+            var list = await _usbDebug.ScanUsbDevicesAsync(UsbIncludeDisconnected, _lifetime.Token);
+            UsbDevices.Clear();
+            foreach (var d in list) UsbDevices.Add(d);
+            UsbTotalCount = list.Count;
+            UsbFaultCount = list.Count(d => d.HasFault);
+            UsbDebugStatus = $"Detected {UsbTotalCount} USB/HID device(s) · {UsbFaultCount} fault(s) (Code 43/10/28).";
+            Log("  ✓ " + UsbDebugStatus);
+        }
+        catch (Exception ex)
+        {
+            UsbDebugStatus = $"USB scan error: {ex.Message}";
+        }
+        finally { IsUsbScanning = false; }
+    }
+
+    [RelayCommand]
+    private async Task RestartUsbDeviceAsync(UsbDeviceDebugInfo? dev)
+    {
+        if (dev is null) return;
+        var (ok, msg) = await _usbDebug.RestartDeviceAsync(dev.InstanceId, _lifetime.Token);
+        UsbDebugStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+        if (ok) await ScanUsbDevicesAsync();
+    }
+
+    [RelayCommand]
+    private async Task DisableUsbDeviceAsync(UsbDeviceDebugInfo? dev)
+    {
+        if (dev is null) return;
+        var (ok, msg) = await _usbDebug.SetDeviceEnabledAsync(dev.InstanceId, false, _lifetime.Token);
+        UsbDebugStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+        if (ok) await ScanUsbDevicesAsync();
+    }
+
+    [RelayCommand]
+    private async Task EnableUsbDeviceAsync(UsbDeviceDebugInfo? dev)
+    {
+        if (dev is null) return;
+        var (ok, msg) = await _usbDebug.SetDeviceEnabledAsync(dev.InstanceId, true, _lifetime.Token);
+        UsbDebugStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+        if (ok) await ScanUsbDevicesAsync();
+    }
+
+    [RelayCommand]
+    private async Task RescanUsbBusAsync()
+    {
+        var (ok, msg) = await _usbDebug.RescanUsbBusAsync(_lifetime.Token);
+        UsbDebugStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+        await ScanUsbDevicesAsync();
+    }
+
+    [RelayCommand]
+    private async Task DisableUsbSelectiveSuspendQuickAsync()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var (ok, msg) = await _bios.SetUsbSelectiveSuspendAsync(false, _lifetime.Token);
+        UsbDebugStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 8. SAFE MODE BOOTING CONTROLLER
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [ObservableProperty] private string _safeModeLabel = "NORMAL WINDOWS BOOT";
+    [ObservableProperty] private string _safeModeColor = "#34D399";
+    [ObservableProperty] private string _safeModeStatus = "Configure Windows to boot into Safe Mode (Minimal, Networking, or Command Prompt) or restore Normal Boot.";
+    [ObservableProperty] private bool _safeModeRebootArmed;
+
+    [RelayCommand]
+    private async Task RefreshSafeModeStatusAsync()
+    {
+        var st = await _safeMode.GetStatusAsync(_lifetime.Token);
+        SafeModeLabel = st.ModeLabel;
+        SafeModeColor = st.ModeColor;
+        SafeModeStatus = st.Summary;
+    }
+
+    [RelayCommand]
+    private async Task SetSafeModeOptionAsync(string modeStr)
+    {
+        var mode = modeStr switch
+        {
+            "Minimal" => WindowsBootMode.SafeModeMinimal,
+            "Network" => WindowsBootMode.SafeModeNetwork,
+            "Cmd" => WindowsBootMode.SafeModeCommandPrompt,
+            _ => WindowsBootMode.Normal
+        };
+        var (ok, msg) = await _safeMode.ConfigureBootModeAsync(mode, _lifetime.Token);
+        SafeModeStatus = msg;
+        Log((ok ? "  ✓ " : "  ⚠ ") + msg);
+        await RefreshSafeModeStatusAsync();
+    }
+
+    [RelayCommand] private void ArmSafeModeReboot() => SafeModeRebootArmed = true;
+    [RelayCommand] private void CancelSafeModeReboot() => SafeModeRebootArmed = false;
+
+    [RelayCommand]
+    private async Task ConfirmSafeModeRebootAsync()
+    {
+        SafeModeRebootArmed = false;
+        var (ok, msg) = await _safeMode.RebootNowAsync(_lifetime.Token);
+        SafeModeStatus = msg;
         Log((ok ? "  ✓ " : "  ✕ ") + msg);
     }
 

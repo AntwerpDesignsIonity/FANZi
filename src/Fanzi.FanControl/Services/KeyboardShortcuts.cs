@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Fanzi.FanControl.Services;
 
-public enum ShortcutAction { SwitchTab, ToggleOverlay, Refresh, Help }
+public enum ShortcutAction { SwitchTab, ToggleOverlay, Refresh, Help, CommandPalette, ToggleGamingHud }
 
 /// <summary>A resolved shortcut; <see cref="TabNumber"/> is 1..9 for <see cref="ShortcutAction.SwitchTab"/>.</summary>
 public readonly record struct ShortcutCommand(ShortcutAction Action, int TabNumber = 0);
@@ -26,6 +26,8 @@ public static class KeyboardShortcuts
             if (key >= Key.D1 && key <= Key.D9) return new ShortcutCommand(ShortcutAction.SwitchTab, key - Key.D0);
             if (key >= Key.NumPad1 && key <= Key.NumPad9) return new ShortcutCommand(ShortcutAction.SwitchTab, key - Key.NumPad0);
             if (key == Key.O) return new ShortcutCommand(ShortcutAction.ToggleOverlay);
+            if (key == Key.K) return new ShortcutCommand(ShortcutAction.CommandPalette);
+            if (key == Key.G) return new ShortcutCommand(ShortcutAction.ToggleGamingHud);
             return null;
         }
 
@@ -61,6 +63,8 @@ public static class KeyboardShortcuts
         new ShortcutHelp("Ctrl + 1 … 8", "Switch to the 1st … 8th tab"),
         new ShortcutHelp("Ctrl + 9", "Jump to the last tab (Settings)"),
         new ShortcutHelp("Ctrl + O", "Show / hide the mini overlay"),
+        new ShortcutHelp("Ctrl + G", "Toggle Live Gaming HUD (FPS / Frame-Time / Ping)"),
+        new ShortcutHelp("Ctrl + K", "Open Global Command Palette (jump anywhere)"),
         new ShortcutHelp("F5", "Refresh the sensors now"),
         new ShortcutHelp("F1", "Open / close this help"),
     };
