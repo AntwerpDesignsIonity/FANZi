@@ -134,7 +134,8 @@
                     <Panel Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center">
                         <Ellipse Width="24" Height="24" Margin="-4" Fill="{StaticResource LogoGlow}"
                                  IsHitTestVisible="False" Effect="blur(4)"/>
-                        <Image Source="/Assets/ionity-logo.png" Width="16" Height="16" Opacity="0.95"/>
+                        <Image Source="/Assets/fanzi-icon.png" Width="18" Height="18" Opacity="0.98"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Panel>
                     <TextBlock x:Name="OverlayTitle" Grid.Column="1" Text="IO-nity" FontSize="11" FontWeight="Black"
                                Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>

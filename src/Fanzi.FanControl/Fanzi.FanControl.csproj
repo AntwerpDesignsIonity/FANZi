@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <ApplicationIcon>Assets\ionity-logo-rounded.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\fanzi-icon.ico</ApplicationIcon>
     <Product>FANZi IO-nity</Product>
     <Company>Ionity Global (Pty) Ltd</Company>
     <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
