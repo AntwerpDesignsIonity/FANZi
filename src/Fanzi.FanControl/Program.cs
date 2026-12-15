@@ -24,6 +24,16 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Contains("--qa-server", StringComparer.OrdinalIgnoreCase))
+        {
+            int qaPort = 5188;
+            int portIdx = Array.FindIndex(args, a => a.Equals("--port", StringComparison.OrdinalIgnoreCase));
+            if (portIdx >= 0 && portIdx + 1 < args.Length && int.TryParse(args[portIdx + 1], out int parsedPort))
+                qaPort = parsedPort;
+            LocalQaServerService.RunBlockingConsole(qaPort);
+            return;
+        }
+
         bool recovered = CrashGuardService.IsRecoveredStart(args);
         int restartCount = CrashGuardService.ParseRestartCount(args);
         bool startMinimized = args.Contains("--minimized", StringComparer.OrdinalIgnoreCase);

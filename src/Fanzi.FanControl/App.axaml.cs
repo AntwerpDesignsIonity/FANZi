@@ -21,6 +21,7 @@ public partial class App : Application
     private IHardwareMonitorService? _hardwareMonitorService;
     private IRgbService? _rgbService;
     private ISettingsService? _settingsService;
+    private LocalQaServerService? _qaServer;
 
     public static bool StartMinimizedFromArgs { get; set; }
 
@@ -46,6 +47,8 @@ public partial class App : Application
                 ? new MaxsunSyncRgbService(new OpenRgbService())
                 : new OpenRgbService();
             _settingsService = new SettingsService();
+            _qaServer = new LocalQaServerService();
+            _qaServer.Start(5188);
             var viewModel = new MainWindowViewModel(_hardwareMonitorService, _rgbService, _settingsService);
 
             var mainWindow = new MainWindow
@@ -99,6 +102,7 @@ public partial class App : Application
                 catch (Exception ex) { AppLog.Warn("Restoring closed RGB apps failed", ex); }
 
                 try { viewModel.Dispose(); } catch (Exception ex) { AppLog.Warn("View model dispose failed", ex); }
+                try { _qaServer?.Dispose(); } catch { }
                 try { _hardwareMonitorService.Dispose(); } catch (Exception ex) { AppLog.Warn("Hardware monitor dispose failed", ex); }
                 try { _rgbService.Dispose(); } catch (Exception ex) { AppLog.Warn("RGB service dispose failed", ex); }
             };

@@ -1005,36 +1005,35 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
-    <!-- ═══ TAB CONTROL: Connected Folder-Button Deck ═══ -->
+    <!-- ═══ TAB CONTROL: 3D Physical Stepping-Forward Folder Deck (v6.0.0) ═══ -->
     <Style Selector="TabControl">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Padding" Value="0"/>
     </Style>
     <Style Selector="TabControl /template/ ContentPresenter#PART_SelectedContentHost">
-        <Setter Property="Background" Value="#CC070F1E"/>
-        <Setter Property="BorderBrush" Value="#233C68"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="0,14,14,14"/>
-        <Setter Property="Padding" Value="10,4,10,6"/>
-    </Style>
-    <Style Selector="TabItem">
         <Setter Property="Background">
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#E6121F38" Offset="0"/>
-                <GradientStop Color="#E60A1324" Offset="1"/>
+                <GradientStop Color="#E00B1730" Offset="0"/>
+                <GradientStop Color="#CC060D1C" Offset="1"/>
             </LinearGradientBrush>
         </Setter>
-        <Setter Property="Foreground" Value="#7A9BC0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
+        <Setter Property="BorderThickness" Value="1.25"/>
+        <Setter Property="CornerRadius" Value="0,16,16,16"/>
+        <Setter Property="Padding" Value="10,6,10,6"/>
+    </Style>
+    <Style Selector="TabItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#88AED6"/>
         <Setter Property="FontSize" Value="9.8"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <!-- Tactile beveled folder-button tabs: all twelve stay on one row down to 1100 px and connect seamlessly into the folder below -->
+        <!-- Tactile 3D stepping-forward physical folder tabs: outer TabItem Y stays uniform (1 row down to 1100 px), while PART_LayoutRoot recesses inactive tabs 4px and elevates active folder forward! -->
         <Setter Property="Padding" Value="2.5,5.5"/>
         <Setter Property="Margin" Value="0,0,1,-1"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="CornerRadius" Value="8,8,0,0"/>
-        <Setter Property="BorderThickness" Value="1,1,1,1"/>
-        <Setter Property="BorderBrush" Value="#1E3359"/>
+        <Setter Property="CornerRadius" Value="8,14,0,0"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ZIndex" Value="0"/>
         <Setter Property="HeaderTemplate">
@@ -1054,9 +1053,7 @@
         </Setter>
         <Setter Property="Transitions">
             <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.18"/>
                 <BrushTransition Property="Foreground" Duration="0:0:0.18"/>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
             </Transitions>
         </Setter>
     </Style>
@@ -1075,27 +1072,43 @@
         <Setter Property="Opacity" Value="1"/>
     </Style>
     <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-        <Setter Property="CornerRadius" Value="8,8,0,0"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #24FFFFFF"/>
-    </Style>
-    <Style Selector="TabItem:selected">
+        <Setter Property="CornerRadius" Value="8,14,0,0"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+        <Setter Property="Padding" Value="1,0"/>
+        <Setter Property="BorderThickness" Value="1,1.5,1,0"/>
+        <Setter Property="BorderBrush" Value="#243F6E"/>
         <Setter Property="Background">
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#F5182D54" Offset="0"/>
-                <GradientStop Color="#F20B162B" Offset="0.65"/>
-                <GradientStop Color="#CC070F1E" Offset="1"/>
+                <GradientStop Color="#E6132342" Offset="0"/>
+                <GradientStop Color="#EB091224" Offset="1"/>
             </LinearGradientBrush>
         </Setter>
+        <Setter Property="BoxShadow" Value="0 -2 6 0 #44000000, inset 0 1 0 0 #26FFFFFF"/>
+    </Style>
+    <Style Selector="TabItem:selected">
         <Setter Property="Foreground" Value="#FFFFFF"/>
-        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
-        <Setter Property="BorderThickness" Value="1.25,2,1.25,0"/>
-        <Setter Property="ZIndex" Value="3"/>
+        <Setter Property="ZIndex" Value="10"/>
     </Style>
     <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
-        <Setter Property="BoxShadow" Value="0 -2 14 0 #442563EB, inset 0 1 0 0 #44FFFFFF"/>
+        <Setter Property="Margin" Value="0,0,0,-1"/>
+        <Setter Property="BorderThickness" Value="1.5,2.5,1.5,0"/>
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#00F5FF" Offset="0"/>
+                <GradientStop Color="#A855F7" Offset="0.55"/>
+                <GradientStop Color="#FF2E93" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#FF1E3E75" Offset="0"/>
+                <GradientStop Color="#F811244A" Offset="0.55"/>
+                <GradientStop Color="#E00B1730" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BoxShadow" Value="0 -5 18 0 #6600F5FF, 0 -2 12 0 #55A855F7, inset 0 1 0 0 #66FFFFFF"/>
     </Style>
-    <!-- The accent-gradient top lip + fused folder tab is the selection indicator; hide Fluent's solid pipe cleanly at all specificities -->
+    <!-- The neon-gradient top lip + fused 3D physical folder tab is the selection indicator; hide Fluent's solid pipe cleanly at all specificities -->
     <Style Selector="TabItem /template/ Border#PART_SelectedPipe, TabItem:selected /template/ Border#PART_SelectedPipe, TabItem[TabStripPlacement=Top]:selected /template/ Border#PART_SelectedPipe">
         <Setter Property="IsVisible" Value="False"/>
         <Setter Property="Height" Value="0"/>
@@ -1103,14 +1116,67 @@
         <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="TabItem:pointerover">
-        <Setter Property="Foreground" Value="#E2EEFF"/>
-        <Setter Property="BorderBrush" Value="#3B82F6"/>
+        <Setter Property="Foreground" Value="#E8F4FF"/>
     </Style>
     <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="#162849"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="BorderBrush" Value="#38BDF8"/>
+        <Setter Property="Background" Value="#F0183059"/>
     </Style>
     <Style Selector="TabItem:selected:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="#1A325C"/>
+        <Setter Property="Margin" Value="0,0,0,-1"/>
+        <Setter Property="Background" Value="#FF234785"/>
+    </Style>
+
+    <!-- ═══ v6.0.0 3D PHYSICAL STEPPING-FORWARD OMNI FOLDER BUTTONS ═══ -->
+    <Style Selector="Button.folder-tab-3d">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#E6122140" Offset="0"/>
+                <GradientStop Color="#EA091224" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="Foreground" Value="#9BC0E8"/>
+        <Setter Property="BorderBrush" Value="#254272"/>
+        <Setter Property="BorderThickness" Value="1,1.75,1,0"/>
+        <Setter Property="CornerRadius" Value="9,16,0,0"/>
+        <Setter Property="Padding" Value="11,5.5,14,5"/>
+        <Setter Property="Margin" Value="0,4,2,0"/>
+        <Setter Property="FontSize" Value="10.8"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.folder-tab-3d /template/ ContentPresenter">
+        <Setter Property="BoxShadow" Value="0 -2 8 0 #44000000, inset 0 1 0 0 #28FFFFFF"/>
+    </Style>
+    <Style Selector="Button.folder-tab-3d:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#F2193360"/>
+        <Setter Property="BorderBrush" Value="#38BDF8"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BoxShadow" Value="0 -4 14 0 #4438BDF8, inset 0 1 0 0 #44FFFFFF"/>
+    </Style>
+    <Style Selector="Button.folder-tab-3d.active">
+        <Setter Property="Margin" Value="0,0,2,0"/>
+        <Setter Property="Padding" Value="12,7,15,6"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1.5,2.5,1.5,0"/>
+        <Setter Property="BorderBrush">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <GradientStop Color="#00F5FF" Offset="0"/>
+                <GradientStop Color="#A855F7" Offset="0.55"/>
+                <GradientStop Color="#FF2E93" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#FF1E417A" Offset="0"/>
+                <GradientStop Color="#F811254D" Offset="0.6"/>
+                <GradientStop Color="#DD071022" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+    </Style>
+    <Style Selector="Button.folder-tab-3d.active /template/ ContentPresenter">
+        <Setter Property="BoxShadow" Value="0 -6 20 0 #6600F5FF, 0 -2 14 0 #55A855F7, inset 0 1 0 0 #66FFFFFF"/>
     </Style>
 
     <!-- ═══ TITLE-BAR OVERLAY BUTTON (v4) ═══ -->

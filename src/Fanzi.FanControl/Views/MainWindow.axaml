@@ -315,28 +315,40 @@
                     </Grid>
                 </Border>
 
-                <!-- ── v5.2 TIER-2 LIVE STUDIO QUICK-TAB STRIP (Always Visible on Every Screen) ── -->
-                <Border Grid.Row="1" Background="#CC060E1D" BorderBrush="#24406E" BorderThickness="1" CornerRadius="11" Padding="6,4">
+                <!-- ── v6.0.0 3D PHYSICAL STEPPING-FORWARD OMNI FOLDER DECK (Always Visible on Every Screen) ── -->
+                <Border Grid.Row="1" Background="#CC060E1E" BorderBrush="#284A80" BorderThickness="1" CornerRadius="12" Padding="6,4,6,0">
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <Button Content="💾 Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                            <Button Content="🌳 Folder-Tree" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                            <Button Content="📦 7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
-                            <Button Content="📸 Screenshots &amp; Screens" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F472B6"/>
-                            <Button Content="🛡 Network Advisor" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE"/>
-                            <Button Content="🩺 OS Diagnostics" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                            <Button Content="⚙ BIOS &amp; TPU" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24"/>
-                            <Button Content="🔌 USB Debug" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA"/>
-                            <Button Content="🚨 Safe Mode" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C"/>
-                            <Button Content="🎮 Auto-Profiles" Command="{Binding OpenLiveStudioCommand}" CommandParameter="auto-profiles" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC"/>
-                            <Button Content="📊 Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                            <Button Content="📋 Support &amp; BSOD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
-                            <Button Content="✨ Live Tour" Command="{Binding OpenLiveStudioCommand}" CommandParameter="visual-tour" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FDE68A"/>
+                        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom">
+                            <Button Content="📡 Net · Wi-Fi · PCAP" Command="{Binding OpenOmniFolderCommand}" CommandParameter="net-pcap"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsNetPcapFolder}" Foreground="#22D3EE"/>
+                            <Button Content="📱 Phone · Shizuku" Command="{Binding OpenOmniFolderCommand}" CommandParameter="phone-lab"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsPhoneLabFolder}" Foreground="#34D399"/>
+                            <Button Content="💻 Phone Terminal" Command="{Binding OpenOmniFolderCommand}" CommandParameter="phone-terminal"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsPhoneTerminalFolder}" Foreground="#38BDF8"/>
+                            <Button Content="🔐 Files · Vault · Share" Command="{Binding OpenOmniFolderCommand}" CommandParameter="vault-files"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsVaultFilesFolder}" Foreground="#C084FC"/>
+                            <Button Content="📶 BLE &amp; GATT" Command="{Binding OpenOmniFolderCommand}" CommandParameter="ble-gatt"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsBleGattFolder}" Foreground="#67E8F9"/>
+                            <Button Content="🔒 Focus Lock" Command="{Binding OpenOmniFolderCommand}" CommandParameter="focus-lockout"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsFocusLockoutFolder}" Foreground="#FB923C"/>
+                            <Button Content="🛡 Antivirus" Command="{Binding OpenOmniFolderCommand}" CommandParameter="antivirus-proxy"
+                                    Classes="folder-tab-3d" Classes.active="{Binding OmniVm.IsAntivirusFolder}" Foreground="#4ADE80"/>
+                            <Border Width="1" Height="18" Background="#254272" Margin="4,0,4,5" VerticalAlignment="Center"/>
+                            <Button Content="💾 Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="folder-tab-3d" Foreground="#93C5FD"/>
+                            <Button Content="🌳 Folder-Tree" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="folder-tab-3d" Foreground="#6EE7B7"/>
+                            <Button Content="📦 7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="folder-tab-3d" Foreground="#DDD6FE"/>
+                            <Button Content="📸 Screens" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="folder-tab-3d" Foreground="#F9A8D4"/>
+                            <Button Content="🩺 OS Diag" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="folder-tab-3d" Foreground="#86EFAC"/>
+                            <Button Content="⚙ BIOS" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="folder-tab-3d" Foreground="#FDE68A"/>
+                            <Button Content="🔌 USB" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="folder-tab-3d" Foreground="#93C5FD"/>
+                            <Button Content="🚨 Safe Mode" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="folder-tab-3d" Foreground="#FDBA74"/>
+                            <Button Content="🎮 HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="folder-tab-3d" Foreground="#34D399"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
 
-                <!-- ── TAB CONTROL ───────────────────────────────── -->
+                <!-- ── TAB CONTROL + OMNI v6.0 3D FOLDER WORKSPACE OVERLAY ────── -->
+                <views:OmniSuiteView Grid.Row="2" DataContext="{Binding OmniVm}" IsVisible="{Binding IsOmniActive}" Margin="0,33,0,0" ZIndex="25"/>
                 <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
 
                     <!-- ══ TAB: DASHBOARD ═══════════════════════════ -->

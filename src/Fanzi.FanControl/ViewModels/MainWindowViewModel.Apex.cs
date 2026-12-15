@@ -203,6 +203,13 @@ public partial class MainWindowViewModel
         new CommandPaletteEntry("action:whisper", "Activate Whisper Quiet Mode", "Cooling", "Silent acoustics for idle & night work", "QUIET"),
         new CommandPaletteEntry("action:clipboard", "Clear Windows Clipboard Now", "Quick Action", "Wipe clipboard contents immediately", "CLEAN"),
         new CommandPaletteEntry("action:tour", "Start Built-in Live Visual Tour", "Help", "4-step interactive walkthrough of FANZi Apex", "TOUR"),
+        new CommandPaletteEntry("omni:net-pcap", "Open Net · Wi-Fi dBm · DNS/WHOIS · Wireshark .pcap", "v6.0 Omni", "Wi-Fi dead-zone analyzer, Traceroute, DNS/WHOIS, Ports, PCAP & RSS", "PCAP"),
+        new CommandPaletteEntry("omni:phone-lab", "Open Phone Companion · Battery Lab · Shizuku", "v6.0 Omni", "Real mAh health, App drain, Deep Sleep, 80% alarm, Immersive, Shizuku", "PHONE"),
+        new CommandPaletteEntry("omni:phone-terminal", "Open Dedicated Phone Terminal Tab", "v6.0 Omni", "Create working folders & execute ADB shell commands directly", "TERM"),
+        new CommandPaletteEntry("omni:vault-files", "Open Files · Smart Cleanup · Safe Vault · Quick Share", "v6.0 Omni", "SHA-256 duplicates, Unused Apps, AES-256 Safe Folder & Offline Quick Share", "VAULT"),
+        new CommandPaletteEntry("omni:ble-gatt", "Open BLE & IoT GATT Hardware Debugger", "v6.0 Omni", "Scan BLE adv packets & Read/Write ESP32/RPi GATT characteristics", "BLE"),
+        new CommandPaletteEntry("omni:focus-lockout", "Open Strict Unbypassable Focus Lockout", "v6.0 Omni", "Timed/Scheduled/Zone app & phone lockouts with emergency override", "LOCK"),
+        new CommandPaletteEntry("omni:antivirus-proxy", "Open Antivirus · Malware · Spyware & Instant Fix", "v6.0 Omni", "Threat-intel repo updater, system/file scanner, quarantine & proxy fix", "AV"),
     };
 
     [ObservableProperty] private bool _showCommandPalette;
@@ -243,6 +250,11 @@ public partial class MainWindowViewModel
         if (entry is null) return;
         ShowCommandPalette = false;
 
+        if (entry.Id.StartsWith("omni:", StringComparison.Ordinal))
+        {
+            OmniVm.SelectFolder(entry.Id[5..]);
+            return;
+        }
         if (entry.Id.StartsWith("tab:", StringComparison.Ordinal) && int.TryParse(entry.Id[4..], out int tabIdx))
         {
             SelectedTabIndex = tabIdx;
@@ -377,6 +389,7 @@ public partial class MainWindowViewModel
     private void OpenLiveStudio(string? key)
     {
         if (string.IsNullOrWhiteSpace(key)) return;
+        OmniVm.ActiveFolder = "";
         switch (key.Trim().ToLowerInvariant())
         {
             case "format-master":

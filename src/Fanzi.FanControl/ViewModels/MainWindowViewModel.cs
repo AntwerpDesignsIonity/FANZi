@@ -72,9 +72,19 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>4.3 Thermal Bench tab (after Tools, before Alerts).</summary>
     public ThermalBenchViewModel BenchVm { get; } = new();
 
+    /// <summary>v6.0.0 Omni Cyber-Folder Suite (Net/PCAP, Phone/Shizuku, Phone Terminal, Vault/Share, BLE GATT, Lockout, Antivirus).</summary>
+    public OmniSuiteViewModel OmniVm { get; } = new();
+
+    [RelayCommand]
+    private void OpenOmniFolder(string? folderKey)
+    {
+        OmniVm.SelectFolder(folderKey);
+    }
+
     /// <summary>Drives, drive health and power plans are read the first time the Tools tab opens (not at start-up).</summary>
     partial void OnSelectedTabIndexChanged(int value)
     {
+        if (OmniVm.IsOmniActive) OmniVm.ActiveFolder = "";
         if (value == ToolsTabIndex) _ = ToolsVm.EnsureLoadedAsync();
     }
     public SmartFanCurveEngine AiEngine => _aiEngine;
@@ -967,6 +977,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         DisposeOverlayStudio();
+        try { OmniVm.Dispose(); } catch { }
         try { _miniOverlay?.Close(); }
         catch (Exception ex) { AppLog.Warn("Closing the mini overlay failed", ex); }
         _miniOverlay = null;

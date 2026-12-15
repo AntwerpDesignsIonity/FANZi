@@ -1,0 +1,215 @@
+using Fanzi.FanControl.Services;
+using System;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Fanzi.FanControl.Tests;
+
+public sealed class OmniV60Tests
+{
+    [Fact]
+    public void WifiSignalPercentToDbm_AndDeadZoneGrading_AreAccurate()
+    {
+        Assert.Equal(-50.0, AdvancedNetworkDiagService.SignalPercentToDbm(100));
+        Assert.Equal(-75.0, AdvancedNetworkDiagService.SignalPercentToDbm(50));
+        Assert.Equal(-100.0, AdvancedNetworkDiagService.SignalPercentToDbm(0));
+
+        var optimal = AdvancedNetworkDiagService.EvaluateSignalZone(-52, 1);
+        Assert.Contains("Optimal", optimal.ZoneRating);
+        Assert.Equal("Low", optimal.CongestionGrade);
+
+        var deadZone = AdvancedNetworkDiagService.EvaluateSignalZone(-81, 6);
+        Assert.Contains("Dead-Zone", deadZone.ZoneRating);
+        Assert.Equal("High", deadZone.CongestionGrade);
+        Assert.Contains("Dead-zone", deadZone.Advice);
+    }
+
+    [Fact]
+    public void DnsQueryPacket_AndWiresharkPcap_AreStandardsCompliant()
+    {
+        byte[] dns = AdvancedNetworkDiagService.BuildDnsQueryPacket("ionity.today", 15, 0x1234);
+        Assert.True(dns.Length > 20);
+        Assert.Equal(0x12, dns[0]);
+        Assert.Equal(0x34, dns[1]);
+        Assert.Equal(0x01, dns[5]); // QDCOUNT = 1
+
+        var flows = new[]
+        {
+            new OutboundConnectionEntry(4242, "FanziTest", "TCP", "192.168.1.10:51234", "1.1.1.1", 443, "one.one.one.one", "ESTABLISHED", "HTTPS flow"),
+            new OutboundConnectionEntry(4242, "FanziTest", "UDP", "192.168.1.10:53001", "8.8.8.8", 53, "dns.google", "STATELESS", "DNS flow")
+        };
+
+        byte[] pcap = AdvancedNetworkDiagService.BuildPcapBytes(flows);
+        Assert.True(pcap.Length > 100);
+        // Little-endian libpcap magic 0xA1B2C3D4 -> D4 C3 B2 A1
+        Assert.Equal(0xD4, pcap[0]);
+        Assert.Equal(0xC3, pcap[1]);
+        Assert.Equal(0xB2, pcap[2]);
+        Assert.Equal(0xA1, pcap[3]);
+    }
+
+    [Fact]
+    public void PhoneBatteryLabParser_AndZeroRootCommandBuilders_WorkCorrectly()
+    {
+        const string batDump = """
+            Current Battery Service state:
+              AC powered: true
+              USB powered: false
+              Wireless powered: false
+              status: 2
+              level: 82
+              voltage: 4320
+              temperature: 345
+              Charge counter: 3690000
+              cycle count: 142
+            """;
+        const string statsDump = """
+            Capacity: 5000
+            Deep sleep: 88.5%
+            Uid u0a214: 142.5 ( cpu=40 )
+            Uid u0a102: 38.0 ( wifi=12 )
+            """;
+
+        var snap = PhoneCompanionService.ParseBatteryDumpsys(batDump, statsDump, 5000, 80, sysCurrentNow: "2400000", sysCycleCount: "142");
+        Assert.True(snap.DeviceConnected);
+        Assert.Equal(82, snap.LevelPercent);
+        Assert.True(snap.IsCharging);
+        Assert.True(snap.ChargeAlarmTriggered); // 82% >= 80% alarm limit
+        Assert.Equal(3690.0, snap.CurrentMahCounter);
+        Assert.Equal(4500.0, snap.EstimatedFullCapacityMah);
+        Assert.Equal(90.0, snap.HealthPercent);
+        Assert.Equal(142, snap.CycleCount);
+        Assert.Equal(2400.0, snap.LiveCurrentMa);
+        Assert.Equal(4.32, snap.VoltageV);
+        Assert.Equal(34.5, snap.TemperatureC);
+        Assert.Equal(88.5, snap.DeepSleepPercent);
+        Assert.Equal(2, snap.TopAppDrain.Count);
+
+        Assert.Contains("icon_blacklist \"bluetooth,nfc\"", PhoneCompanionService.BuildStatusBarBlacklistCommand(new[] { "bluetooth", "nfc" }));
+        Assert.Contains("immersive.full=*", PhoneCompanionService.BuildImmersiveModeCommand("full", "*"));
+        Assert.DoesNotContain("bluetooth", PhoneCompanionService.BuildAirplaneModeRadiosCommand(keepBluetooth: true, keepWifi: true));
+        Assert.DoesNotContain("wifi", PhoneCompanionService.BuildAirplaneModeRadiosCommand(keepBluetooth: true, keepWifi: true));
+        var anims = PhoneCompanionService.BuildAnimationScaleCommands(0.75);
+        Assert.Equal(3, anims.Length);
+        Assert.All(anims, c => Assert.EndsWith("0.75", c));
+    }
+
+    [Fact]
+    public async Task SafeVault_EncryptsDecrypts_RejectsWrongPin_AndSmartCleanupFindsDuplicates()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "fanzi_v6_test_" + Guid.NewGuid().ToString("N")[..8]);
+        string vaultDir = Path.Combine(tempDir, "Vault");
+        string scanDir = Path.Combine(tempDir, "Scan");
+        Directory.CreateDirectory(scanDir);
+
+        try
+        {
+            // Prepare duplicate files & small image for Smart Cleanup
+            byte[] dupBytes = Encoding.UTF8.GetBytes(new string('A', 4096));
+            string f1 = Path.Combine(scanDir, "photo_a.jpg");
+            string f2 = Path.Combine(scanDir, "photo_b_copy.jpg");
+            await File.WriteAllBytesAsync(f1, dupBytes);
+            await File.WriteAllBytesAsync(f2, dupBytes);
+
+            using var svc = new VaultFileShareService(vaultDir);
+            var cards = await svc.ScanSmartCleanupCardsAsync(scanDir);
+            var dupCard = cards.First(c => c.Category == "Duplicates");
+            Assert.Equal(1, dupCard.ItemCount);
+
+            // Safe Vault init, encrypt, lock, reject wrong PIN, unlock right PIN, decrypt
+            var init = svc.InitializeOrUnlockVault("8426");
+            Assert.True(init.Ok);
+            Assert.True(svc.IsVaultUnlocked);
+
+            var enc = await svc.ImportFileToVaultAsync(f1, removeOriginal: false);
+            Assert.True(enc.Ok);
+            Assert.NotNull(enc.Item);
+
+            svc.LockVault();
+            Assert.False(svc.IsVaultUnlocked);
+
+            var bad = svc.InitializeOrUnlockVault("9999");
+            Assert.False(bad.Ok);
+            Assert.False(svc.IsVaultUnlocked);
+
+            var good = svc.InitializeOrUnlockVault("8426");
+            Assert.True(good.Ok);
+
+            string exportDir = Path.Combine(tempDir, "Out");
+            var dec = await svc.ExportFileFromVaultAsync(enc.Item!.Id, exportDir);
+            Assert.True(dec.Ok);
+            Assert.Equal(dupBytes, await File.ReadAllBytesAsync(dec.OutputPath));
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task FocusLockout_EnforcesSettingsLock_AndAntivirusDetectsAndQuarantinesEicar()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "fanzi_v6_sec_" + Guid.NewGuid().ToString("N")[..8]);
+        string scanDir = Path.Combine(tempDir, "Downloads");
+        Directory.CreateDirectory(scanDir);
+
+        try
+        {
+            var svc = new FocusLockoutAntivirusService(tempDir);
+            Assert.True(svc.CanModifySettings);
+
+            var lo = svc.StartStrictLockout(new[] { "nonexistent_game_xyz" }, Array.Empty<string>(), 15, "UnitTest Lock");
+            Assert.True(lo.Ok);
+            Assert.True(svc.IsLockoutActive);
+            Assert.False(svc.CanModifySettings);
+
+            var wrongUnlock = svc.AttemptEmergencyUnlock("wrong phrase");
+            Assert.False(wrongUnlock.Ok);
+            Assert.True(svc.IsLockoutActive);
+
+            var rightUnlock = svc.AttemptEmergencyUnlock(FocusLockoutAntivirusService.DefaultEmergencyPhrase);
+            Assert.True(rightUnlock.Ok);
+            Assert.False(svc.IsLockoutActive);
+
+            // Benign synthetic payload whose SHA-256 is registered into our threat engine (avoids triggering Windows Defender RTP)
+            byte[] syntheticThreat = Encoding.UTF8.GetBytes("FANZI-IONITY-BENIGN-SIGNATURE-TEST-SAMPLE-V6");
+            string sampleHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(syntheticThreat));
+            svc.RegisterSignatureForTesting(sampleHash);
+            string threatPath = Path.Combine(scanDir, "sample_threat.bin");
+            await File.WriteAllBytesAsync(threatPath, syntheticThreat);
+
+            var summary = await svc.RunSecurityScanAsync(scanDir, scanSystemHooks: false);
+            Assert.True(summary.ThreatsFound >= 1);
+            Assert.Contains(summary.Findings, f => f.Location == threatPath);
+
+            var fix = svc.QuarantineAndFixAll(summary.Findings);
+            Assert.True(fix.FixedCount >= 1);
+            Assert.False(File.Exists(threatPath));
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task LocalQaServerService_ServesHtmlAndStatusJsonOnLoopback()
+    {
+        using var server = new LocalQaServerService();
+        Assert.True(server.Start(0)); // Ephemeral loopback port
+        Assert.True(server.Port > 0);
+
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        string html = await http.GetStringAsync(server.BaseUrl);
+        Assert.Contains("FANZi by IONITY", html);
+        Assert.Contains("folder-tab", html);
+
+        string json = await http.GetStringAsync(server.BaseUrl + "api/status");
+        Assert.Contains("\"ok\":true", json);
+        Assert.Contains("\"version\":\"6.0.0\"", json);
+    }
+}

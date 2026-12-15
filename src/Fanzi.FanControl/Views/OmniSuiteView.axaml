@@ -1,0 +1,406 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Fanzi.FanControl.ViewModels"
+             xmlns:svc="using:Fanzi.FanControl.Services"
+             x:Class="Fanzi.FanControl.Views.OmniSuiteView"
+             x:DataType="vm:OmniSuiteViewModel">
+
+    <Border Background="#DD071022" BorderBrush="{StaticResource AccentGradient}" BorderThickness="1.5"
+            CornerRadius="0,16,16,16" Padding="14,12"
+            BoxShadow="0 12 36 0 #66000000, inset 0 1 0 0 #3800F5FF">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="14" Margin="0,0,8,12">
+
+                <!-- ══════════ 1. NET · WI-FI · DNS · WHOIS · PORTS · PCAP · RSS ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsNetPcapFolder}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="📡 ADVANCED NETWORK · WI-FI dBm · DNS/WHOIS · WIRESHARK .PCAP · RSS" FontSize="15" FontWeight="Black" Foreground="#00F5FF"/>
+                            <TextBlock Text="Wi-Fi channel congestion &amp; dead-zone placement · Multi-hop traceroute · RFC 1035 DNS · TCP/UDP ports · Outbound app flows · Proxy/DNS" Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="📶 WI-FI SIGNAL (dBm) &amp; DEAD-ZONE ANALYZER" Classes="label-caps" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Scan Wi-Fi dBm" Command="{Binding AnalyzeWifiSignalCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding WifiSummaryText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="130" FontFamily="Consolas" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="🌐 TRACEROUTE · DNS (A/AAAA/MX/TXT) · WHOIS · PORTS" Classes="label-caps" Foreground="#C084FC"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding NetTargetHost, Mode=TwoWay}" Watermark="Domain or IP (e.g. ionity.today)"/>
+                                    <Button Grid.Column="1" Content="DNS" Command="{Binding RunDnsLookupCommand}" Classes="primary" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="WHOIS" Command="{Binding RunWhoisCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="3" Content="Trace" Command="{Binding RunTracerouteCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="4" Content="Ports" Command="{Binding RunPortScanCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding NetDiagOutput}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxHeight="200" FontFamily="Consolas" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="🦈 OUTBOUND APP TRAFFIC &amp; WIRESHARK .PCAP" Classes="label-caps" Foreground="#34D399" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Inspect Flows" Command="{Binding InspectConnectionsCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="⬇ Export .pcap" Command="{Binding ExportPcapCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                </Grid>
+                                <TextBlock Text="{Binding PcapStatusText}" FontSize="11" Foreground="#A5F3FC" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding OutboundConnections}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:OutboundConnectionEntry">
+                                            <Border Background="#091529" BorderBrush="#1C345E" BorderThickness="1" CornerRadius="7" Padding="8,4" Margin="0,0,0,4">
+                                                <Grid ColumnDefinitions="110,45,*,Auto" ColumnSpacing="6">
+                                                    <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FontWeight="Bold" FontSize="11" Foreground="#E8F2FF" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Protocol}" FontSize="10.5" Foreground="#38BDF8"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding RemoteDomain}" FontSize="10.5" Foreground="#9EC2E8" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding RemotePort, StringFormat=':{0}'}" FontSize="10.5" Foreground="#34D399"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="📰 RSS THREAT SCANNER &amp; PROXY / SECURE DNS" Classes="label-caps" Foreground="#F472B6"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding NetRssUrl, Mode=TwoWay}"/>
+                                    <Button Grid.Column="1" Content="Scan RSS" Command="{Binding ScanRssCommand}" Classes="primary" Padding="9,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding RssOutputText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="130" FontFamily="Consolas" FontSize="10.5"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Audit Proxy/DNS" Command="{Binding AuditProxyDnsCommand}" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="10.5"/>
+                                    <Button Content="Reset Hijacked Proxy" Command="{Binding ResetHijackedProxyCommand}" Classes="danger" Padding="8,4" Margin="0,0,6,6" FontSize="10.5"/>
+                                    <Button Content="DNS: Cloudflare 1.1.1.1" Command="{Binding ApplySecureDnsCommand}" CommandParameter="cloudflare" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="10.5"/>
+                                    <Button Content="DNS: Quad9 9.9.9.9" Command="{Binding ApplySecureDnsCommand}" CommandParameter="quad9" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="10.5"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ProxyDnsText}" FontSize="11" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ══════════ 2. PHONE · BATTERY LAB · DEV TWEAKS · SHIZUKU ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsPhoneLabFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="📱 PHONE COMPANION · BATTERY LAB · SHIZUKU SUPERPOWERS (ZERO ROOT / NO JAILBREAK)" FontSize="15" FontWeight="Black" Foreground="#34D399"/>
+                            <TextBlock Text="Real mAh battery health · Per-app power drain · Deep sleep · 80% charge alarm · Charging speed mA/V/W · Status bar · Immersive · 0.25x/0.75x anims · Shizuku" Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="🔋 REAL BATTERY HEALTH, DRAIN, DEEP SLEEP &amp; 80% ALARM" Classes="label-caps" Foreground="#34D399"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding PhoneWirelessIp, Mode=TwoWay}" Watermark="Wireless ADB IP:Port"/>
+                                    <Button Grid.Column="1" Content="Connect Wi-Fi ADB" Command="{Binding ConnectWirelessPhoneCommand}" Classes="ghost" Padding="8,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="Read Battery Lab" Command="{Binding ReadPhoneBatteryLabCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                    <Button Grid.Column="3" Content="OS Update" Command="{Binding OpenPhoneOsUpdateCommand}" Classes="ghost" Padding="8,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding PhoneBatterySummary}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="145" FontFamily="Consolas" FontSize="11"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="🌡 FULL PHONE SPECS &amp; THERMAL SHEET" Classes="label-caps" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Read Full Specs &amp; Thermal" Command="{Binding ReadPhoneSpecsThermalCommand}" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBox Text="{Binding PhoneSpecsSummary}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="105" MaxHeight="160" FontFamily="Consolas" FontSize="10.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="9">
+                                <TextBlock Text="⚙ ZERO-ROOT UI TWEAKS, ANIMATIONS &amp; SHIZUKU SUPERPOWERS" Classes="label-caps" Foreground="#C084FC"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox Content="Hide Bluetooth" IsChecked="{Binding HideBtIcon}" Margin="0,0,10,4" FontSize="11"/>
+                                    <CheckBox Content="Hide Wi-Fi" IsChecked="{Binding HideWifiIcon}" Margin="0,0,10,4" FontSize="11"/>
+                                    <CheckBox Content="Hide Alarm" IsChecked="{Binding HideAlarmIcon}" Margin="0,0,10,4" FontSize="11"/>
+                                    <CheckBox Content="Hide NFC" IsChecked="{Binding HideNfcIcon}" Margin="0,0,10,4" FontSize="11"/>
+                                    <CheckBox Content="Hide Battery" IsChecked="{Binding HideBatteryIcon}" Margin="0,0,10,4" FontSize="11"/>
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Content="Apply Status Bar Clean" Command="{Binding ApplyStatusBarIconsCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                    <Button Content="Restore All Icons" Command="{Binding RestoreStatusBarIconsCommand}" Classes="ghost" Padding="10,4" FontSize="11"/>
+                                </StackPanel>
+
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding PhoneImmersivePackage, Mode=TwoWay}" Watermark="Package or * for all apps"/>
+                                    <Button Grid.Column="1" Content="Force Full-Screen" Command="{Binding ApplyImmersiveModeCommand}" CommandParameter="full" Classes="primary" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="Reset" Command="{Binding ApplyImmersiveModeCommand}" CommandParameter="off" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <CheckBox Content="Airplane: Keep BT" IsChecked="{Binding AirplaneKeepBluetooth}" FontSize="11"/>
+                                    <CheckBox Content="Airplane: Keep Wi-Fi" IsChecked="{Binding AirplaneKeepWifi}" FontSize="11"/>
+                                    <Button Content="Save Airplane Radios" Command="{Binding ApplyAirplaneModeRadiosCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </StackPanel>
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Anim 0.25x" Command="{Binding ApplyAnimationScaleCommand}" CommandParameter="0.25" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                    <Button Content="Anim 0.5x" Command="{Binding ApplyAnimationScaleCommand}" CommandParameter="0.5" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                    <Button Content="Anim 0.75x" Command="{Binding ApplyAnimationScaleCommand}" CommandParameter="0.75" Classes="primary" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                    <Button Content="Anim 1.0x" Command="{Binding ApplyAnimationScaleCommand}" CommandParameter="1.0" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                    <Button Content="Force Dark Mode" Command="{Binding ApplyPhoneSystemTweakCommand}" CommandParameter="dark_mode" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                    <Button Content="Lock Shortcuts" Command="{Binding ApplyPhoneSystemTweakCommand}" CommandParameter="lock_shortcuts" Classes="ghost" Padding="8,4" Margin="0,0,6,6" FontSize="11"/>
+                                </WrapPanel>
+
+                                <Border Background="#0B1933" BorderBrush="#284A82" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="⚡ SHIZUKU SUPERPOWERS (HAIL · SD MAID 2/SE · DARQ)" Classes="label-caps" FontSize="10" Foreground="#FDE68A"/>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                            <TextBox Grid.Column="0" Text="{Binding PhoneShizukuTargetPkg, Mode=TwoWay}"/>
+                                            <Button Grid.Column="1" Content="Start Shizuku" Command="{Binding StartShizukuCommand}" Classes="primary" Padding="9,4" FontSize="11"/>
+                                            <Button Grid.Column="2" Content="Grant Perms" Command="{Binding GrantShizukuAppPermsCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                        </Grid>
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button Content="Grant Hail" Command="{Binding GrantShizukuAppPermsCommand}" CommandParameter="com.aistra.hail" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="Grant SD Maid SE" Command="{Binding GrantShizukuAppPermsCommand}" CommandParameter="eu.darken.sdmse" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="Grant DarQ" Command="{Binding GrantShizukuAppPermsCommand}" CommandParameter="com.quinny898.app.ambientdarkmode" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="{Binding PhoneTweakStatus}" FontSize="11" Foreground="#A5F3FC" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ══════════ 3. DEDICATED PHONE TERMINAL ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsPhoneTerminalFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="💻 DEDICATED PHONE TERMINAL &amp; WORKSPACE FOLDERS" FontSize="15" FontWeight="Black" Foreground="#38BDF8"/>
+                            <TextBlock Text="Create custom folders, pick any working directory, and run full non-root ADB shell commands directly on your phone (with local workspace fallback)." Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Border Classes="card" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Text="NEW FOLDER:" Classes="label-caps" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Text="{Binding TerminalNewFolderPath, Mode=TwoWay}" Watermark="/sdcard/MyScripts"/>
+                                <Button Grid.Column="2" Content="📁 Create &amp; Switch Folder" Command="{Binding CreateTerminalFolderCommand}" Classes="primary" Padding="12,5" FontSize="11"/>
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="/sdcard" Command="{Binding PickTerminalFolderCommand}" CommandParameter="/sdcard" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                <Button Content="/sdcard/Download" Command="{Binding PickTerminalFolderCommand}" CommandParameter="/sdcard/Download" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                <Button Content="/sdcard/DCIM" Command="{Binding PickTerminalFolderCommand}" CommandParameter="/sdcard/DCIM" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                <Button Content="/sdcard/Documents" Command="{Binding PickTerminalFolderCommand}" CommandParameter="/sdcard/Documents" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                                <Button Content="/data/local/tmp" Command="{Binding PickTerminalFolderCommand}" CommandParameter="/data/local/tmp" Classes="ghost" Padding="8,3" Margin="0,0,6,4" FontSize="10.5"/>
+                            </WrapPanel>
+                            <Grid ColumnDefinitions="200,*,Auto" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Text="{Binding TerminalWorkingFolder, Mode=TwoWay}" Watermark="Working directory"/>
+                                <TextBox Grid.Column="1" Text="{Binding TerminalCommandInput, Mode=TwoWay}" Watermark="Enter shell command (ls -la, df -h, pm list packages -3)"/>
+                                <Button Grid.Column="2" Content="▶ Run in Folder" Command="{Binding RunTerminalCommandCommand}" Classes="primary" Padding="14,5" FontSize="11.5" FontWeight="Bold"/>
+                            </Grid>
+                            <TextBox Text="{Binding TerminalOutputLog}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="270" FontFamily="Consolas" FontSize="11.5" Background="#030812" Foreground="#67E8F9"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ══════════ 4. FILES, SMART CLEANUP, SAFE VAULT & QUICK SHARE ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsVaultFilesFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="🔐 SMART CLEANUP · UNUSED APPS · FILE MANAGER · AES-256 SAFE FOLDER · OFFLINE QUICK SHARE" FontSize="15" FontWeight="Black" Foreground="#C084FC"/>
+                            <TextBlock Text="SHA-256 duplicates, blurry images, old screenshots, memes &amp; large videos · Full File Manager · PIN-locked Safe Vault · Zero-internet Wi-Fi Quick Share" Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="🧹 SMART CLEANUP CARDS &amp; UNUSED APPS" Classes="label-caps" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Scan Storage Cards" Command="{Binding ScanSmartCleanupCommand}" Classes="primary" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="Unused Apps" Command="{Binding FindUnusedAppsCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </Grid>
+                                <TextBlock Text="{Binding CleanupSummaryText}" FontSize="11" Foreground="#A5F3FC" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding CleanupCards}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:SmartCleanupCard">
+                                            <Border Background="#0A162D" BorderBrush="#233E70" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,6">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" Foreground="#E8F2FF"/>
+                                                        <TextBlock Text="{Binding Description}" FontSize="10.5" Foreground="#7CA0C9" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                        <TextBlock Text="{Binding TotalSizeText}" FontWeight="Black" FontSize="13" Foreground="#34D399" HorizontalAlignment="Right"/>
+                                                        <TextBlock Text="{Binding ItemCount, StringFormat='{}{0} items'}" FontSize="10" Foreground="#93C5FD" HorizontalAlignment="Right"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Text="{Binding UnusedAppsSummary}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MaxHeight="140" FontFamily="Consolas" FontSize="10.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="🔐 AES-256-GCM SAFE FOLDER &amp; OFFLINE QUICK SHARE" Classes="label-caps" Foreground="#F472B6"/>
+                                <Grid ColumnDefinitions="130,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding VaultPinInput, Mode=TwoWay}" PasswordChar="●" Watermark="Vault PIN (4+)"/>
+                                    <Button Grid.Column="1" Content="🔓 Unlock / Init" Command="{Binding UnlockSafeVaultCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="🔒 Lock" Command="{Binding LockSafeVaultCommand}" Classes="ghost" Padding="10,4" FontSize="11"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding VaultFilePathInput, Mode=TwoWay}" Watermark="File path to encrypt into Safe Vault or beam via Quick Share"/>
+                                    <Button Grid.Column="1" Content="Encrypt to Vault" Command="{Binding EncryptFileIntoVaultCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </Grid>
+                                <TextBlock Text="{Binding VaultStatusText}" FontSize="11" Foreground="#34D399" TextWrapping="Wrap"/>
+
+                                <Border Background="#0B1831" BorderBrush="#264A82" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="📡 OFFLINE WI-FI DIRECT QUICK SHARE" Classes="label-caps" FontSize="10" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Content="Start / Stop Quick Share" Command="{Binding ToggleQuickShareCommand}" Classes="primary" Padding="10,4" FontSize="10.5"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding QuickShareStatusText}" FontSize="11" Foreground="#A5F3FC" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Downloads" Command="{Binding BrowseFilesCommand}" CommandParameter="downloads" Classes="ghost" Padding="8,3" Margin="0,0,5,4" FontSize="10.5"/>
+                                    <Button Content="Images" Command="{Binding BrowseFilesCommand}" CommandParameter="images" Classes="ghost" Padding="8,3" Margin="0,0,5,4" FontSize="10.5"/>
+                                    <Button Content="Audio" Command="{Binding BrowseFilesCommand}" CommandParameter="audio" Classes="ghost" Padding="8,3" Margin="0,0,5,4" FontSize="10.5"/>
+                                    <Button Content="Documents" Command="{Binding BrowseFilesCommand}" CommandParameter="documents" Classes="ghost" Padding="8,3" Margin="0,0,5,4" FontSize="10.5"/>
+                                </WrapPanel>
+                                <TextBox Text="{Binding FileManagerOutput}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="110" MaxHeight="160" FontFamily="Consolas" FontSize="10.5"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ══════════ 5. BLE & IOT GATT HARDWARE DEBUGGER ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsBleGattFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="📶 BLUETOOTH LOW ENERGY (BLE) &amp; IOT GATT DEBUGGER" FontSize="15" FontWeight="Black" Foreground="#22D3EE"/>
+                            <TextBlock Text="Scan nearby BLE peripherals, inspect raw advertising hex packets, connect to GATT servers &amp; debug ESP32 / Raspberry Pi characteristics." Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="📡 NEARBY BLE DEVICES &amp; RAW ADV PACKETS" Classes="label-caps" Foreground="#22D3EE" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Scan BLE" Command="{Binding ScanBleCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding BleOutputText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="220" FontFamily="Consolas" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="🔧 GATT SERVICES &amp; CHARACTERISTIC READ / WRITE" Classes="label-caps" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Inspect GATT" Command="{Binding InspectBleGattCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding BlePayloadInput, Mode=TwoWay}" Watermark="Hex bytes (e.g. AA 55 01 0F)"/>
+                                    <Button Grid.Column="1" Content="Write Hex" Command="{Binding WriteBleGattHexCommand}" Classes="primary" Padding="9,4" FontSize="11"/>
+                                    <Button Grid.Column="2" Content="Read" Command="{Binding ReadBleGattCommand}" Classes="ghost" Padding="9,4" FontSize="11"/>
+                                </Grid>
+                                <TextBox Text="{Binding BleGattLog}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontFamily="Consolas" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ══════════ 6. STRICT UNBYPASSABLE FOCUS LOCKOUT ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsFocusLockoutFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="🔒 STRICT UNBYPASSABLE FOCUS LOCKOUT" FontSize="15" FontWeight="Black" Foreground="#FB923C"/>
+                            <TextBlock Text="Lock distracting PC apps &amp; phone packages on timers, schedules, or Wi-Fi zones. Locks settings until expiry or verified emergency phrase." Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Border Classes="card" Padding="16,14">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{Binding LockoutStatusText}" FontSize="12.5" FontWeight="Bold" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="BLOCKED PC APPS (comma separated)" Classes="label-caps" FontSize="10"/>
+                                    <TextBox Text="{Binding LockoutPcAppsInput, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="BLOCKED ANDROID PACKAGES (via ADB)" Classes="label-caps" FontSize="10"/>
+                                    <TextBox Text="{Binding LockoutPhonePkgsInput, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="120,*,Auto,Auto" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Text="{Binding LockoutDurationMinutes, Mode=TwoWay}" Watermark="Minutes"/>
+                                <TextBox Grid.Column="1" Text="{Binding LockoutZoneNote, Mode=TwoWay}" Watermark="Schedule / Wi-Fi Location Zone"/>
+                                <Button Grid.Column="2" Content="🔒 Engage Strict Lockout" Command="{Binding StartStrictLockoutCommand}" Classes="danger" Padding="14,6" FontSize="11.5" FontWeight="Bold"/>
+                                <Button Grid.Column="3" Content="↻ Status" Command="{Binding RefreshLockoutStatusCommand}" Classes="ghost" Padding="10,6" FontSize="11"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                                <TextBox Grid.Column="0" Text="{Binding LockoutEmergencyPhraseInput, Mode=TwoWay}" Watermark="Emergency Exit Phrase: IONITY-EMERGENCY-OVERRIDE-CONFIRM-EXIT-NOW"/>
+                                <Button Grid.Column="1" Content="Emergency Unlock" Command="{Binding EmergencyUnlockLockoutCommand}" Classes="ghost" Padding="12,5" FontSize="11"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ══════════ 7. ANTIVIRUS · MALWARE · SPYWARE & INSTANT FIX ══════════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsAntivirusFolder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="🛡 ANTIVIRUS · MALWARE · SPYWARE SCANNER &amp; INSTANT FIX" FontSize="15" FontWeight="Black" Foreground="#34D399"/>
+                            <TextBlock Text="Updates known SHA-256 malware signatures from open threat repos, scans system hooks/proxy/hosts &amp; files, and quarantines/fixes threats in 1 click." Classes="muted" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="← Back to Main Folders" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="10,5" FontSize="11"/>
+                    </Grid>
+
+                    <Border Classes="card" Padding="16,14">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Text="{Binding AvScanFolder, Mode=TwoWay}" Watermark="Optional custom folder to scan (blank = Downloads + full system hooks)"/>
+                                <Button Grid.Column="1" Content="⬇ Update Threat Repo" Command="{Binding UpdateAntivirusDefsCommand}" Classes="ghost" Padding="11,5" FontSize="11"/>
+                                <Button Grid.Column="2" Content="🔍 Run Security Scan" Command="{Binding RunAntivirusScanCommand}" Classes="primary" Padding="12,5" FontSize="11.5" FontWeight="Bold"/>
+                                <Button Grid.Column="3" Content="⚡ Quarantine &amp; Fix All" Command="{Binding QuarantineAndFixAllThreatsCommand}" Classes="danger" Padding="12,5" FontSize="11.5" FontWeight="Bold"/>
+                            </Grid>
+                            <TextBlock Text="{Binding AvStatusText}" FontSize="12" FontWeight="Bold" Foreground="#A5F3FC" TextWrapping="Wrap"/>
+                            <ItemsControl ItemsSource="{Binding ThreatFindings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:ThreatFinding">
+                                        <Border Background="#2A0B14" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,6">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Name, StringFormat='⚠ {0}'}" FontWeight="Black" FontSize="12" Foreground="#FCA5A5"/>
+                                                <TextBlock Text="{Binding DetectionReason}" FontSize="11" Foreground="#FECACA" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Location}" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>
