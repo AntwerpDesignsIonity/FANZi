@@ -1895,7 +1895,7 @@
                                         </StackPanel>
                                         <TextBlock Text="© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
                                         <TextBlock Text="Johan Wilhelm van Antwerp · AI@IONITY.TODAY" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
-                                        <TextBlock Text="Open source · MIT License · free to use" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
+                                        <TextBlock Text="Proprietary Software · All Rights Reserved · Not Open Source" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
                                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="10"
                                                    Text="Powered by LibreHardwareMonitor, OpenRGB, Avalonia UI, and custom AI thermal intelligence."/>
                                     </StackPanel>
@@ -2201,7 +2201,7 @@
                                 <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
                                            Text="3. LIMITATION OF LIABILITY — IN NO EVENT SHALL IONITY GLOBAL (PTY) LTD, ITS FOUNDERS, DEVELOPERS, OR CONTRIBUTORS BE HELD LIABLE OR RESPONSIBLE FOR ANY HARDWARE DAMAGE, OVERHEATING, THERMAL THROTTLING, PUMP OR FAN FAILURE, SYSTEM INSTABILITY, DATA LOSS, OR CONFIGURATION CHANGES ARISING FROM USE OF THIS SOFTWARE."/>
                                 <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="#98B8DC"
-                                           Text="4. PRIVACY &amp; OPEN SOURCE — Licensed under the MIT License. Zero forced tracking or data collection. Optional Google Drive sync and optional KB-capped Firebase telemetry remain strictly opt-in."/>
+                                           Text="4. PROPRIETARY LICENSE &amp; PRIVACY — Proprietary software © Ionity Global (Pty) Ltd (All Rights Reserved, NOT open source). Zero forced tracking or data collection. Optional Google Drive sync and optional KB-capped Firebase telemetry remain strictly opt-in."/>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>

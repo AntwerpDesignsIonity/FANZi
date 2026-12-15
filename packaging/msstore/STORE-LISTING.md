@@ -35,7 +35,7 @@ Because FANZi reads hardware thermal sensors & fan controllers via LibreHardware
 
 - **App Name**: `FANZi IO-nity`
 - **Category**: `Utilities & tools` → `System utilities`
-- **Pricing**: `Free` (No ads, open source MIT)
+- **Pricing**: `Free` (No ads · Proprietary Software — All Rights Reserved © Ionity Global (Pty) Ltd)
 - **Short Description**:
   > AI thermal intelligence, smart fan curves, liquid cooling pump guard, RGB lighting studio, and real-time hardware monitoring for Windows.
 - **Full Description**:

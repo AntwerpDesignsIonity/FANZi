@@ -115,7 +115,7 @@ major and is not part of this release.
   AEDi data are kept; the fans go back to automatic during the restart). A download that has no published checksum, or does not
   match it, is not installed. macOS / Linux: the button opens the download page.
 - **Automatic update check can be switched off** (Settings → Updates). The title-bar badge now opens that card.
-- **Open source.** FANZi IO-nity is MIT-licensed from this version on; see [LICENSE](LICENSE) and
+- **Proprietary license.** FANZi IO-nity is proprietary software owned by Ionity Global (Pty) Ltd (All Rights Reserved, NOT open source); see [LICENSE](LICENSE) and
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Fixed: *Open overlay settings* jumped to the Alerts tab instead of Settings.
 
@@ -448,7 +448,7 @@ Contributions are welcome! Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** be
 
 ## License
 
-FANZi IO-nity is open source under the **[MIT License](LICENSE)**. Copyright © 2018-2026 Antwerp Designs | **Ionity Global (Pty) Ltd**.
+FANZi IO-nity is proprietary, closed-source software (**NOT OPEN SOURCE**) under the **[Proprietary License](LICENSE)**. Copyright © 2018-2026 Antwerp Designs | **Ionity Global (Pty) Ltd**. All Rights Reserved.
 
 Third-party components and their licences: **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)**. The FANZi, IO-nity, Ionity and
 AEDi names and logos are marks of Ionity Global (Pty) Ltd; the MIT licence does not grant trademark rights.

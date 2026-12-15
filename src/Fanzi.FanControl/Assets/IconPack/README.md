@@ -10,4 +10,4 @@ Bespoke obsidian-glass & brushed-platinum 7-blade turbine icon pack designed exc
 - **`fanzi-icon-emerald-eco.png` / `.ico`** — Eco / Cool thermal state edition.
 - **`fanzi-icon-crimson-alert.png` / `.ico`** — Thermal Alert / Boost edition.
 
-© Ionity Global (Pty) Ltd — MIT License.
+© 2018-2026 Ionity Global (Pty) Ltd — All Rights Reserved (Proprietary, Not Open Source).

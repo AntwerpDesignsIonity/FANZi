@@ -9,8 +9,7 @@
     <Product>FANZi IO-nity</Product>
     <Company>Ionity Global (Pty) Ltd</Company>
     <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
-    <Copyright>© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd. MIT License.</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd. All Rights Reserved. Proprietary (Not Open Source).</Copyright>
     <Description>FANZi IO-nity — AI Thermal Intelligence, Smart Fan Control, RGB Lighting &amp; System Health Monitoring. Powered by AEDi (Antwerp Ecosystems Designs Ionity) AI Engine.</Description>
     <Version>5.1.0</Version>
   </PropertyGroup>

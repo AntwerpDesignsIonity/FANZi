@@ -1,6 +1,6 @@
 # Third-party notices
 
-FANZi IO-nity is MIT-licensed (see [LICENSE](LICENSE)). It is built with these open-source components, each under its own licence:
+FANZi IO-nity is proprietary software owned by Ionity Global (Pty) Ltd (All Rights Reserved, NOT open source — see [LICENSE](LICENSE)). It incorporates the following third-party components, each remaining under its own licence:
 
 | Component | Licence | Use |
 |---|---|---|

@@ -1,21 +1,25 @@
-MIT License
+PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED (NOT OPEN SOURCE)
 
-Copyright (c) 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd - Johan Wilhelm van Antwerp
+Copyright (c) 2018-2026 Ionity Global (Pty) Ltd / Antwerp Designs — Johan Wilhelm van Antwerp.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+FANZi by Ionity (FANZi IO-nity) is proprietary, closed-source software owned exclusively by
+Ionity Global (Pty) Ltd.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. GRANT OF USE: End users may install and run official compiled binaries of FANZi by Ionity
+   for personal or authorized commercial use on supported Windows hardware, strictly in
+   accordance with the accompanying Terms & Conditions (docs/TERMS_AND_CONDITIONS.md).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. RESTRICTIONS: You may NOT copy, redistribute, sell, sublicense, decompile, reverse-engineer,
+   modify, or publish the source code, proprietary UI assets, icons, backdrops, or branding of
+   FANZi by Ionity without prior written authorization from Ionity Global (Pty) Ltd.
+
+3. THIRD-PARTY COMPONENTS: Third-party libraries included in compiled distributions remain
+   subject to their respective licenses as documented in THIRD-PARTY-NOTICES.md.
+
+4. NO WARRANTY & LIMITATION OF LIABILITY: THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY
+   OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL IONITY GLOBAL (PTY) LTD OR ITS AUTHORS BE
+   LIABLE FOR ANY HARDWARE DAMAGE, THERMAL EVENTS, DATA LOSS, OR SYSTEM CHANGES ARISING FROM USE
+   OF THIS SOFTWARE.
+
+Contact: ai@ionity.today | https://www.ionity.today
