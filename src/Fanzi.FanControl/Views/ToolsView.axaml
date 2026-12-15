@@ -34,6 +34,35 @@
                     <TextBlock Text="↻ A change you made finishes after you restart Windows." Foreground="#86EFAC" FontSize="11" TextWrapping="Wrap"/>
                 </Border>
 
+                <!-- ═════ TOOLS SUITE SUB-TAB BAR (v4.9.0) ═════ -->
+                <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="5">
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="🔧 System &amp; Drivers" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsSystemSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🔧 System &amp; Drivers" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsDiagnosticsSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsDiagnosticsSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsFolderTreeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsFolderTreeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsArchiveSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsArchiveSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsFormatMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsFormatMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+                    </WrapPanel>
+                </Border>
+
+                <!-- ═════ SECTION 0: SYSTEM & DRIVERS ═════ -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsSystemSection}">
+
                 <!-- Confirmation banner for disruptive actions -->
                 <Border Classes="banner danger" Padding="14,10" IsVisible="{Binding HasPendingConfirmation}">
                     <StackPanel Spacing="8">
@@ -346,6 +375,529 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+                </StackPanel> <!-- End Section 0: System & Drivers -->
+
+                <!-- ═════ SECTION 1: OS DIAGNOSTICS & AUTO-FIX ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsDiagnosticsSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="WINDOWS OS DIAGNOSTICS &amp; AUTO-FIX ENGINE" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Detects OS errors, Event Log crashes, DISM corruption, NTFS dirty bits, BSOD dumps &amp; service faults — auto-fixes known faults and reports unknown/hardware items."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="9" Background="#0A182C" BorderBrush="{Binding OsHealthColor}" BorderThickness="1.5" Padding="12,5" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding OsHealthGrade}" FontSize="12.5" FontWeight="Black" Foreground="{Binding OsHealthColor}"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="🔍 Run Full OS Diagnostics" Command="{Binding RunOsDiagnosticsCommand}" IsEnabled="{Binding !IsDiagnosticsRunning}"
+                                        Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="⚡ Auto-Fix All Known" Command="{Binding AutoFixAllKnownIssuesCommand}" IsEnabled="{Binding !IsDiagnosticsRunning}"
+                                        Classes="ghost" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Border Grid.Column="0" Background="#081C16" BorderBrush="#165C40" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <TextBlock FontSize="11.5" Foreground="#6EE7B7" FontWeight="Bold">
+                                        <Run Text="Known Auto-Fixable Issues: "/>
+                                        <Run Text="{Binding KnownFixableCount}"/>
+                                    </TextBlock>
+                                </Border>
+                                <Border Grid.Column="1" Background="#1C1408" BorderBrush="#784D12" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <TextBlock FontSize="11.5" Foreground="#FDE68A" FontWeight="Bold">
+                                        <Run Text="Unknown / Hardware (Manual Review): "/>
+                                        <Run Text="{Binding UnknownManualCount}"/>
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="{Binding DiagnosticsStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding DiagnosticIssues}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="tools:OsDiagnosticIssue">
+                                <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <StackPanel Spacing="3">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Border CornerRadius="6" Background="#0E1D33" BorderBrush="{Binding SeverityColor}" BorderThickness="1" Padding="6,1">
+                                                    <TextBlock Text="{Binding SeverityBadge}" FontSize="9.5" FontWeight="Black" Foreground="{Binding SeverityColor}"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding Category}" FontSize="10" Foreground="#6A8AAF" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding FixabilityBadge}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding FixabilityColor}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Bold" Foreground="#E8F0FF" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Details}" FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding ManualGuidance}" FontSize="10" Foreground="#6084AB" TextWrapping="Wrap"
+                                                       IsVisible="{Binding ManualGuidance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding FixActionLabel}" IsVisible="{Binding IsKnownAutoFixable}"
+                                                Classes="primary" Padding="11,5" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"
+                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).AutoFixSingleIssueCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- ═════ SECTION 2: FOLDER-TREE (IONITY TREESIZE FREE EDITION) ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsFolderTreeSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="IONITY FOLDER-TREE — FREE STORAGE ANALYZER (TREESIZE EDITION)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Scan any drive or folder to reveal hidden storage hogs, percentage bars, file counts &amp; top largest files."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding FolderTreeTotalSize}" FontSize="12" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <WrapPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{Binding FolderTreeDrives}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Button Content="{Binding}" Classes="ghost" Padding="10,4" FontWeight="Bold" FontSize="11"
+                                                    Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).SelectFolderTreeDriveCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </WrapPanel>
+
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <TextBox Grid.Column="0" Text="{Binding FolderTreePath, Mode=TwoWay}" Watermark="e.g. C:\Users or D:\"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseFolderTreeCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="2" Content="🔍 Scan Tree" Command="{Binding ScanFolderTreeCommand}" IsEnabled="{Binding !IsFolderTreeScanning}" Classes="primary" Padding="12,6" FontWeight="Bold"/>
+                                <Button Grid.Column="3" Content="⬆ Up" Command="{Binding NavigateFolderUpCommand}" IsEnabled="{Binding CanNavigateFolderUp}" Classes="ghost" Padding="10,6"/>
+                            </Grid>
+
+                            <TextBlock Text="{Binding FolderTreeBreadcrumb}" FontSize="11" FontWeight="SemiBold" Foreground="#A7C4E8" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding FolderTreeStatus}" FontSize="10.5" Foreground="#7090B0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Folder Size Bars List -->
+                    <Border Classes="tile" Padding="12,10">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="FOLDERS &amp; FILES BY SIZE (CLICK OPEN TO DRILL DOWN)" Classes="label-caps" FontSize="10"/>
+                            <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding FolderTreeEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:FolderTreeNode">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,110,78,Auto" ColumnSpacing="8">
+                                                    <StackPanel Grid.Column="0" Spacing="3">
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                        <ProgressBar Classes="thin" Minimum="0" Maximum="100" Value="{Binding PercentOfParent}" Foreground="{Binding BarColor}"/>
+                                                        <TextBlock FontSize="9.5" Foreground="#6080A6">
+                                                            <Run Text="{Binding CountsText}"/>
+                                                            <Run Text=" · "/>
+                                                            <Run Text="{Binding ModifiedText}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeDisplay}" FontSize="12" FontWeight="Black" Foreground="#E8F0FF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding PercentText}" FontSize="11" FontWeight="Bold" Foreground="{Binding BarColor}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                        <Button Content="Open" Classes="ghost" Padding="8,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).DrillDownFolderCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="📂" ToolTip.Tip="Reveal in Explorer" Classes="ghost" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).OpenFolderTreeItemCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="🗑" ToolTip.Tip="Move to Recycle Bin" Classes="danger" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).RecycleFolderTreeItemCommand}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Top Largest Files Leaderboard -->
+                    <Border Classes="tile" Padding="12,10">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="TOP LARGEST FILES IN SCANNED TREE" Classes="label-caps" FontSize="10"/>
+                            <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding LargestFiles}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:FolderTreeNode">
+                                            <Border Background="#07101C" BorderBrush="#15243E" BorderThickness="1" CornerRadius="8" Padding="9,6" Margin="0,0,0,4">
+                                                <Grid ColumnDefinitions="*,95,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Bold" Foreground="#D4E4FA" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding FullPath}" FontSize="9.5" Foreground="#5A7899" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeDisplay}" FontSize="11.5" FontWeight="Black" Foreground="#FBBF24" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                        <Button Content="📂" Classes="ghost" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).OpenFolderTreeItemCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="🗑" Classes="danger" Padding="7,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).RecycleFolderTreeItemCommand}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 3: 7-ZIP & ADVANCED ARCHIVE STUDIO ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsArchiveSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="7-ZIP &amp; ADVANCED ARCHIVE STUDIO" Classes="label-caps" FontSize="11"/>
+                            <TextBlock Text="{Binding ArchiveEngineStatus}" FontSize="11" Foreground="#34D399" TextWrapping="Wrap"/>
+                            <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding ArchiveProgressPercent}" IsVisible="{Binding IsArchiveBusy}" Height="5"/>
+                            <TextBlock Text="{Binding ArchiveStatus}" FontSize="11" Foreground="#7090B0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Compress HDD Sections / Folders -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="ADVANCED COMPRESS (HDD SECTIONS, FOLDERS &amp; FILES)" Classes="label-caps" FontSize="11"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <TextBox Grid.Column="0" Text="{Binding ArchiveSourceInput, Mode=TwoWay}" Watermark="Enter drive/folder path (e.g. D:\Projects)"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <Button Grid.Column="1" Content="+ Add Path" Command="{Binding AddArchiveSourcePathCommand}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="2" Content="📂 Pick Folder(s)" Command="{Binding PickArchiveFolderCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="3" Content="Clear" Command="{Binding ClearArchiveSourcesCommand}" Classes="ghost" Padding="9,6"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding ArchiveCompressSources}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="7" Padding="8,4" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding}" FontSize="10.5" Foreground="#C4D8F4" TextTrimming="CharacterEllipsis"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <TextBlock Text="FORMAT" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding ArchiveFormats}" SelectedIndex="{Binding SelectedArchiveFormatIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="COMPRESSION LEVEL" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding ArchivePresets}" SelectedIndex="{Binding SelectedArchivePresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="3">
+                                    <TextBlock Text="SPLIT VOLUMES (7z)" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding ArchiveSplitSizes}" SelectedIndex="{Binding SelectedSplitSizeIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,180,Auto" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Text="{Binding ArchiveOutputPath, Mode=TwoWay}" Watermark="Output archive file path"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <TextBox Grid.Column="1" Text="{Binding ArchivePassword, Mode=TwoWay}" PasswordChar="•" Watermark="Optional AES-256 pass"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <Button Grid.Column="2" Content="📦 Compress Now" Command="{Binding CompressArchiveCommand}" IsEnabled="{Binding !IsArchiveBusy}"
+                                        Classes="primary" Padding="14,6" FontWeight="Bold"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Batch Multi-Archive Unzip -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Text="MULTI-ARCHIVE BATCH UNZIP (.ZIP / .7Z / .RAR / .TAR.GZ)" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="📂 Pick Multiple Archives…" Command="{Binding PickMultipleArchivesToUnzipCommand}" CommandParameter="{Binding $self}" Classes="primary" Padding="11,5" FontWeight="Bold"/>
+                                <Button Grid.Column="2" Content="Clear" Command="{Binding ClearBatchUnzipListCommand}" Classes="ghost" Padding="9,5"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding BatchUnzipArchives}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="7" Padding="8,4" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding}" FontSize="10.5" Foreground="#93C5FD" TextTrimming="CharacterEllipsis"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBox Grid.Column="0" Text="{Binding UnzipDestinationDir, Mode=TwoWay}" Watermark="Extract destination directory"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <CheckBox Grid.Column="1" IsChecked="{Binding UnzipSubfolderPerArchive, Mode=TwoWay}" Content="Subfolder per archive" Foreground="#C4D8F4" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="📂 Extract All Queued" Command="{Binding ExtractMultipleArchivesCommand}" IsEnabled="{Binding !IsArchiveBusy}"
+                                        Classes="primary" Padding="14,6" FontWeight="Bold"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 4: FORMAT MASTER (IONITY RUFUS EDITION) ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsFormatMasterSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="FORMAT MASTER — IONITY BOOTABLE USB &amp; FORMATTER (RUFUS EDITION)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Format removable USB/SD drives or write bootable Windows/Linux ISO images. System &amp; internal drives are permanently locked out."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="↻ Refresh USBs" Command="{Binding RefreshRemovableDrivesCommand}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="TARGET REMOVABLE USB DEVICE" Classes="label-caps" FontSize="9.5"/>
+                                <ComboBox ItemsSource="{Binding RemovableDrives}" SelectedItem="{Binding SelectedRemovableDrive, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:RemovableDriveInfo">
+                                            <TextBlock Text="{Binding DisplayLabel}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="BOOTABLE ISO IMAGE (OPTIONAL — LEAVE BLANK FOR CLEAN FORMAT)" Classes="label-caps" FontSize="9.5"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding FormatIsoPath, Mode=TwoWay}" Watermark="Select Windows / Linux .iso image (optional)"
+                                             Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                    <Button Grid.Column="1" Content="Select ISO…" Command="{Binding PickFormatIsoCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                    <Button Grid.Column="2" Content="Clear" Command="{Binding ClearFormatIsoCommand}" Classes="ghost" Padding="9,6"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="3">
+                                    <TextBlock Text="VOLUME LABEL" Classes="label-caps" FontSize="9"/>
+                                    <TextBox Text="{Binding FormatVolumeLabel, Mode=TwoWay}" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="PARTITION SCHEME" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding FormatPartitionSchemes}" SelectedIndex="{Binding SelectedPartitionSchemeIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="3">
+                                    <TextBlock Text="FILE SYSTEM" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding FormatFileSystems}" SelectedIndex="{Binding SelectedFormatFsIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Spacing="3">
+                                    <TextBlock Text="CLUSTER SIZE" Classes="label-caps" FontSize="9"/>
+                                    <ComboBox ItemsSource="{Binding FormatClusterSizes}" SelectedIndex="{Binding SelectedClusterSizeIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <CheckBox Grid.Column="0" IsChecked="{Binding FormatQuick, Mode=TwoWay}" Content="Quick Format (recommended)" Foreground="#C4D8F4" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="⚡ Start Format Master" Command="{Binding RequestFormatMasterStartCommand}" IsEnabled="{Binding !IsFormatBusy}"
+                                        Classes="danger" Padding="16,7" FontWeight="Bold"/>
+                            </Grid>
+
+                            <!-- Explicit 2-Step Safety Confirmation Gate -->
+                            <Border Classes="banner danger" Padding="12,10" IsVisible="{Binding FormatConfirmArmed}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="CONFIRM DESTRUCTIVE USB FORMAT" FontSize="12.5" FontWeight="Black" Foreground="#FCA5A5"/>
+                                    <TextBlock Text="All partitions and data on the selected removable USB drive will be permanently wiped." FontSize="11" Foreground="#FECACA" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Yes — Erase &amp; Format USB" Command="{Binding ExecuteFormatMasterConfirmedCommand}" Classes="danger" Padding="14,6" FontWeight="Bold"/>
+                                        <Button Content="Cancel" Command="{Binding CancelFormatMasterCommand}" Classes="ghost" Padding="12,6"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding FormatProgressPercent}" IsVisible="{Binding IsFormatBusy}" Height="6"/>
+                            <TextBlock Text="{Binding FormatStatus}" Foreground="#FBBF24" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 5: CAPTURE, RECORDING, WALLPAPER & SCREENSAVER STUDIO ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsCaptureDisplaySection}">
+                    <!-- Screenshot, Clipboard & Screen Recording -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="SCREENSHOT, CLIPBOARD &amp; WINDOWS SCREEN RECORDING STUDIO" Classes="label-caps" FontSize="11"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="📸 Take Screenshot Now" Command="{Binding TakeInstantScreenshotCommand}" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                                <Button Content="🧹 Clear Clipboard" Command="{Binding ClearClipboardNowCommand}" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                                <Button Content="✂ Snipping Tool" Command="{Binding LaunchSnippingToolCommand}" Classes="ghost" Padding="11,6" Margin="0,0,8,6"/>
+                                <Button Content="🎬 Game Bar Recorder" Command="{Binding LaunchGameBarRecorderCommand}" Classes="ghost" Padding="11,6" Margin="0,0,8,6"/>
+                                <Button Content="⚙ Windows Capture Settings" Command="{Binding OpenWindowsCaptureSettingsCommand}" Classes="ghost" Padding="11,6" Margin="0,0,8,6"/>
+                            </WrapPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="WINDOWS SCREENSHOTS LOCATION" Classes="label-caps" FontSize="9.5"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding ScreenshotsFolder, Mode=TwoWay}" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                    <Button Grid.Column="1" Content="Browse…" Command="{Binding BrowseScreenshotsFolderCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                    <Button Grid.Column="2" Content="Save Path" Command="{Binding SaveScreenshotsFolderCommand}" Classes="primary" Padding="11,6" FontWeight="Bold"/>
+                                    <Button Grid.Column="3" Content="📂 Open" Command="{Binding OpenScreenshotsFolderCommand}" Classes="ghost" Padding="10,6"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="WINDOWS SCREEN RECORDING (GAMEDVR / CAPTURES)" Classes="label-caps" FontSize="9.5"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0" Text="{Binding CapturesVideoFolder, Mode=TwoWay}" Watermark="Windows Captures video folder"
+                                             Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                    <Button Grid.Column="1" Content="Save Recording Settings" Command="{Binding SaveScreenRecordingSettingsCommand}" Classes="primary" Padding="12,6" FontWeight="Bold"/>
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding GameDvrEnabled, Mode=TwoWay}" Content="Enable Windows Screen Recording" Foreground="#C4D8F4" Margin="0,0,16,4"/>
+                                    <CheckBox IsChecked="{Binding RecordAudioEnabled, Mode=TwoWay}" Content="Record Audio" Foreground="#C4D8F4" Margin="0,0,16,4"/>
+                                    <CheckBox IsChecked="{Binding Record60Fps, Mode=TwoWay}" Content="60 FPS Smooth Capture" Foreground="#C4D8F4" Margin="0,0,16,4"/>
+                                    <CheckBox IsChecked="{Binding RecordHighBitrate, Mode=TwoWay}" Content="High Quality Bitrate" Foreground="#C4D8F4" Margin="0,0,16,4"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CaptureStatus}" Foreground="#34D399" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Wallpaper Chooser & Auto-Rotate from Folder -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Text="SCREEN BACKGROUND CHOOSER &amp; FOLDER AUTO-ROTATION" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="🖥 Display Settings" Command="{Binding OpenWindowsDisplaySettingsCommand}" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                                <Button Grid.Column="2" Content="🌙 Night Light" Command="{Binding OpenWindowsNightLightCommand}" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,110,Auto,Auto" ColumnSpacing="6">
+                                <TextBox Grid.Column="0" Text="{Binding WallpaperImagePath, Mode=TwoWay}" Watermark="Select wallpaper image (.png / .jpg)"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding WallpaperFitModes}" SelectedIndex="{Binding SelectedWallpaperFitIndex, Mode=TwoWay}"/>
+                                <Button Grid.Column="2" Content="Pick Image…" Command="{Binding PickWallpaperImageCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="3" Content="Apply Wallpaper" Command="{Binding ApplyWallpaperNowCommand}" Classes="primary" Padding="11,6" FontWeight="Bold"/>
+                            </Grid>
+
+                            <TextBlock Text="AUTO-ROTATE WALLPAPERS FROM FOLDER" Classes="label-caps" FontSize="9.5"/>
+                            <Grid ColumnDefinitions="*,110,Auto,Auto,Auto" ColumnSpacing="6">
+                                <TextBox Grid.Column="0" Text="{Binding WallpaperRotateFolder, Mode=TwoWay}" Watermark="Wallpaper folder path"
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="9,6"/>
+                                <NumericUpDown Grid.Column="1" Value="{Binding WallpaperRotateMinutes, Mode=TwoWay}" Minimum="1" Maximum="1440" FormatString="0 'min'"/>
+                                <Button Grid.Column="2" Content="Folder…" Command="{Binding PickWallpaperRotateFolderCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="3" Content="⏭ Next" Command="{Binding RotateNextWallpaperCommand}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="4" Content="▶ Start Rotate" Command="{Binding ToggleWallpaperRotationCommand}" IsVisible="{Binding !IsWallpaperRotating}" Classes="primary" Padding="11,6" FontWeight="Bold"/>
+                                <Button Grid.Column="4" Content="⏹ Stop Rotate" Command="{Binding ToggleWallpaperRotationCommand}" IsVisible="{Binding IsWallpaperRotating}" Classes="danger" Padding="11,6" FontWeight="Bold"/>
+                            </Grid>
+
+                            <!-- Screensaver Studio -->
+                            <TextBlock Text="WINDOWS SCREENSAVER STUDIO" Classes="label-caps" FontSize="9.5" Margin="0,4,0,0"/>
+                            <Grid ColumnDefinitions="*,110,Auto,Auto,Auto" ColumnSpacing="8">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding Screensavers}" SelectedItem="{Binding SelectedScreensaver, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:ScreensaverItem">
+                                            <TextBlock Text="{Binding Name}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <NumericUpDown Grid.Column="1" Value="{Binding ScreensaverTimeoutMinutes, Mode=TwoWay}" Minimum="1" Maximum="240" FormatString="0 'min'"/>
+                                <CheckBox Grid.Column="2" IsChecked="{Binding ScreensaverRequireLock, Mode=TwoWay}" Content="Lock on resume" Foreground="#C4D8F4" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="Preview" Command="{Binding PreviewScreensaverNowCommand}" Classes="ghost" Padding="10,6"/>
+                                <Button Grid.Column="4" Content="Apply" Command="{Binding ApplyScreensaverNowCommand}" Classes="primary" Padding="12,6" FontWeight="Bold"/>
+                            </Grid>
+
+                            <TextBlock Text="{Binding DisplayStatus}" Foreground="#38BDF8" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 6: BIOS, UEFI, TPM 2.0 (TPU) & FIRMWARE CONTROL DECK ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsBiosSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="BIOS / UEFI / TPM 2.0 (TPU) &amp; FIRMWARE CONTROL DECK" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Inspect live SMBIOS, UEFI, Secure Boot, TPM 2.0, RAM XMP &amp; OEM WMI BIOS settings — apply Windows-accessible hardware controls or reboot directly to UEFI."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="↻ Inspect BIOS" Command="{Binding LoadBiosSnapshotCommand}" IsEnabled="{Binding !IsBiosLoading}" Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="⚡ Reboot to UEFI BIOS" Command="{Binding ArmRebootToUefiCommand}" Classes="danger" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Border Classes="banner danger" Padding="12,9" IsVisible="{Binding RebootToUefiArmed}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="REBOOT PC DIRECTLY INTO UEFI BIOS SETUP?" FontSize="12" FontWeight="Black" Foreground="#FCA5A5"/>
+                                    <TextBlock Text="Save any open documents first — Windows will restart straight into your motherboard UEFI BIOS menu (for hardware-locked toggles like TPM/fTPM, XMP, and Secure Boot)." FontSize="10.5" Foreground="#FECACA" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Reboot to UEFI Now (5s)" Command="{Binding ConfirmRebootToUefiCommand}" Classes="danger" Padding="12,5" FontWeight="Bold"/>
+                                        <Button Content="Cancel" Command="{Binding CancelRebootToUefiCommand}" Classes="ghost" Padding="10,5"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Firmware Summary KPI Grid -->
+                            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                <Border Grid.Row="0" Grid.Column="0" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="MOTHERBOARD" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding BiosMotherboard}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/></StackPanel>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="1" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="BIOS VERSION" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding BiosVersion}" FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8" TextTrimming="CharacterEllipsis"/></StackPanel>
+                                </Border>
+                                <Border Grid.Row="0" Grid.Column="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="FIRMWARE / SECURE BOOT" Classes="label-caps" FontSize="9"/><TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#34D399"><Run Text="{Binding BiosFirmwareMode}"/><Run Text=" · "/><Run Text="{Binding BiosSecureBoot}"/></TextBlock></StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="TPM 2.0 / HARDWARE SECURITY (TPU)" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding BiosTpmStatus}" FontSize="11.5" FontWeight="Bold" Foreground="#A78BFA" TextTrimming="CharacterEllipsis"/></StackPanel>
+                                </Border>
+                                <Border Grid.Row="1" Grid.Column="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="RAM / XMP CLOCK" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding BiosRamSummary}" FontSize="11.5" FontWeight="Bold" Foreground="#FBBF24" TextTrimming="CharacterEllipsis"/></StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Windows-Changeable Firmware & Hardware Controls -->
+                            <Border Background="#07101C" BorderBrush="#1B3054" BorderThickness="1" CornerRadius="10" Padding="12,10">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="CHANGEABLE FROM WINDOWS (LIVE HARDWARE &amp; BOOT CONTROLS)" Classes="label-caps" FontSize="10" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Content="⚡ Apply Controls" Command="{Binding ApplyBiosWindowsControlsCommand}" Classes="primary" Padding="12,5" FontWeight="Bold"/>
+                                    </Grid>
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox IsChecked="{Binding BiosFastStartup, Mode=TwoWay}" Content="Fast Startup (Hiberboot)" Foreground="#E8F0FF" Margin="0,0,18,6"/>
+                                        <CheckBox IsChecked="{Binding BiosHags, Mode=TwoWay}" Content="GPU Hardware Scheduling (HAGS)" Foreground="#E8F0FF" Margin="0,0,18,6"/>
+                                        <CheckBox IsChecked="{Binding BiosMemoryIntegrity, Mode=TwoWay}" Content="Core Isolation / HVCI" Foreground="#E8F0FF" Margin="0,0,18,6"/>
+                                        <CheckBox IsChecked="{Binding BiosUsbSuspend, Mode=TwoWay}" Content="USB Selective Suspend" Foreground="#E8F0FF" Margin="0,0,18,6"/>
+                                    </WrapPanel>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <StackPanel Grid.Column="0" Spacing="3">
+                                            <TextBlock Text="CPU TURBO / BOOST POLICY (LIVE)" Classes="label-caps" FontSize="9"/>
+                                            <ComboBox ItemsSource="{Binding CpuBoostModes}" SelectedIndex="{Binding SelectedCpuBoostIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <TextBlock Text="PCIe LINK STATE POWER MANAGEMENT (ASPM)" Classes="label-caps" FontSize="9"/>
+                                            <ComboBox ItemsSource="{Binding PcieAspmModes}" SelectedIndex="{Binding SelectedPcieAspmIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{Binding BiosStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+
+                            <!-- Live Firmware / OEM WMI BIOS Table -->
+                            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding BiosSettings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:BiosSettingRow">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,180,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                        <TextBlock Text="{Binding Notes}" FontSize="9.5" Foreground="#6080A6" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding CurrentValue}" FontSize="11" FontWeight="SemiBold" Foreground="#93C5FD" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                                    <Border Grid.Column="2" CornerRadius="6" Background="#0C1B30" BorderBrush="{Binding ModeColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ModeBadge}" FontSize="9" FontWeight="Black" Foreground="{Binding ModeColor}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
 

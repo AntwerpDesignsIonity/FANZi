@@ -17,7 +17,7 @@
         MinHeight="780"
         Background="#04070E"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="38"
+        ExtendClientAreaTitleBarHeightHint="44"
         ExtendClientAreaChromeHints="NoChrome"
         Classes.reduce-motion="{Binding ReduceMotion}">
 
@@ -57,7 +57,7 @@
                RenderOptions.BitmapInterpolationMode="HighQuality"/>
 
         <!-- ═══════════════ CUSTOM TITLEBAR ═══════════════ -->
-        <Border x:Name="TitleBar" Height="38" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
+        <Border x:Name="TitleBar" Height="44" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                     <GradientStop Color="#F2081020" Offset="0"/>
@@ -66,14 +66,15 @@
             </Border.Background>
             <Panel>
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="14,0" VerticalAlignment="Center">
-                    <!-- Logo with a soft blurred radial glow behind it -->
-                    <Panel Width="22" Height="22" VerticalAlignment="Center">
-                        <Ellipse Width="32" Height="32" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.85"
-                                 IsHitTestVisible="False" Effect="blur(6)"/>
-                        <Image Source="/Assets/ionity-logo.png" Width="20" Height="20" Opacity="0.98"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="11" Margin="14,0" VerticalAlignment="Center">
+                    <!-- Enlarged flagship IONITY logo with a luminous neon halo behind it -->
+                    <Panel Width="34" Height="34" VerticalAlignment="Center">
+                        <Ellipse Width="44" Height="44" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.92"
+                                 IsHitTestVisible="False" Effect="blur(8)"/>
+                        <Image Source="/Assets/ionity-logo.png" Width="32" Height="32" Opacity="1.0"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Panel>
-                    <TextBlock Text="FANZi IO-nity" FontSize="12.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
+                    <TextBlock Text="FANZi IO-nity" FontSize="14.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
                     <Border CornerRadius="6" Background="#121E36" BorderBrush="#233960" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC8"/>
                     </Border>
@@ -163,7 +164,7 @@
         </Border>
 
         <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
-        <Panel IsVisible="{Binding !IsLoading}" Margin="0,38,0,0">
+        <Panel IsVisible="{Binding !IsLoading}" Margin="0,44,0,0">
             <!-- 4.6: the side-bar column sizes to its content: 280 px open, a 44 px rail when minimised -->
             <Grid ColumnDefinitions="*,Auto" Margin="20,12,20,20" ColumnSpacing="12">
 
@@ -1332,7 +1333,7 @@
                     <TabItem Header="Tasks" IsVisible="{Binding ShowTaskManagerTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-tasks.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-tasks.png" Stretch="UniformToFill" Opacity="0.38" IsHitTestVisible="False"/>
                             <views:TaskManagerView DataContext="{Binding TaskManagerVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1350,7 +1351,7 @@
                     <TabItem Header="Power" IsVisible="{Binding ShowPowerMonitorTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-power.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-sensors.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-power.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
                             <views:PowerMonitorView DataContext="{Binding PowerMonitorVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1359,7 +1360,7 @@
                     <TabItem Header="Cleaner" IsVisible="{Binding ShowSystemCleanerTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-cleaner.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-tools.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-cleaner.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
                             <views:SystemCleanerView DataContext="{Binding SystemCleanerVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1376,12 +1377,17 @@
                     <!-- 4.3 TAB: THERMAL BENCH (repeatable all-core cooling benchmark with a score) -->
                     <TabItem Header="Bench" IsVisible="{Binding ShowBenchTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-bench.png">
-                        <views:ThermalBenchView DataContext="{Binding BenchVm}" Margin="0,12,0,0"/>
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-bench.png" Stretch="UniformToFill" Opacity="0.38" IsHitTestVisible="False"/>
+                            <views:ThermalBenchView DataContext="{Binding BenchVm}" Margin="0,12,0,0"/>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: NOTIFICATIONS ═════════════════════ -->
                     <TabItem Header="Alerts"
                              controls:TabIcon.Image="/Assets/Icons/ionity-alerts.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-alerts.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -1426,11 +1432,14 @@
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
+                        </Panel>
                     </TabItem>
 
                     <!-- ══ TAB: SETTINGS ══════════════════════════ -->
                     <TabItem Header="Settings"
                              controls:TabIcon.Image="/Assets/Icons/ionity-settings.png">
+                        <Panel ClipToBounds="True">
+                            <Image Source="/Assets/Backdrops/backdrop-settings.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -1802,6 +1811,7 @@
 
                             </StackPanel>
                         </ScrollViewer>
+                        </Panel>
                     </TabItem>
 
                 </TabControl>
@@ -2109,6 +2119,33 @@
                 </Grid>
             </Border>
         </Panel>
+
+        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v4.9.0) ═══════════════ -->
+        <!-- Subtle thin luminous neon RGB border + soft ambient halo wrapping the entire application frame -->
+        <Border x:Name="NeonRgbFrameGlow" ZIndex="294" IsHitTestVisible="False"
+                CornerRadius="8" BorderThickness="3.5" Opacity="0.42" Effect="blur(6)">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#22D3EE" Offset="0.00"/>
+                    <GradientStop Color="#38BDF8" Offset="0.22"/>
+                    <GradientStop Color="#8B5CF6" Offset="0.48"/>
+                    <GradientStop Color="#EC4899" Offset="0.74"/>
+                    <GradientStop Color="#34D399" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+        <Border x:Name="NeonRgbFrameLine" ZIndex="295" IsHitTestVisible="False"
+                CornerRadius="8" BorderThickness="1.5" Opacity="0.88">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#38BDF8" Offset="0.00"/>
+                    <GradientStop Color="#22D3EE" Offset="0.20"/>
+                    <GradientStop Color="#A78BFA" Offset="0.45"/>
+                    <GradientStop Color="#F472B6" Offset="0.72"/>
+                    <GradientStop Color="#34D399" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
 
         <!-- ═══════════════ THERMAL FRAME (4.1) ═══════════════ -->
         <!-- Running temperature line around the whole window: blue cold · green stable · red hot.

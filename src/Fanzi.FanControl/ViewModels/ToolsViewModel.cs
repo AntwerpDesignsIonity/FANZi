@@ -587,6 +587,7 @@ public sealed partial class ToolsViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         DisposeCompanions();
+        DisposeSuite();
         try { _lifetime.Cancel(); } catch { }
         _runCts?.Cancel();
         _lifetime.Dispose();

@@ -21,6 +21,22 @@
                 <Button Grid.Column="2" Content="ncpa.cpl" Command="{Binding OpenNetworkAdaptersCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
             </Grid>
 
+            <!-- Sub-Section Switcher: Traffic & NetLimiter | Network Advisor & Security -->
+            <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                            Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="14,6" FontWeight="Bold" FontSize="11.5"/>
+                    <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                            Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="14,6" FontSize="11.5"/>
+                    <Button Content="🛡 Network Advisor · IP Changer · LAN / Wi-Fi / Bluetooth Scanner" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                            Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="14,6" FontWeight="Bold" FontSize="11.5"/>
+                    <Button Content="🛡 Network Advisor · IP Changer · LAN / Wi-Fi / Bluetooth Scanner" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                            Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="14,6" FontSize="11.5"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ═══════════════ SECTION 0: TRAFFIC & NETLIMITER ═══════════════ -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsTrafficSection}">
             <!-- Live Throughput KPI Tiles -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Classes="tile" Padding="14,10">
@@ -261,6 +277,196 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
+            </StackPanel> <!-- End Section 0: Traffic & NetLimiter -->
+
+            <!-- ═══════════════ SECTION 1: NETWORK ADVISOR (IP CHANGER · LAN · WI-FI · BLUETOOTH · SECURITY RATING) ═══════════════ -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsAdvisorSection}">
+
+                <!-- Overall Network Security Rating Header -->
+                <Border Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="IONITY NETWORK ADVISOR &amp; SECURITY RATING" Classes="label-caps" FontSize="11"/>
+                                <TextBlock Text="{Binding SecurityHeadline}" Foreground="#B4D0F0" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" CornerRadius="10" Background="#0A182C" BorderBrush="{Binding SecurityGradeColor}" BorderThickness="1.5" Padding="14,6" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SecurityGrade}" FontSize="14" FontWeight="Black" Foreground="{Binding SecurityGradeColor}"/>
+                            </Border>
+                            <Button Grid.Column="2" Content="🔍 Scan Network &amp; Rate Security" Command="{Binding RunNetworkAdvisorScanCommand}"
+                                    IsEnabled="{Binding !IsAdvisorScanning}" Classes="primary" Padding="14,7" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Border Grid.Column="0" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                                <StackPanel>
+                                    <TextBlock Text="LAN DEVICES &amp; PCs" Classes="label-caps" FontSize="9.5"/>
+                                    <TextBlock Text="{Binding LanDeviceCount}" FontSize="20" FontWeight="Black" Foreground="#38BDF8"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                                <StackPanel>
+                                    <TextBlock Text="WI-FI NETWORKS" Classes="label-caps" FontSize="9.5"/>
+                                    <TextBlock Text="{Binding WifiNetworkCount}" FontSize="20" FontWeight="Black" Foreground="#A78BFA"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                                <StackPanel>
+                                    <TextBlock Text="BLUETOOTH DEVICES" Classes="label-caps" FontSize="9.5"/>
+                                    <TextBlock Text="{Binding BluetoothDeviceCount}" FontSize="20" FontWeight="Black" Foreground="#34D399"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding AdvisorStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Easy IP / DHCP / DNS Changer -->
+                <Border Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="EASY IP &amp; DNS CHANGER" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="↻ Reload Adapters" Command="{Binding RefreshAdvisorAdaptersCommand}" Classes="ghost" Padding="10,4" FontSize="10.5"/>
+                        </Grid>
+                        <ComboBox ItemsSource="{Binding AdvisorAdapters}" SelectedItem="{Binding SelectedAdvisorAdapter, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" Background="#081320" Foreground="#E8F0FF">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="svc:AdapterIpConfig">
+                                    <TextBlock Text="{Binding DisplayTitle}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="3">
+                                <TextBlock Text="IPv4 ADDRESS" Classes="label-caps" FontSize="9"/>
+                                <TextBox Text="{Binding EditIpAddress, Mode=TwoWay}" Watermark="192.168.1.50" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="SUBNET MASK" Classes="label-caps" FontSize="9"/>
+                                <TextBox Text="{Binding EditSubnetMask, Mode=TwoWay}" Watermark="255.255.255.0" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="3">
+                                <TextBlock Text="DEFAULT GATEWAY" Classes="label-caps" FontSize="9"/>
+                                <TextBox Text="{Binding EditGateway, Mode=TwoWay}" Watermark="192.168.1.1" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="3">
+                                <TextBlock Text="PRIMARY / ALT DNS" Classes="label-caps" FontSize="9"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                    <TextBox Grid.Column="0" Text="{Binding EditPrimaryDns, Mode=TwoWay}" Watermark="1.1.1.1" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="6,5"/>
+                                    <TextBox Grid.Column="1" Text="{Binding EditSecondaryDns, Mode=TwoWay}" Watermark="1.0.0.1" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="6,5"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="⚡ Apply Static IP" Command="{Binding ApplyStaticIpCommand}" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                            <Button Content="🔄 Switch to Auto DHCP" Command="{Binding ApplyDhcpCommand}" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                            <Button Content="☁ Cloudflare 1.1.1.1" Command="{Binding ApplyDnsPresetCommand}" CommandParameter="cloudflare" Classes="ghost" Padding="10,6" Margin="0,0,6,6"/>
+                            <Button Content="🌐 Google 8.8.8.8" Command="{Binding ApplyDnsPresetCommand}" CommandParameter="google" Classes="ghost" Padding="10,6" Margin="0,0,6,6"/>
+                            <Button Content="🛡 Quad9 9.9.9.9" Command="{Binding ApplyDnsPresetCommand}" CommandParameter="quad9" Classes="ghost" Padding="10,6" Margin="0,0,6,6"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding IpChangeStatus}" Foreground="#38BDF8" FontSize="11" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- LAN Computers & Devices Security List -->
+                <Border Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="LAN COMPUTERS &amp; NETWORK DEVICES (SUBNET &amp; PORT RISK AUDIT)" Classes="label-caps" FontSize="11"/>
+                        <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding LanDevices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:LanDeviceItem">
+                                        <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                            <Grid ColumnDefinitions="125,*,140,Auto" ColumnSpacing="8">
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding IpAddress}" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                    <TextBlock Text="{Binding MacAddress}" FontSize="9.5" Foreground="#5A7899"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Hostname}" FontSize="11.5" FontWeight="SemiBold" Foreground="#C4D8F4" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock FontSize="10" Foreground="#6A8AAF" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding Vendor}"/>
+                                                        <Run Text=" · "/>
+                                                        <Run Text="{Binding SecurityNote}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding OpenRiskPorts}" FontSize="10" Foreground="#94B4D8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <Border Grid.Column="3" CornerRadius="7" Background="#0D1C30" BorderBrush="{Binding SecurityColor}" BorderThickness="1" Padding="8,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SecurityGrade}" FontSize="10.5" FontWeight="Black" Foreground="{Binding SecurityColor}"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Wi-Fi & Bluetooth Side-by-Side Security Audit -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="WI-FI NETWORKS &amp; ENCRYPTION RATING" Classes="label-caps" FontSize="11"/>
+                            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding WifiNetworks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:WifiNetworkItem">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Ssid}"/>
+                                                            <Run Text=" ("/>
+                                                            <Run Text="{Binding SignalPercent}"/>
+                                                            <Run Text="% · Ch "/>
+                                                            <Run Text="{Binding Channel}"/>
+                                                            <Run Text=")"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Advice}" FontSize="9.5" Foreground="#6A8AAF" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" CornerRadius="7" Background="#0D1C30" BorderBrush="{Binding SecurityColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding SecurityGrade}" FontSize="10" FontWeight="Black" Foreground="{Binding SecurityColor}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="BLUETOOTH DEVICES &amp; RADIO POSTURE" Classes="label-caps" FontSize="11"/>
+                            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding BluetoothDevices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:BluetoothDeviceItem">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock FontSize="9.5" Foreground="#6A8AAF" TextWrapping="Wrap">
+                                                            <Run Text="{Binding Status}"/>
+                                                            <Run Text=" · "/>
+                                                            <Run Text="{Binding Advice}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" CornerRadius="7" Background="#0D1C30" BorderBrush="{Binding SecurityColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding SecurityGrade}" FontSize="10" FontWeight="Black" Foreground="{Binding SecurityColor}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+            </StackPanel> <!-- End Section 1: Network Advisor -->
 
         </StackPanel>
     </Border>
