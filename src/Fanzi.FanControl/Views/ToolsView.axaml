@@ -63,6 +63,18 @@
 
                         <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
                         <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="primary" IsVisible="{Binding IsSupportReadoutSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" IsVisible="{Binding !IsSupportReadoutSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="primary" IsVisible="{Binding IsBsodSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" IsVisible="{Binding !IsBsodSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="primary" IsVisible="{Binding IsAppMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="ghost" IsVisible="{Binding !IsAppMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
+
+                        <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
+                        <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
                     </WrapPanel>
                 </Border>
 
@@ -1009,6 +1021,310 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 9: SUPPORT READOUT, SUPPORT PACK (.ZIP) & FULL PC TUNE-UP WIZARD ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsSupportReadoutSection}">
+                    <!-- 1-Click Full PC Tune-Up Wizard & Weekly Schedule -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="1-CLICK FULL PC TUNE-UP WIZARD &amp; WEEKLY MAINTENANCE" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Runs OS Diagnostics → Auto-Fix Known → Temp Cleanup → DNS Flush → Crash Check and logs a health trend snapshot."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="⚡ Run Full PC Tune-Up" Command="{Binding RunFullPcTuneUpWizardCommand}"
+                                        IsEnabled="{Binding !IsTuneUpRunning}" Classes="primary" Padding="14,7" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding TuneUpProgressPercent}" IsVisible="{Binding IsTuneUpRunning}" Height="6"/>
+                            <TextBlock Text="{Binding TuneUpStatus}" Foreground="#34D399" FontSize="11" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="📅 Enable Weekly Auto-Check (Sun 10:00)" Command="{Binding EnableWeeklyMaintenanceScheduleCommand}" Classes="ghost" Padding="10,4" FontSize="10.5"/>
+                                <Button Content="Remove Weekly Schedule" Command="{Binding DisableWeeklyMaintenanceScheduleCommand}" Classes="ghost" Padding="10,4" FontSize="10.5"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Support Readout Spec Sheet & 1-Click Support Pack (.zip) -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel>
+                                    <TextBlock Text="IONITY SUPPORT DOSSIER — FULL PC READOUT" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Instant hardware, BIOS, OS, storage &amp; network spec sheet — copy or export a sanitized Support Pack (.zip)."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="↻ Refresh" Command="{Binding CollectSupportReadoutCommand}" IsEnabled="{Binding !IsSupportReadoutBusy}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="📋 Copy Readout" Command="{Binding CopySupportReadoutTextCommand}" CommandParameter="{Binding $self}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="📦 Export Support Pack (.zip)" Command="{Binding ExportSupportPackZipCommand}" IsEnabled="{Binding !IsSupportReadoutBusy}" Classes="primary" Padding="12,5" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding SupportReadoutStatus}" Foreground="#38BDF8" FontSize="11" TextWrapping="Wrap"/>
+                            <ItemsControl ItemsSource="{Binding SupportSpecRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="tools:SupportSpecRow">
+                                        <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,4">
+                                            <Grid ColumnDefinitions="88,165,*" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" Text="{Binding Category}" FontSize="10" FontWeight="Black" Foreground="#34D399" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11" FontWeight="Bold" Foreground="#C4D8F4" VerticalAlignment="Center"/>
+                                                <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" FontSize="11" Foreground="#E8F0FF" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Health Trend History -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="PC HEALTH TREND HISTORY" Classes="label-caps" FontSize="10.5"/>
+                            <ItemsControl ItemsSource="{Binding HealthTrendHistory}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="tools:HealthTrendEntry">
+                                        <Border Background="#07101C" BorderBrush="#162844" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,4">
+                                            <Grid ColumnDefinitions="120,*" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" Text="{Binding DateText}" FontSize="10.5" FontWeight="Bold" Foreground="#7A9EC6"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding SummaryLine}" FontSize="10.5" Foreground="#C4D8F4"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 10: BSOD & CRASH ANALYZER (BLUESCREENVIEW LITE) ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsBsodSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="BSOD &amp; WINDOWS CRASH ANALYZER (BLUESCREENVIEW EDITION)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="Inspects Minidump files, BugCheck Stop Codes, Kernel-Power 41 &amp; app crashes with plain-English fix guidance."
+                                               Foreground="#6A8AAF" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="9" Background="#0A182C" BorderBrush="{Binding CrashVerdictColor}" BorderThickness="1.5" Padding="12,5" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CrashVerdict}" FontSize="11" FontWeight="Black" Foreground="{Binding CrashVerdictColor}"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="🔍 Analyze Crashes" Command="{Binding AnalyzeBsodAndCrashesCommand}" IsEnabled="{Binding !IsCrashAnalyzing}" Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding CrashAnalyzerStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+                            <ScrollViewer MaxHeight="380" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding CrashEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:CrashEventEntry">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="11,8" Margin="0,0,0,6">
+                                                <StackPanel Spacing="3">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                        <Border Grid.Column="0" CornerRadius="6" Background="#0E1D33" BorderBrush="{Binding SeverityColor}" BorderThickness="1" Padding="7,1">
+                                                            <TextBlock Text="{Binding Kind}" FontSize="9.5" FontWeight="Black" Foreground="{Binding SeverityColor}"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1" Text="{Binding StopCode}" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding TimeText}" FontSize="10" Foreground="#6080A6"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding PlainEnglishFix}" FontSize="10.5" Foreground="#34D399" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding RawDetails}" FontSize="9.5" Foreground="#5A7899" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 11: APP MASTER (STARTUP MANAGER & CLEAN UNINSTALLER) ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsAppMasterSection}">
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="STARTUP MANAGER (AUTORUNS LITE)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="{Binding AppMasterStatus}" Foreground="#38BDF8" FontSize="11" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="↻ Refresh Apps" Command="{Binding RefreshAppMasterCommand}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding StartupEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:StartupEntryInfo">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/>
+                                                        <TextBlock FontSize="9.5" Foreground="#6080A6" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Location}"/>
+                                                            <Run Text=" · "/>
+                                                            <Run Text="{Binding Command}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" CornerRadius="6" Background="#0D1C30" BorderBrush="{Binding StatusColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusBadge}" FontSize="9.5" FontWeight="Black" Foreground="{Binding StatusColor}"/>
+                                                    </Border>
+                                                    <Button Grid.Column="2" Content="{Binding ToggleLabel}" Classes="ghost" Padding="9,3" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"
+                                                            Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ToggleStartupEntryCommand}" CommandParameter="{Binding}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,240" ColumnSpacing="8">
+                                <TextBlock Text="CLEAN APP UNINSTALLER &amp; LEFTOVER SCANNER (REVO LITE)" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Text="{Binding AppMasterSearch, Mode=TwoWay}" Watermark="Filter installed apps..."
+                                         Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5"/>
+                            </Grid>
+                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding InstalledApps}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tools:InstalledAppInfo">
+                                            <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,5">
+                                                <Grid ColumnDefinitions="*,80,Auto" ColumnSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Subtitle}" FontSize="9.5" Foreground="#6080A6" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeDisplay}" FontSize="10.5" Foreground="#93C5FD" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                        <Button Content="Leftovers" Classes="ghost" Padding="8,3" FontSize="10"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ScanAppLeftoversCommand}" CommandParameter="{Binding}"/>
+                                                        <Button Content="Uninstall" Classes="danger" Padding="9,3" FontSize="10" FontWeight="Bold"
+                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).UninstallAppCommand}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <!-- Leftover Folders Results -->
+                            <ItemsControl ItemsSource="{Binding LeftoverFolders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Background="#1A120A" BorderBrush="#784D12" BorderThickness="1" CornerRadius="8" Padding="9,6" Margin="0,0,0,4">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding}" FontSize="10.5" Foreground="#FDE68A" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <Button Grid.Column="1" Content="🗑 Recycle Leftover" Classes="danger" Padding="9,3" FontSize="10"
+                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).RecycleLeftoverFolderCommand}" CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 12: SECURITY / DEFENDER HUB + DRIVE SPEED BENCH + BATTERY & HW CHECK ═════ -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsSecurityBenchSection}">
+                    <!-- Windows Security, Defender, Firewall & BitLocker Hub -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="WINDOWS SECURITY, DEFENDER, FIREWALL &amp; BITLOCKER HUB" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="{Binding WinSecurityStatus}" Foreground="#7090B0" FontSize="11" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="9" Background="#0A182C" BorderBrush="{Binding WinSecurityColor}" BorderThickness="1.5" Padding="12,5" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding WinSecurityGrade}" FontSize="11.5" FontWeight="Black" Foreground="{Binding WinSecurityColor}"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="↻ Inspect" Command="{Binding InspectWindowsSecurityCommand}" IsEnabled="{Binding !IsSecurityHubBusy}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="🛡 Run Defender Quick Scan" Command="{Binding RunDefenderQuickScanCommand}" IsEnabled="{Binding !IsSecurityHubBusy}" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                                <Button Content="⬇ Update Virus Definitions" Command="{Binding UpdateDefenderDefinitionsCommand}" IsEnabled="{Binding !IsSecurityHubBusy}" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                                <Button Content="Windows Security" Command="{Binding OpenWindowsSecurityCenterCommand}" Classes="ghost" Padding="10,6" Margin="0,0,6,6"/>
+                                <Button Content="Windows Update" Command="{Binding OpenWindowsUpdateCenterCommand}" Classes="ghost" Padding="10,6" Margin="0,0,6,6"/>
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding SecurityChecks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="tools:SecurityCheckRow">
+                                        <Border Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,4">
+                                            <Grid ColumnDefinitions="180,*,Auto" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" FontWeight="Bold" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10.5" Foreground="#8AA8CC" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                                <Border Grid.Column="2" CornerRadius="6" Background="#0D1C30" BorderBrush="{Binding StatusColor}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Black" Foreground="{Binding StatusColor}"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Drive Speed Benchmark (CrystalDiskMark Lite) -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,110,Auto" ColumnSpacing="8">
+                                <StackPanel>
+                                    <TextBlock Text="DRIVE READ/WRITE BENCHMARK (CRYSTALDISKMARK LITE)" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="{Binding DriveBenchStatus}" Foreground="#7090B0" FontSize="10.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <TextBox Grid.Column="1" Text="{Binding BenchTargetDrive, Mode=TwoWay}" Background="#081320" Foreground="#E8F0FF" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="⚡ Benchmark 64 MB" Command="{Binding RunDriveSpeedBenchmarkCommand}" IsEnabled="{Binding !IsDriveBenching}" Classes="primary" Padding="12,6" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                <Border Grid.Column="0" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="SEQ READ" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding DriveBenchReadText}" FontSize="16" FontWeight="Black" Foreground="#34D399"/></StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="SEQ WRITE" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding DriveBenchWriteText}" FontSize="16" FontWeight="Black" Foreground="#38BDF8"/></StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="#081322" BorderBrush="#1A2845" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="4K RANDOM" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding DriveBenchIopsText}" FontSize="16" FontWeight="Black" Foreground="#A78BFA"/></StackPanel>
+                                </Border>
+                                <Border Grid.Column="3" Background="#081322" BorderBrush="{Binding DriveBenchRatingColor}" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                    <StackPanel><TextBlock Text="CLASS" Classes="label-caps" FontSize="9"/><TextBlock Text="{Binding DriveBenchRating}" FontSize="12" FontWeight="Black" Foreground="{Binding DriveBenchRatingColor}" TextWrapping="Wrap"/></StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Battery Health & Hardware Fault / Memory Diagnostic -->
+                    <Border Classes="tile" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel>
+                                    <TextBlock Text="BATTERY WEAR, HARDWARE FAULTS &amp; MEMORY DIAGNOSTIC" Classes="label-caps" FontSize="11"/>
+                                    <TextBlock Text="{Binding BatteryStatusLine}" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" CornerRadius="8" Background="#0A182C" BorderBrush="{Binding BatteryVerdictColor}" BorderThickness="1" Padding="9,4" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BatteryVerdict}" FontSize="10.5" FontWeight="Black" Foreground="{Binding BatteryVerdictColor}"/>
+                                </Border>
+                                <Button Grid.Column="2" Content="🔋 Battery Report" Command="{Binding GenerateBatteryReportCommand}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="🧠 Memory Test" Command="{Binding LaunchMemoryDiagnosticCommand}" Classes="ghost" Padding="10,5" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding HardwareFaults}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="tools:HardwareFaultDevice">
+                                        <Border Background="#1C0E12" BorderBrush="#6B202A" BorderThickness="1" CornerRadius="8" Padding="9,6" Margin="0,0,0,4">
+                                            <StackPanel>
+                                                <TextBlock FontSize="11" FontWeight="Bold" Foreground="#FCA5A5">
+                                                    <Run Text="{Binding Name}"/>
+                                                    <Run Text=" (Code "/>
+                                                    <Run Text="{Binding ErrorCode}"/>
+                                                    <Run Text=")"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Detail}" FontSize="9.5" Foreground="#FECACA"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>

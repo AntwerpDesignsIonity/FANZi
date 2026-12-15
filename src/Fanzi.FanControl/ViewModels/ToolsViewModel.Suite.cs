@@ -54,6 +54,10 @@ public sealed partial class ToolsViewModel
     public bool IsBiosSection => ToolsSectionIndex == 6;
     public bool IsUsbDebugSection => ToolsSectionIndex == 7;
     public bool IsSafeModeSection => ToolsSectionIndex == 8;
+    public bool IsSupportReadoutSection => ToolsSectionIndex == 9;
+    public bool IsBsodSection => ToolsSectionIndex == 10;
+    public bool IsAppMasterSection => ToolsSectionIndex == 11;
+    public bool IsSecurityBenchSection => ToolsSectionIndex == 12;
 
     partial void OnToolsSectionIndexChanged(int value)
     {
@@ -66,6 +70,10 @@ public sealed partial class ToolsViewModel
         OnPropertyChanged(nameof(IsBiosSection));
         OnPropertyChanged(nameof(IsUsbDebugSection));
         OnPropertyChanged(nameof(IsSafeModeSection));
+        OnPropertyChanged(nameof(IsSupportReadoutSection));
+        OnPropertyChanged(nameof(IsBsodSection));
+        OnPropertyChanged(nameof(IsAppMasterSection));
+        OnPropertyChanged(nameof(IsSecurityBenchSection));
 
         if (value == 2 && FolderTreeDrives.Count == 0) InitFolderTreeDrives();
         if (value == 3) RefreshArchiveEnvironment();
@@ -74,6 +82,10 @@ public sealed partial class ToolsViewModel
         if (value == 6 && BiosSettings.Count == 0) _ = LoadBiosSnapshotAsync();
         if (value == 7 && UsbDevices.Count == 0) _ = ScanUsbDevicesAsync();
         if (value == 8) _ = RefreshSafeModeStatusAsync();
+        if (value == 9 && SupportSpecRows.Count == 0) _ = CollectSupportReadoutAsync();
+        if (value == 10 && CrashEntries.Count == 0) _ = AnalyzeBsodAndCrashesAsync();
+        if (value == 11 && StartupEntries.Count == 0) RefreshAppMaster();
+        if (value == 12 && SecurityChecks.Count == 0) { _ = InspectWindowsSecurityAsync(); _ = CheckBatteryAndHardwareFaultsAsync(); }
     }
 
     [RelayCommand]
