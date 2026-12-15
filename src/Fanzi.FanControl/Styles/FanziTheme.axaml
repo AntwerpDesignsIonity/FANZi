@@ -90,9 +90,9 @@
             </LinearGradientBrush>
             <!-- Layered translucent obsidian-glass card surface -->
             <LinearGradientBrush x:Key="CardBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#E8111D34" Offset="0"/>
-                <GradientStop Color="#E80B1426" Offset="0.55"/>
-                <GradientStop Color="#EB09101E" Offset="1"/>
+                <GradientStop Color="#CC111D34" Offset="0"/>
+                <GradientStop Color="#D00B1426" Offset="0.55"/>
+                <GradientStop Color="#D609101E" Offset="1"/>
             </LinearGradientBrush>
             <!-- CardBackground lifted for hover state of temperature-reactive cards -->
             <LinearGradientBrush x:Key="CardBackgroundHover" StartPoint="0%,0%" EndPoint="100%,100%">
@@ -104,9 +104,9 @@
                 <GradientStop Color="#B91C1C" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PanelBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#E6101B30" Offset="0"/>
-                <GradientStop Color="#E80A1222" Offset="0.6"/>
-                <GradientStop Color="#EC080E1B" Offset="1"/>
+                <GradientStop Color="#66101B30" Offset="0"/>
+                <GradientStop Color="#720A1222" Offset="0.6"/>
+                <GradientStop Color="#7A080E1B" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="HudBackground" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Color="#EB0D172B" Offset="0"/>

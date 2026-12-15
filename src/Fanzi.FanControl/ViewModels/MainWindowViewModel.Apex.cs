@@ -42,7 +42,7 @@ public partial class MainWindowViewModel
     public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "NeonRGB", "Thermal", "Platinum", "Off" };
 
     [ObservableProperty] private string _neonFrameStyle = "NeonRGB";
-    [ObservableProperty] private double _neonFrameGlowIntensity = 0.45;
+    [ObservableProperty] private double _neonFrameGlowIntensity = 0.68;
     [ObservableProperty] private bool _isThermalEmergencyActive;
     [ObservableProperty] private string _thermalEmergencyBannerText = "";
 
@@ -373,6 +373,98 @@ public partial class MainWindowViewModel
         _ = SaveSettingsAsync();
     }
 
+    [RelayCommand]
+    private void OpenLiveStudio(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        switch (key.Trim().ToLowerInvariant())
+        {
+            case "format-master":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("4");
+                break;
+            case "folder-tree":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("2");
+                break;
+            case "7zip":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("3");
+                break;
+            case "screenshots":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("5");
+                break;
+            case "network-advisor":
+                ShowNetworkManagerTab = true;
+                SelectedTabIndex = 5;
+                NetworkManagerVm.SelectNetworkSectionCommand.Execute("1");
+                break;
+            case "os-diagnostics":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("1");
+                break;
+            case "bios":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("6");
+                break;
+            case "usb-debug":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("7");
+                break;
+            case "safe-mode":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("8");
+                break;
+            case "support-hub":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("9");
+                break;
+            case "bsod":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("10");
+                break;
+            case "app-master":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("11");
+                break;
+            case "security-bench":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("12");
+                break;
+            case "auto-profiles":
+                SelectedTabIndex = 1;
+                break;
+            case "gaming-hud":
+                OverlayGamingHudMode = true;
+                if (!MiniOverlayVisible) ToggleMiniOverlayCommand.Execute(null);
+                break;
+            case "visual-tour":
+                StartVisualTour();
+                break;
+        }
+    }
+
+    private void MaybeShowVisualTourOnStartup()
+    {
+        if (_appSettings.HasCompletedVisualTour || ShowTermsGate) return;
+        if (Avalonia.Application.Current?.ApplicationLifetime is not Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)
+            return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(StartVisualTour);
+    }
+
     private void InitApexFeaturesFromSettings(AppSettings loaded)
     {
         if (AutoProfileRules.Count == 0)
@@ -384,7 +476,7 @@ public partial class MainWindowViewModel
         try
         {
             NeonFrameStyle = string.IsNullOrWhiteSpace(loaded.NeonFrameStyle) ? "NeonRGB" : loaded.NeonFrameStyle;
-            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity, 0.0, 1.0);
+            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity <= 0 ? 0.68 : loaded.NeonFrameGlowIntensity, 0.0, 1.0);
             OverlayGamingHudMode = loaded.OverlayGamingHudMode;
             AutoProfilesEnabled = loaded.AutoProfilesEnabled;
             ThermalWatchdogEnabled = loaded.ThermalWatchdogEnabled;

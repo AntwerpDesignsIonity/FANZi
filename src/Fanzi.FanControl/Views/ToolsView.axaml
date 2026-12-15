@@ -4,11 +4,60 @@
              xmlns:tools="using:Fanzi.FanControl.Services.Tools"
              x:Class="Fanzi.FanControl.Views.ToolsView"
              x:DataType="vm:ToolsViewModel">
-    <!-- v4.1.0 Tools tab: Disk Optimizer, Drive Health, System Repair, Network & Quick fixes, Power & Gaming.
-         Every button runs a real Windows tool; its output streams into the console on the right. -->
-    <Grid ColumnDefinitions="*,320" ColumnSpacing="12">
+    <!-- v5.2.0 Tools & Maintenance Hub: Grouped Left Studio Rail | Active Studio | Live Console -->
+    <Grid ColumnDefinitions="178,*,275" ColumnSpacing="10">
 
-        <ScrollViewer Grid.Column="0" Classes="tab-scroll">
+        <!-- ═════ GROUPED LEFT STUDIO NAVIGATION RAIL ═════ -->
+        <Border Grid.Column="0" Classes="tile" Padding="8,10" Background="#B807101F">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="STORAGE &amp; USB" Classes="label-caps" FontSize="9" Foreground="#38BDF8" Margin="6,2,0,2"/>
+                    <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🔧 Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🔧 Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <TextBlock Text="SCREEN &amp; APPS" Classes="label-caps" FontSize="9" Foreground="#F472B6" Margin="6,10,0,2"/>
+                    <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="primary" IsVisible="{Binding IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="ghost" IsVisible="{Binding !IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <TextBlock Text="DIAGNOSTICS &amp; SUPPORT" Classes="label-caps" FontSize="9" Foreground="#34D399" Margin="6,10,0,2"/>
+                    <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="primary" IsVisible="{Binding IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" IsVisible="{Binding !IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="primary" IsVisible="{Binding IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" IsVisible="{Binding !IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <TextBlock Text="FIRMWARE &amp; BOOT" Classes="label-caps" FontSize="9" Foreground="#FBBF24" Margin="6,10,0,2"/>
+                    <Button Content="⚙ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="⚙ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🔌 USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="primary" IsVisible="{Binding IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🔌 USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" IsVisible="{Binding !IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🚨 Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🚨 Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" Classes="tab-scroll">
             <StackPanel Spacing="14">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
@@ -16,12 +65,12 @@
                         <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
                                RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <StackPanel>
-                            <TextBlock Text="Tools &amp; Maintenance" Classes="h1" FontSize="22" TextWrapping="Wrap"/>
-                            <TextBlock Text="Driver updater &amp; known vendor scanner, disk optimiser (defrag / TRIM), drive health, Windows repair and gaming power"
+                            <TextBlock Text="Tools &amp; Maintenance Hub" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
+                            <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Capture &amp; Screens, OS Diagnostics, BIOS &amp; TPU, USB Debugger, Safe Mode &amp; Support Hub"
                                        Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="🛟 Restore point first" Classes="ghost" Padding="12,6" VerticalAlignment="Center"
+                    <Button Grid.Column="1" Content="🛟 Restore point" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
                             Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
                             ToolTip.Tip="Create a System Restore point before changing anything"/>
                 </Grid>
@@ -32,50 +81,6 @@
                 </Border>
                 <Border Classes="tile" Background="#0A1A10" BorderBrush="#166534" IsVisible="{Binding RestartRequired}">
                     <TextBlock Text="↻ A change you made finishes after you restart Windows." Foreground="#86EFAC" FontSize="11" TextWrapping="Wrap"/>
-                </Border>
-
-                <!-- ═════ TOOLS SUITE SUB-TAB BAR (v4.9.0) ═════ -->
-                <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="5">
-                    <WrapPanel Orientation="Horizontal">
-                        <Button Content="🔧 System &amp; Drivers" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsSystemSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🔧 System &amp; Drivers" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsDiagnosticsSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsDiagnosticsSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsFolderTreeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsFolderTreeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsArchiveSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsArchiveSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsFormatMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsFormatMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="⚙ BIOS &amp; Firmware" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🔌 USB Debugger" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="primary" IsVisible="{Binding IsUsbDebugSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🔌 USB Debugger" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" IsVisible="{Binding !IsUsbDebugSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🛡 Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="primary" IsVisible="{Binding IsSupportReadoutSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" IsVisible="{Binding !IsSupportReadoutSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="primary" IsVisible="{Binding IsBsodSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" IsVisible="{Binding !IsBsodSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="primary" IsVisible="{Binding IsAppMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="ghost" IsVisible="{Binding !IsAppMasterSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-
-                        <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11" FontWeight="Bold"/>
-                        <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" Padding="10,5" Margin="0,0,5,4" FontSize="11"/>
-                    </WrapPanel>
                 </Border>
 
                 <!-- ═════ SECTION 0: SYSTEM & DRIVERS ═════ -->
@@ -1332,7 +1337,7 @@
         </ScrollViewer>
 
         <!-- ═════ LIVE CONSOLE ═════ -->
-        <Border Grid.Column="1" Classes="tile" Padding="12" Background="#050B14">
+        <Border Grid.Column="2" Classes="tile" Padding="12" Background="#CC050B14">
             <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                     <TextBlock Text="{Binding ConsoleTitle}" FontWeight="Black" FontSize="13" Foreground="#E8F0FF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

@@ -1109,6 +1109,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         finally
         {
             IsLoading = false;
+            MaybeShowVisualTourOnStartup();
         }
 
         try

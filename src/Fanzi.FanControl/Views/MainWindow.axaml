@@ -17,7 +17,7 @@
         MinHeight="780"
         Background="#04070E"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="44"
+        ExtendClientAreaTitleBarHeightHint="56"
         ExtendClientAreaChromeHints="NoChrome"
         Classes.reduce-motion="{Binding ReduceMotion}">
 
@@ -57,24 +57,26 @@
                RenderOptions.BitmapInterpolationMode="HighQuality"/>
 
         <!-- ═══════════════ CUSTOM TITLEBAR ═══════════════ -->
-        <Border x:Name="TitleBar" Height="44" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
+        <Border x:Name="TitleBar" Height="56" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Color="#F2081020" Offset="0"/>
-                    <GradientStop Color="#EE050A14" Offset="1"/>
+                    <GradientStop Color="#F4081020" Offset="0"/>
+                    <GradientStop Color="#F0050A14" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <Panel>
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="11" Margin="14,0" VerticalAlignment="Center">
-                    <!-- Enlarged flagship IONITY logo with a luminous neon halo behind it -->
-                    <Panel Width="34" Height="34" VerticalAlignment="Center">
-                        <Ellipse Width="44" Height="44" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.92"
-                                 IsHitTestVisible="False" Effect="blur(8)"/>
-                        <Image Source="/Assets/fanzi-icon.png" Width="32" Height="32" Opacity="1.0"
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="14,0" VerticalAlignment="Center">
+                    <!-- BIG flagship IONITY logo top-left with luminous neon halo -->
+                    <Panel Width="48" Height="48" VerticalAlignment="Center">
+                        <Ellipse Width="58" Height="58" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.95"
+                                 IsHitTestVisible="False" Effect="blur(9)"/>
+                        <Image Source="/Assets/ionity-logo.png" Width="44" Height="44" Opacity="1.0"
                                RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Panel>
-                    <TextBlock Text="FANZi IO-nity" FontSize="14.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
+                    <Image Source="/Assets/fanzi-icon.png" Width="24" Height="24" Opacity="0.98" VerticalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <TextBlock Text="FANZi by IONITY" FontSize="16.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
                     <Border CornerRadius="6" Background="#121E36" BorderBrush="#233960" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
                         <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC8"/>
                     </Border>
@@ -178,12 +180,12 @@
         </Border>
 
         <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
-        <Panel IsVisible="{Binding !IsLoading}" Margin="0,44,0,0">
+        <Panel IsVisible="{Binding !IsLoading}" Margin="0,56,0,0">
             <!-- 4.6: the side-bar column sizes to its content: 280 px open, a 44 px rail when minimised -->
-            <Grid ColumnDefinitions="*,Auto" Margin="20,12,20,20" ColumnSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" Margin="20,10,20,18" ColumnSpacing="12">
 
                 <!-- ═══ LEFT: Main Content ═══ -->
-                <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="12">
+                <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="8">
 
                 <!-- ── 4.2 HUD: live metrics strip + profiles / AEDi / RGB status (replaces the v4 profiles + status bars) ── -->
                 <Border Grid.Row="0" x:Name="DashboardHud" Classes="hud" Padding="14,12">
@@ -313,14 +315,35 @@
                     </Grid>
                 </Border>
 
+                <!-- ── v5.2 TIER-2 LIVE STUDIO QUICK-TAB STRIP (Always Visible on Every Screen) ── -->
+                <Border Grid.Row="1" Background="#CC060E1D" BorderBrush="#24406E" BorderThickness="1" CornerRadius="11" Padding="6,4">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Button Content="💾 Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
+                            <Button Content="🌳 Folder-Tree" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                            <Button Content="📦 7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
+                            <Button Content="📸 Screenshots &amp; Screens" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F472B6"/>
+                            <Button Content="🛡 Network Advisor" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE"/>
+                            <Button Content="🩺 OS Diagnostics" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                            <Button Content="⚙ BIOS &amp; TPU" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24"/>
+                            <Button Content="🔌 USB Debug" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA"/>
+                            <Button Content="🚨 Safe Mode" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C"/>
+                            <Button Content="🎮 Auto-Profiles" Command="{Binding OpenLiveStudioCommand}" CommandParameter="auto-profiles" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC"/>
+                            <Button Content="📊 Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                            <Button Content="📋 Support &amp; BSOD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
+                            <Button Content="✨ Live Tour" Command="{Binding OpenLiveStudioCommand}" CommandParameter="visual-tour" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FDE68A"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
                 <!-- ── TAB CONTROL ───────────────────────────────── -->
-                <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}">
+                <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
 
                     <!-- ══ TAB: DASHBOARD ═══════════════════════════ -->
                     <TabItem Header="Dashboard"
                              controls:TabIcon.Image="/Assets/Icons/ionity-dashboard.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -392,6 +415,35 @@
                                         </StackPanel>
                                         </Grid>
                                     </Panel>
+                                </Border>
+
+                                <!-- v5.2 IONITY APEX LIVE STUDIOS, AUTO-PROFILES & WATCHDOG COMMAND DECK -->
+                                <Border Classes="card" Padding="16,12">
+                                    <StackPanel Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="IONITY APEX LIVE STUDIOS &amp; AUTOMATION DECK" Classes="label-caps" FontSize="10.5" Foreground="#38BDF8"/>
+                                                <TextBlock Text="{Binding ActiveAutoProfileText}" FontSize="11" Foreground="#C4D8F4" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoProfilesEnabled, Mode=TwoWay}" OnContent="Auto-Profiles ON" OffContent="Off" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="2" Content="🎚 Auto-Calibrate Fans" Command="{Binding RunAcousticFanCalibrationCommand}" IsEnabled="{Binding !IsCalibratingFans}" Classes="ghost" Padding="10,5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3" Content="🎮 Launch Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="primary" Padding="11,5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding WatchdogStatusText}" FontSize="10.5" Foreground="#34D399" TextWrapping="Wrap"/>
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button Content="💾 Format Master (Rufus)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="🌳 Folder-Tree (TreeSize)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="📦 7-Zip Multi-Archive" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="📸 Screenshots · Clipboard · Wallpaper · Screensaver" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="🛡 Network Advisor (IP · LAN · Wi-Fi · BT)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="🩺 OS Diagnostics &amp; Auto-Fix" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="⚙ BIOS / TPU Controls" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="🔌 USB Port Debugger" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="🚨 Safe Mode Boot" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="📋 Support Pack &amp; Tune-Up" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="💥 BSOD Analyzer" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bsod" Classes="ghost" Padding="10,6" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                        </WrapPanel>
+                                    </StackPanel>
                                 </Border>
 
                                 <!-- IO-nity AI HERO: health gauge · CPU/GPU gauges · Game Mode + AI Coach -->
@@ -931,7 +983,7 @@
                     <TabItem Header="Fans"
                              controls:TabIcon.Image="/Assets/Icons/ionity-fans.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-fans.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-fans.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="12" Margin="0,12,12,12">
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
@@ -1241,7 +1293,7 @@
                     <TabItem Header="Sensors"
                              controls:TabIcon.Image="/Assets/Icons/ionity-sensors.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-sensors.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-sensors.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ScrollViewer.Resources>
                                 <!-- Heatmap tile: colours come from TemperatureColorScale (°C or load %) and animate via the theme's BrushTransitions -->
@@ -1392,7 +1444,7 @@
                     <TabItem Header="RGB"
                              controls:TabIcon.Image="/Assets/Icons/ionity-rgb.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-rgb.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-rgb.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:RgbControlView DataContext="{Binding RgbControl}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1401,7 +1453,7 @@
                     <TabItem Header="Tasks" IsVisible="{Binding ShowTaskManagerTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-tasks.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-tasks.png" Stretch="UniformToFill" Opacity="0.38" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-tasks.png" Stretch="UniformToFill" Opacity="0.58" IsHitTestVisible="False"/>
                             <views:TaskManagerView DataContext="{Binding TaskManagerVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1410,7 +1462,7 @@
                     <TabItem Header="Network" IsVisible="{Binding ShowNetworkManagerTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-network.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-network.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-network.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:NetworkManagerView DataContext="{Binding NetworkManagerVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1419,7 +1471,7 @@
                     <TabItem Header="Power" IsVisible="{Binding ShowPowerMonitorTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-power.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-power.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-power.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:PowerMonitorView DataContext="{Binding PowerMonitorVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1428,7 +1480,7 @@
                     <TabItem Header="Cleaner" IsVisible="{Binding ShowSystemCleanerTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-cleaner.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-cleaner.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-cleaner.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:SystemCleanerView DataContext="{Binding SystemCleanerVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1437,7 +1489,7 @@
                     <TabItem Header="Tools" IsVisible="{Binding ShowToolsTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-tools.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-tools.png" Stretch="UniformToFill" Opacity="0.34" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-tools.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:ToolsView DataContext="{Binding ToolsVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1446,7 +1498,7 @@
                     <TabItem Header="Bench" IsVisible="{Binding ShowBenchTab}"
                              controls:TabIcon.Image="/Assets/Icons/ionity-bench.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-bench.png" Stretch="UniformToFill" Opacity="0.38" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-bench.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                             <views:ThermalBenchView DataContext="{Binding BenchVm}" Margin="0,12,0,0"/>
                         </Panel>
                     </TabItem>
@@ -1455,7 +1507,7 @@
                     <TabItem Header="Alerts"
                              controls:TabIcon.Image="/Assets/Icons/ionity-alerts.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-alerts.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-alerts.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -1507,7 +1559,7 @@
                     <TabItem Header="Settings"
                              controls:TabIcon.Image="/Assets/Icons/ionity-settings.png">
                         <Panel ClipToBounds="True">
-                            <Image Source="/Assets/Backdrops/backdrop-settings.png" Stretch="UniformToFill" Opacity="0.36" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/Backdrops/backdrop-settings.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
 
@@ -2282,44 +2334,44 @@
             </Border>
         </Panel>
 
-        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v5.0.0) ═══════════════ -->
-        <Border x:Name="NeonRgbFrameGlow" ZIndex="294" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
-                CornerRadius="8" BorderThickness="3.5" Opacity="{Binding EffectiveNeonGlowOpacity}" Effect="blur(6)">
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#22D3EE" Offset="0.00"/>
-                    <GradientStop Color="#38BDF8" Offset="0.22"/>
-                    <GradientStop Color="#8B5CF6" Offset="0.48"/>
-                    <GradientStop Color="#EC4899" Offset="0.74"/>
-                    <GradientStop Color="#34D399" Offset="1.00"/>
-                </LinearGradientBrush>
-            </Border.BorderBrush>
-        </Border>
-        <Border x:Name="NeonRgbFrameLine" ZIndex="295" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
-                CornerRadius="8" BorderThickness="1.5" Opacity="0.88">
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#38BDF8" Offset="0.00"/>
-                    <GradientStop Color="#22D3EE" Offset="0.20"/>
-                    <GradientStop Color="#A78BFA" Offset="0.45"/>
-                    <GradientStop Color="#F472B6" Offset="0.72"/>
-                    <GradientStop Color="#34D399" Offset="1.00"/>
-                </LinearGradientBrush>
-            </Border.BorderBrush>
-        </Border>
-        <Border x:Name="PlatinumFrameLine" ZIndex="295" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
-                CornerRadius="8" BorderThickness="1.5" BorderBrush="#94A3B8" Opacity="0.75"/>
-        <Border x:Name="EmergencyRedFrameLine" ZIndex="296" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"
-                CornerRadius="8" BorderThickness="2.5" BorderBrush="#EF4444" Opacity="0.95"/>
-
         <!-- ═══════════════ THERMAL FRAME (4.1) ═══════════════ -->
-        <!-- Running temperature line around the whole window: blue cold · green stable · red hot.
-             Not hit-testable; corner radius follows the window state (square when maximised, see code-behind). -->
+        <!-- Running temperature line on the outermost 0..2px edge: blue cold · green stable · red hot. -->
         <controls:ThermalFrame x:Name="ThermalFrame" ZIndex="300"
                                IsVisible="{Binding ThermalFrameEnabled}"
                                Temperature="{Binding FrameTemperatureValue}"
                                IsAnimated="{Binding !ReduceMotion}"
                                FrameRadius="8" StrokeThickness="3"/>
+
+        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v5.2.0 — ON TOP AT MARGIN 3px) ═══════════════ -->
+        <!-- Renders ABOVE ThermalFrame (ZIndex 310/311) inset 3px so both the neon RGB glow line and outer ThermalFrame stay vividly visible -->
+        <Border x:Name="NeonRgbFrameGlow" ZIndex="310" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
+                CornerRadius="7" BorderThickness="4.5" Opacity="{Binding EffectiveNeonGlowOpacity}" Effect="blur(7)">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#00F5FF" Offset="0.00"/>
+                    <GradientStop Color="#3B82F6" Offset="0.22"/>
+                    <GradientStop Color="#A855F7" Offset="0.48"/>
+                    <GradientStop Color="#FF2E93" Offset="0.74"/>
+                    <GradientStop Color="#00FFA3" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+        <Border x:Name="NeonRgbFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
+                CornerRadius="7" BorderThickness="1.75" Opacity="0.96">
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#00F5FF" Offset="0.00"/>
+                    <GradientStop Color="#3B82F6" Offset="0.22"/>
+                    <GradientStop Color="#A855F7" Offset="0.48"/>
+                    <GradientStop Color="#FF2E93" Offset="0.74"/>
+                    <GradientStop Color="#00FFA3" Offset="1.00"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+        <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
+                CornerRadius="7" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>
+        <Border x:Name="EmergencyRedFrameLine" ZIndex="312" Margin="3" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"
+                CornerRadius="7" BorderThickness="2.5" BorderBrush="#EF4444" Opacity="0.98"/>
     </Panel>
 
 </Window>

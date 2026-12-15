@@ -205,7 +205,7 @@ public sealed class AppSettings
     public string NeonFrameStyle { get; set; } = "NeonRGB";
 
     /// <summary>5.0: Outer neon frame glow opacity (0.0 – 1.0).</summary>
-    public double NeonFrameGlowIntensity { get; set; } = 0.45;
+    public double NeonFrameGlowIntensity { get; set; } = 0.68;
 
     /// <summary>5.0: Live Gaming HUD Strip mode on the overlay (FPS, Frame-Time ms, Ping, Watts, Temps).</summary>
     public bool OverlayGamingHudMode { get; set; }
