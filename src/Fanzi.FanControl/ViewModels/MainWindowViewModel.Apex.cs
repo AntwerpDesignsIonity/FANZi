@@ -42,7 +42,8 @@ public partial class MainWindowViewModel
     public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "NeonRGB", "Thermal", "Platinum", "Off" };
 
     [ObservableProperty] private string _neonFrameStyle = "NeonRGB";
-    [ObservableProperty] private double _neonFrameGlowIntensity = 0.68;
+    [ObservableProperty] private double _neonFrameGlowIntensity = 0.78;
+    [ObservableProperty] private double _neonFrameSpeed = 0.22;
     [ObservableProperty] private bool _isThermalEmergencyActive;
     [ObservableProperty] private string _thermalEmergencyBannerText = "";
 
@@ -50,6 +51,9 @@ public partial class MainWindowViewModel
     public bool ShowPlatinumFrame => NeonFrameStyle == "Platinum" && !IsThermalEmergencyActive;
     public double EffectiveNeonGlowOpacity => Math.Clamp(NeonFrameGlowIntensity, 0.0, 1.0);
     public string NeonGlowIntensityText => $"{Math.Round(NeonFrameGlowIntensity * 100):F0}%";
+    public string NeonFrameSpeedText => $"{NeonFrameSpeed:0.00}x";
+
+    partial void OnNeonFrameSpeedChanged(double value) => OnPropertyChanged(nameof(NeonFrameSpeedText));
 
     partial void OnNeonFrameStyleChanged(string value)
     {

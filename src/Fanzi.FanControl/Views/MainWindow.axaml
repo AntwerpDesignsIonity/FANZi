@@ -2226,6 +2226,11 @@
                                 <Slider Grid.Column="1" Minimum="5" Maximum="120" Value="{Binding OmniVm.AutomationIntervalSeconds, Mode=TwoWay}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="2" Text="{Binding OmniVm.AutomationIntervalLabel}" FontSize="10" FontWeight="Bold" Foreground="#C8DCF4" VerticalAlignment="Center"/>
                             </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                <TextBlock Grid.Column="0" Text="EDGE RGB" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC6" VerticalAlignment="Center"/>
+                                <Slider Grid.Column="1" Minimum="0" Maximum="0.80" Value="{Binding NeonFrameSpeed, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding NeonFrameSpeedText}" FontSize="10" FontWeight="Bold" Foreground="#C8DCF4" VerticalAlignment="Center"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
 
@@ -2580,32 +2585,13 @@
                                IsAnimated="{Binding !ReduceMotion}"
                                FrameRadius="8" StrokeThickness="3"/>
 
-        <!-- ═══════════════ THIN NEON RGB GLOW FRAME (v5.2.0 — ON TOP AT MARGIN 3px) ═══════════════ -->
-        <!-- Renders ABOVE ThermalFrame (ZIndex 310/311) inset 3px so both the neon RGB glow line and outer ThermalFrame stay vividly visible -->
-        <Border x:Name="NeonRgbFrameGlow" ZIndex="310" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
-                CornerRadius="7" BorderThickness="4.5" Opacity="{Binding EffectiveNeonGlowOpacity}" Effect="blur(7)">
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#00F5FF" Offset="0.00"/>
-                    <GradientStop Color="#3B82F6" Offset="0.22"/>
-                    <GradientStop Color="#A855F7" Offset="0.48"/>
-                    <GradientStop Color="#FF2E93" Offset="0.74"/>
-                    <GradientStop Color="#00FFA3" Offset="1.00"/>
-                </LinearGradientBrush>
-            </Border.BorderBrush>
-        </Border>
-        <Border x:Name="NeonRgbFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowNeonRgbFrame}"
-                CornerRadius="7" BorderThickness="1.75" Opacity="0.96">
-            <Border.BorderBrush>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#00F5FF" Offset="0.00"/>
-                    <GradientStop Color="#3B82F6" Offset="0.22"/>
-                    <GradientStop Color="#A855F7" Offset="0.48"/>
-                    <GradientStop Color="#FF2E93" Offset="0.74"/>
-                    <GradientStop Color="#00FFA3" Offset="1.00"/>
-                </LinearGradientBrush>
-            </Border.BorderBrush>
-        </Border>
+        <!-- ═══════════════ MOVING / CHASING THIN NEON RGB EDGE FRAME (v6.1.1 — 50 FPS 4-EDGE DIRTY-RECT) ═══════════════ -->
+        <controls:NeonRgbEdgeFrame x:Name="NeonRgbFrameLine" ZIndex="311" Margin="2"
+                                   IsVisible="{Binding ShowNeonRgbFrame}"
+                                   IsAnimated="{Binding !ReduceMotion}"
+                                   GlowIntensity="{Binding EffectiveNeonGlowOpacity}"
+                                   LapsPerSecond="{Binding NeonFrameSpeed}"
+                                   FrameRadius="6" StrokeThickness="1.85"/>
         <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
                 CornerRadius="7" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>
         <Border x:Name="EmergencyRedFrameLine" ZIndex="312" Margin="3" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"

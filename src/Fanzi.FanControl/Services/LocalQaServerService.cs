@@ -408,11 +408,21 @@ public sealed class LocalQaServerService : IDisposable
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>FANZi IO-nity v6.1.0 — Uniform Architectural QA Studio</title>
+<title>FANZi IO-nity v6.1.1 — Uniform Architectural QA Studio</title>
 <style>
+@property --rgb-angle{
+  syntax:'<angle>';
+  initial-value:0deg;
+  inherits:false;
+}
+@keyframes rgbPerimeterSpin{
+  0%{--rgb-angle:0deg}
+  100%{--rgb-angle:360deg}
+}
 :root{
   --bg:#040812; --panel:#081021; --card:#0c172c; --border:#1e355e; --cyan:#00f5ff;
   --violet:#a855f7; --pink:#ff2e93; --plat:#9bb8dc; --text:#e8f2ff; --muted:#7294bd;
+  --rgb-duration:4s;
 }
 *{box-sizing:border-box}
 body{
@@ -422,11 +432,25 @@ body{
              #040812;
   min-height:100vh; padding:10px;
 }
-/* Crisp architectural neon RGB frame (sharp 6px corners, not overly rounded) */
+/* Continuously moving / chasing neon RGB perimeter edge frame (sharp 6px corners) */
 .app-shell{
-  border-radius:6px; padding:1.5px;
-  background:linear-gradient(125deg,#00f5ff,#3b82f6,#a855f7,#ff2e93,#00ffa3);
-  box-shadow:0 0 22px rgba(0,245,255,.26), 0 0 42px rgba(168,85,247,.18);
+  position:relative; z-index:1; border-radius:6px; padding:2px;
+  background:conic-gradient(from var(--rgb-angle) at 50% 50%,
+    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
+  animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
+}
+.app-shell::before{
+  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:7px;
+  background:conic-gradient(from var(--rgb-angle) at 50% 50%,
+    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
+  filter:blur(10px); opacity:.52; pointer-events:none;
+  animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
+}
+.app-shell.rgb-paused, .app-shell.rgb-paused::before{
+  animation-play-state:paused;
+}
+@media (prefers-reduced-motion:reduce){
+  .app-shell, .app-shell::before{animation:none}
 }
 .app-inner{
   background:linear-gradient(180deg,rgba(7,14,29,.97),rgba(4,9,20,.99));
@@ -567,7 +591,7 @@ pre.out{
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div class="app-shell" id="appShell">
   <div class="app-inner">
     <!-- TOP BAR -->
     <div class="topbar">
@@ -576,8 +600,8 @@ pre.out{
           <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/></svg>
         </div>
         <div>
-          <h1>FANZi by IONITY — v6.1.0 UNIFORM ARCHITECTURAL QA STUDIO</h1>
-          <small>Monochrome Platinum Icons · Sharp Edges · Pullout Sidebar · Relations &amp; Automation · Proprietary © Ionity Global</small>
+          <h1>FANZi by IONITY — v6.1.1 UNIFORM ARCHITECTURAL QA STUDIO</h1>
+          <small>Moving Perimeter RGB Edge · Monochrome Platinum Icons · Sharp Edges · Pullout Sidebar · Proprietary © Ionity Global</small>
         </div>
       </div>
       <div class="badges">
@@ -603,8 +627,11 @@ pre.out{
           <input type="checkbox" id="autoSyncToggle" checked onchange="resetAutoTimer()"/> AUTO-SYNC
         </label>
         <span>CADENCE</span>
-        <input type="range" id="autoCadenceSlider" min="5" max="120" value="20" style="width:90px" oninput="updateCadenceLabel()"/>
-        <strong id="autoCadenceLbl" style="width:32px;color:#e8f2ff">20s</strong>
+        <input type="range" id="autoCadenceSlider" min="5" max="120" value="20" style="width:74px" oninput="updateCadenceLabel()"/>
+        <strong id="autoCadenceLbl" style="width:30px;color:#e8f2ff">20s</strong>
+        <span style="margin-left:4px">EDGE RGB</span>
+        <input type="range" id="rgbSpeedSlider" min="0" max="10" step="1" value="6" style="width:74px" oninput="updateRgbSpeed(this.value)"/>
+        <strong id="rgbSpeedLbl" style="width:34px;color:#e8f2ff">4.0s</strong>
       </div>
     </div>
 
@@ -732,7 +759,7 @@ pre.out{
               </div>
             </div>
             <div class="kpi-row">
-              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.1.0</div><div class="sub">Uniform Architectural</div></div>
+              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.1.1</div><div class="sub">Moving RGB Perimeter</div></div>
               <div class="kpi"><div class="lbl">QA ENDPOINT</div><div class="val">127.0.0.1:__QA_PORT__</div><div class="sub">Automated Loop Active</div></div>
               <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking...</div><div class="sub">Zero-Root / No Jailbreak</div></div>
               <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">...</div><div class="sub">Malware + Spyware + Proxy</div></div>
@@ -1032,6 +1059,21 @@ let autoTimer = null;
 function updateCadenceLabel() {
   document.getElementById('autoCadenceLbl').textContent = val('autoCadenceSlider') + 's';
   resetAutoTimer();
+}
+
+function updateRgbSpeed(v) {
+  const n = +v;
+  const shell = document.getElementById('appShell');
+  const lbl = document.getElementById('rgbSpeedLbl');
+  if (n <= 0) {
+    shell.classList.add('rgb-paused');
+    lbl.textContent = 'OFF';
+    return;
+  }
+  shell.classList.remove('rgb-paused');
+  const secs = (11.5 - n * 1.0).toFixed(1);
+  document.documentElement.style.setProperty('--rgb-duration', secs + 's');
+  lbl.textContent = secs + 's';
 }
 
 function resetAutoTimer() {

@@ -207,11 +207,24 @@ public sealed class OmniV60Tests
         string html = await http.GetStringAsync(server.BaseUrl);
         Assert.Contains("FANZi by IONITY", html);
         Assert.Contains("pullout-sidebar", html);
+        Assert.Contains("rgbPerimeterSpin", html);
         Assert.Contains("folder-tab", html);
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.1.0\"", json);
+        Assert.Contains("\"version\":\"6.1.1\"", json);
+    }
+
+    [Fact]
+    public void NeonRgbEdgeFrame_AdvancesPhaseAndShiftsPerimeterColorsClockwise()
+    {
+        var c0 = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleSpectrum(0.0, 0.0);
+        var cShifted = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleSpectrum(0.25, 0.25);
+        // Moving clockwise: position 0.25 at phase 0.25 matches position 0.0 at phase 0.0
+        Assert.Equal(c0, cShifted);
+
+        var cLater = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleSpectrum(0.0, 0.35);
+        Assert.NotEqual(c0, cLater);
     }
 
     [Fact]
