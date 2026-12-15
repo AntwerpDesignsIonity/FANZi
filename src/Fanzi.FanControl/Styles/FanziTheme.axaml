@@ -374,12 +374,12 @@
     </Style>
     <!-- Compact temperature card inside a hardware panel -->
     <Style Selector="Border.card.compact">
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="14,14,14,12"/>
     </Style>
     <!-- Stat tile (load / clock / power …) inside a hardware panel: quieter than a card, equal heights per row -->
     <Style Selector="Border.stat-tile">
-        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="14,12"/>
         <Setter Property="Background" Value="{StaticResource StatTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1B2E4E"/>
@@ -413,7 +413,7 @@
 
     <!-- Inner tile (sub-cards, table hosts, bars) -->
     <Style Selector="Border.tile">
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="Background" Value="{StaticResource StatTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1D3154"/>
@@ -453,10 +453,10 @@
         <Setter Property="BorderBrush" Value="#1B5E80"/>
     </Style>
 
-    <!-- Small rounded badge -->
+    <!-- Small crisp architectural badge -->
     <Style Selector="Border.pill">
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,3"/>
         <Setter Property="Background" Value="#0F1B30"/>
         <Setter Property="BorderBrush" Value="{StaticResource FanziBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -472,15 +472,15 @@
         <Setter Property="BorderBrush" Value="#274E82"/>
     </Style>
 
-    <!-- Tile variants: a section block inside a panel, list rows inside a tile, and the empty-state placeholder -->
+    <!-- Tile variants: crisp architectural corners -->
     <Style Selector="Border.tile.section">
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="16,12"/>
         <Setter Property="Background" Value="#CC08111F"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderGradient}"/>
     </Style>
     <Style Selector="Border.tile.row">
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Background" Value="#CC0C172B"/>
         <Setter Property="BorderBrush" Value="#1B2E4E"/>
     </Style>
@@ -489,7 +489,7 @@
         <Setter Property="Background" Value="#E011203B"/>
     </Style>
     <Style Selector="Border.tile.empty">
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Background" Value="#9907101E"/>
         <Setter Property="BorderBrush" Value="#162844"/>
         <Setter Property="Padding" Value="14,10"/>
@@ -497,7 +497,7 @@
 
     <!-- Inline alert banners -->
     <Style Selector="Border.banner">
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
@@ -570,9 +570,9 @@
         <Setter Property="Foreground" Value="{StaticResource FanziAiBrush}"/>
     </Style>
 
-    <!-- ═══ BUTTON STYLES ═══ -->
+    <!-- ═══ BUTTON STYLES (Sharp Architectural Corners) ═══ -->
     <Style Selector="Button">
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Background" Value="{StaticResource DefaultButtonGradient}"/>
         <Setter Property="Foreground" Value="#D6E6FA"/>
         <Setter Property="BorderBrush" Value="#273E66"/>
@@ -902,7 +902,7 @@
         <Setter Property="Background" Value="#121E36"/>
         <Setter Property="BorderBrush" Value="#203459"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Transitions">
             <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.2"/>
@@ -935,14 +935,14 @@
         <Setter Property="Background" Value="{StaticResource HudBackground}"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderGradient}"/>
         <Setter Property="BorderThickness" Value="1.25"/>
-        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="BoxShadow" Value="0 10 30 0 #70000000, inset 0 1 0 0 #26FFFFFF"/>
     </Style>
     <Style Selector="Border.hud-tile">
         <Setter Property="Background" Value="{StaticResource HudTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1C3156"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="5"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="ClipToBounds" Value="True"/>
@@ -1019,7 +1019,7 @@
         </Setter>
         <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
         <Setter Property="BorderThickness" Value="1.25"/>
-        <Setter Property="CornerRadius" Value="0,16,16,16"/>
+        <Setter Property="CornerRadius" Value="0,5,5,5"/>
         <Setter Property="Padding" Value="10,6,10,6"/>
     </Style>
     <Style Selector="TabItem">
@@ -1027,12 +1027,12 @@
         <Setter Property="Foreground" Value="#88AED6"/>
         <Setter Property="FontSize" Value="9.8"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <!-- Tactile 3D stepping-forward physical folder tabs: outer TabItem Y stays uniform (1 row down to 1100 px), while PART_LayoutRoot recesses inactive tabs 4px and elevates active folder forward! -->
+        <!-- Tactile 3D stepping-forward architectural folder tabs: outer TabItem Y stays uniform (1 row down to 1100 px), while PART_LayoutRoot recesses inactive tabs 4px and elevates active folder forward -->
         <Setter Property="Padding" Value="2.5,5.5"/>
         <Setter Property="Margin" Value="0,0,1,-1"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="CornerRadius" Value="8,14,0,0"/>
+        <Setter Property="CornerRadius" Value="4,7,0,0"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ZIndex" Value="0"/>
@@ -1072,7 +1072,7 @@
         <Setter Property="Opacity" Value="1"/>
     </Style>
     <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-        <Setter Property="CornerRadius" Value="8,14,0,0"/>
+        <Setter Property="CornerRadius" Value="4,7,0,0"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
         <Setter Property="Padding" Value="1,0"/>
         <Setter Property="BorderThickness" Value="1,1.5,1,0"/>
@@ -1128,6 +1128,55 @@
         <Setter Property="Background" Value="#FF234785"/>
     </Style>
 
+    <!-- ═══ v6.1.0 ARCHITECTURAL PULLOUT SIDEBAR DRAWER & STACKED MODULES ═══ -->
+    <Style Selector="Border.pullout-drawer">
+        <Setter Property="Background" Value="#F6060D1A"/>
+        <Setter Property="BorderBrush" Value="#254272"/>
+        <Setter Property="BorderThickness" Value="0,1,1.5,1"/>
+        <Setter Property="CornerRadius" Value="0,5,5,0"/>
+        <Setter Property="BoxShadow" Value="10 0 32 0 #AA000000, inset 0 1 0 0 #26FFFFFF"/>
+    </Style>
+    <Style Selector="Button.sidebar-group-hdr">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="9,6"/>
+        <Setter Property="Background" Value="#0E1C35"/>
+        <Setter Property="BorderBrush" Value="#223B66"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="#9BB8DC"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="Black"/>
+    </Style>
+    <Style Selector="Button.sidebar-group-hdr:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#15294D"/>
+        <Setter Property="BorderBrush" Value="#38BDF8"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.sidebar-nav-item">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="9,6"/>
+        <Setter Property="Background" Value="#081122"/>
+        <Setter Property="BorderBrush" Value="#162947"/>
+        <Setter Property="BorderThickness" Value="2,1,1,1"/>
+        <Setter Property="Foreground" Value="#C4D8F2"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.sidebar-nav-item:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#122444"/>
+        <Setter Property="BorderBrush" Value="#38BDF8"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.sidebar-nav-item.active">
+        <Setter Property="Background" Value="#17305C"/>
+        <Setter Property="BorderBrush" Value="#00F5FF"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
     <!-- ═══ v6.0.0 3D PHYSICAL STEPPING-FORWARD OMNI FOLDER BUTTONS ═══ -->
     <Style Selector="Button.folder-tab-3d">
         <Setter Property="Background">
@@ -1139,7 +1188,7 @@
         <Setter Property="Foreground" Value="#9BC0E8"/>
         <Setter Property="BorderBrush" Value="#254272"/>
         <Setter Property="BorderThickness" Value="1,1.75,1,0"/>
-        <Setter Property="CornerRadius" Value="9,16,0,0"/>
+        <Setter Property="CornerRadius" Value="4,6,0,0"/>
         <Setter Property="Padding" Value="11,5.5,14,5"/>
         <Setter Property="Margin" Value="0,4,2,0"/>
         <Setter Property="FontSize" Value="10.8"/>
@@ -1210,7 +1259,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Segment" Background="#0A1426" BorderBrush="#1D3256"
-                        BorderThickness="1" CornerRadius="9" Padding="11,4">
+                        BorderThickness="1" CornerRadius="4" Padding="11,4">
                     <Border.Transitions>
                         <Transitions>
                             <BrushTransition Property="Background" Duration="0:0:0.15"/>

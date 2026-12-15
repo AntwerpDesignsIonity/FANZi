@@ -408,379 +408,647 @@ public sealed class LocalQaServerService : IDisposable
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>FANZi IO-nity v6.0.0 — Live Localhost QA Studio</title>
+<title>FANZi IO-nity v6.1.0 — Uniform Architectural QA Studio</title>
 <style>
 :root{
-  --bg:#040812; --panel:#091225; --card:#0d1931; --cyan:#00f5ff; --violet:#a855f7;
-  --pink:#ff2e93; --emerald:#00ffa3; --amber:#fbbf24; --text:#e8f2ff; --muted:#7ea0c9;
+  --bg:#040812; --panel:#081021; --card:#0c172c; --border:#1e355e; --cyan:#00f5ff;
+  --violet:#a855f7; --pink:#ff2e93; --plat:#9bb8dc; --text:#e8f2ff; --muted:#7294bd;
 }
 *{box-sizing:border-box}
 body{
   margin:0; font-family:'Segoe UI',Inter,system-ui,sans-serif; color:var(--text);
-  background:radial-gradient(circle at 12% 8%,rgba(0,245,255,.14),transparent 36%),
-             radial-gradient(circle at 86% 12%,rgba(168,85,247,.16),transparent 40%),
-             radial-gradient(circle at 50% 90%,rgba(255,46,147,.10),transparent 42%),
+  background:radial-gradient(circle at 12% 8%,rgba(0,245,255,.10),transparent 36%),
+             radial-gradient(circle at 86% 12%,rgba(168,85,247,.12),transparent 40%),
              #040812;
-  min-height:100vh; padding:12px;
+  min-height:100vh; padding:10px;
 }
-/* Neon RGB glowing application outer frame */
+/* Crisp architectural neon RGB frame (sharp 6px corners, not overly rounded) */
 .app-shell{
-  position:relative; border-radius:18px; padding:2px;
+  border-radius:6px; padding:1.5px;
   background:linear-gradient(125deg,#00f5ff,#3b82f6,#a855f7,#ff2e93,#00ffa3);
-  box-shadow:0 0 28px rgba(0,245,255,.32), 0 0 54px rgba(168,85,247,.22);
+  box-shadow:0 0 22px rgba(0,245,255,.26), 0 0 42px rgba(168,85,247,.18);
 }
 .app-inner{
-  background:linear-gradient(180deg,rgba(7,14,29,.96),rgba(4,9,20,.98));
-  border-radius:16px; padding:16px 20px 22px; min-height:calc(100vh - 28px);
+  background:linear-gradient(180deg,rgba(7,14,29,.97),rgba(4,9,20,.99));
+  border-radius:5px; padding:12px 14px 16px; min-height:calc(100vh - 24px);
+  display:flex; flex-direction:column; gap:10px;
 }
+.ico{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:square; stroke-linejoin:miter; flex:0 0 auto}
 .topbar{
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
-  padding-bottom:14px; border-bottom:1px solid rgba(56,189,248,.22);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  padding-bottom:10px; border-bottom:1px solid rgba(56,189,248,.22);
 }
-.brand{display:flex; align-items:center; gap:12px}
-.logo-orb{
-  width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
-  font-weight:900; font-size:20px; color:#fff;
-  background:linear-gradient(135deg,#00f5ff,#3b82f6 52%,#a855f7);
-  box-shadow:0 0 20px rgba(0,245,255,.55);
+.brand{display:flex; align-items:center; gap:10px}
+.logo-box{
+  width:38px; height:38px; border-radius:4px; display:grid; place-items:center;
+  background:linear-gradient(135deg,#0c2246,#1b3b70); border:1px solid #38bdf8;
+  color:#e8f2ff; box-shadow:0 0 14px rgba(0,245,255,.28);
 }
-.brand h1{margin:0; font-size:20px; letter-spacing:.6px; background:linear-gradient(90deg,#fff,#67e8f9,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
-.brand small{color:var(--muted); font-size:11px; letter-spacing:1.1px; text-transform:uppercase}
-.badges{display:flex; gap:8px; flex-wrap:wrap}
+.brand h1{margin:0; font-size:17px; letter-spacing:.8px; color:#e8f2ff; font-weight:900}
+.brand small{color:var(--muted); font-size:10.5px; letter-spacing:1.1px; text-transform:uppercase}
+.badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
 .pill{
-  padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700;
-  background:rgba(15,31,59,.9); border:1px solid rgba(56,189,248,.35); color:#a5f3fc;
+  padding:4px 9px; border-radius:4px; font-size:10.5px; font-weight:700;
+  background:#0a162b; border:1px solid #24406e; color:#c4daf5;
+  display:inline-flex; align-items:center; gap:6px;
 }
-.pill.live{border-color:var(--emerald); color:var(--emerald); box-shadow:0 0 12px rgba(0,255,163,.25)}
+.pill.live{border-color:#0ea5e9; color:#e0f2fe}
 
-/* ═══ 3D PHYSICAL STEPPING-FORWARD FOLDER TABS ═══ */
-.folder-deck{
-  display:flex; align-items:flex-end; flex-wrap:wrap; gap:4px; margin-top:14px; padding:8px 8px 0;
-  overflow:visible; perspective:900px;
+/* Automated Studio Relations Strip */
+.auto-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  background:#071022; border:1px solid #1e355e; border-radius:4px; padding:6px 10px;
 }
+.auto-left{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.auto-right{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--plat)}
+.rel-tag{
+  font-size:10px; font-weight:800; letter-spacing:.9px; color:#9bb8dc;
+  background:#0c1a33; border:1px solid #223c69; border-radius:4px; padding:3px 8px;
+}
+
+/* Workspace Layout: Left Pullout Sidebar + Right 3D Folder Deck */
+.workspace{display:flex; gap:10px; align-items:stretch; flex:1}
+.pullout-sidebar{
+  width:274px; flex:0 0 274px; background:#060e1d; border:1px solid #233e6e; border-radius:4px;
+  padding:9px; display:flex; flex-direction:column; gap:8px; transition:width .18s ease, flex-basis .18s ease;
+  box-shadow:6px 0 22px rgba(0,0,0,.45);
+}
+.pullout-sidebar.collapsed{width:40px; flex:0 0 40px; padding:6px 4px; align-items:center}
+.pullout-sidebar.collapsed .sb-hide{display:none !important}
+.sb-head{display:flex; align-items:center; justify-content:space-between; gap:6px; border-bottom:1px solid #1a3057; padding-bottom:7px}
+.sb-title{font-size:10.5px; font-weight:900; letter-spacing:1.2px; color:#dcebff; display:flex; align-items:center; gap:6px}
+.sb-filter-box{background:#091429; border:1px solid #1b3158; border-radius:4px; padding:7px; display:flex; flex-direction:column; gap:6px}
+.sb-row{display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; color:var(--muted)}
+.sb-group{display:flex; flex-direction:column; gap:3px}
+.sb-group-hdr{
+  width:100%; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px;
+  background:#0d1b34; border:1px solid #213a66; border-radius:4px; padding:6px 8px;
+  color:#9bb8dc; font-size:10px; font-weight:900; letter-spacing:.9px; text-transform:uppercase;
+}
+.sb-group-hdr:hover{border-color:#38bdf8; color:#fff}
+.sb-items{display:flex; flex-direction:column; gap:3px; padding-left:4px}
+.sb-items.hidden{display:none}
+.sb-item{
+  width:100%; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:7px;
+  background:#081224; border:1px solid #162947; border-left:2px solid #223c69; border-radius:4px;
+  padding:6px 8px; color:#c4d8f2; font-size:11.5px; font-weight:600; text-align:left;
+}
+.sb-item:hover{background:#112342; border-color:#38bdf8; color:#fff}
+.sb-item.active{background:#162f5c; border-color:#2c5aa0; border-left:2.5px solid #00f5ff; color:#fff; font-weight:700}
+.sb-item .lbl{display:flex; align-items:center; gap:7px}
+.sb-badge{font-size:9px; font-weight:800; color:#7ea0c9; border:1px solid #20375e; border-radius:3px; padding:1px 4px}
+.sb-ctrl{background:#091429; border:1px solid #192e52; border-radius:4px; padding:6px 7px; display:flex; flex-direction:column; gap:5px}
+
+/* Main Content + Sharp 3D Stepping-Forward Architectural Folder Tabs */
+.main-col{flex:1; min-width:0; display:flex; flex-direction:column}
+.folder-deck{display:flex; align-items:flex-end; flex-wrap:wrap; gap:3px; padding:4px 4px 0}
 .folder-tab{
   position:relative; cursor:pointer; user-select:none; border:none; outline:none;
-  padding:9px 12px 9px 11px; font-weight:800; font-size:11.6px; color:#8eb0da;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 11px 7px 10px; font-weight:700; font-size:11.2px; color:#88aed6;
   background:linear-gradient(180deg,#11203d 0%,#0a1429 100%);
-  border-top:2px solid #264272; border-left:1px solid #223b68; border-right:1px solid #1b3157;
-  border-radius:11px 19px 0 0;
-  transform:translateY(5px) scale(.97);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 -2px 8px rgba(0,0,0,.45);
-  transition:all .2s cubic-bezier(.22,1,.36,1);
-  white-space:nowrap;
-  z-index:1;
+  border-top:1.5px solid #254070; border-left:1px solid #203761; border-right:1px solid #1b3056;
+  border-radius:4px 7px 0 0;
+  transform:translateY(4px); transition:all .16s ease; white-space:nowrap; z-index:1;
 }
-.folder-tab::before{
-  content:''; position:absolute; top:0; left:8px; right:16px; height:3px; border-radius:0 0 4px 4px;
-  background:rgba(96,165,250,.35); transition:all .2s;
-}
-.folder-tab:hover{
-  color:#e2f1ff; transform:translateY(1px) scale(.99);
-  background:linear-gradient(180deg,#19315c 0%,#0f1f3d 100%);
-  border-top-color:#38bdf8;
-}
+.folder-tab:hover{color:#e8f2ff; transform:translateY(1px); border-top-color:#38bdf8}
 .folder-tab.active{
-  color:#ffffff; z-index:20;
-  padding:11px 14px 11px 13px;
-  transform:translateY(0px) scale(1.03);
+  color:#ffffff; z-index:20; padding:10px 13px 9px 12px; transform:translateY(0);
   background:linear-gradient(180deg,#1d3d73 0%,#0f2245 55%,#0b1730 100%);
-  border-top:3px solid var(--cyan);
-  border-left:1.5px solid rgba(0,245,255,.65);
-  border-right:1.5px solid rgba(168,85,247,.65);
-  box-shadow:0 -8px 24px rgba(0,245,255,.32), 0 -2px 14px rgba(168,85,247,.32), inset 0 1px 0 rgba(255,255,255,.45);
-  margin-bottom:-2px;
+  border-top:2.5px solid var(--cyan); border-left:1px solid #38bdf8; border-right:1px solid #a855f7;
+  box-shadow:0 -5px 16px rgba(0,245,255,.24), inset 0 1px 0 rgba(255,255,255,.35);
+  margin-bottom:-1px;
 }
-.folder-tab.active::before{
-  height:4px; left:6px; right:14px;
-  background:linear-gradient(90deg,#00f5ff,#a855f7,#ff2e93);
-  box-shadow:0 0 12px #00f5ff;
-}
-
-/* Folder Body Container fused directly under active 3D folder tab */
 .folder-body{
-  position:relative; z-index:10;
+  position:relative; z-index:10; flex:1;
   background:linear-gradient(180deg,#0b1730 0%,#071022 100%);
-  border:1.5px solid rgba(0,245,255,.38);
-  border-radius:0 16px 16px 16px;
-  padding:18px;
-  box-shadow:0 16px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(0,245,255,.25);
+  border:1px solid #2c4f87; border-top:1.5px solid #38bdf8;
+  border-radius:0 5px 5px 5px; padding:14px;
 }
 .pane{display:none}
-.pane.active{display:block; animation:fadeStep .2s ease}
-@keyframes fadeStep{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px}
+.pane.active{display:block}
+.rel-strip{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  background:#081224; border:1px solid #1c335a; border-radius:4px; padding:7px 10px; margin-bottom:12px;
+}
+.rel-strip span{font-size:10.5px; font-weight:800; color:#9bb8dc; letter-spacing:.6px}
+.rel-chips{display:flex; gap:5px; flex-wrap:wrap}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:12px}
 .card{
-  position:relative; overflow:hidden;
-  background:linear-gradient(180deg,rgba(17,32,62,.88),rgba(9,19,38,.94));
-  border:1px solid rgba(74,132,226,.32); border-radius:14px; padding:15px;
-  box-shadow:0 10px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12);
+  position:relative; background:#0b162b; border:1px solid #223b68; border-radius:5px; padding:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
 }
-.card::before{
-  content:''; position:absolute; top:0; left:0; right:0; height:2.5px;
-  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));
+.card::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#38bdf8,#818cf8,#a855f7)}
+.card h3{margin:0 0 8px; font-size:12.5px; letter-spacing:.7px; text-transform:uppercase; color:#dcebff; display:flex; justify-content:space-between; align-items:center; gap:8px}
+.row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
+input[type=text],input[type=password],select{
+  background:#050c1b; color:#e8f2ff; border:1px solid #254170; border-radius:4px;
+  padding:6px 8px; font-size:12px; outline:none;
 }
-.card h3{margin:0 0 8px; font-size:14px; letter-spacing:.5px; color:#e0f2fe; display:flex; justify-content:space-between; align-items:center}
-.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px}
-input,select{
-  background:#060e1f; color:#e8f2ff; border:1px solid #264373; border-radius:9px;
-  padding:7px 10px; font-size:12.5px; outline:none;
-}
-input:focus,select:focus{border-color:var(--cyan); box-shadow:0 0 0 2px rgba(0,245,255,.18)}
+input[type=range]{accent-color:#38bdf8; cursor:pointer; height:4px}
+input:focus,select:focus{border-color:#38bdf8}
 button.btn{
-  cursor:pointer; border:none; border-radius:9px; padding:8px 13px; font-weight:700; font-size:12px;
-  color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed);
-  box-shadow:0 4px 14px rgba(37,99,235,.35); transition:transform .12s,filter .15s;
+  cursor:pointer; border:1px solid #355d9c; border-radius:4px; padding:6px 11px; font-weight:700; font-size:11.5px;
+  color:#fff; background:linear-gradient(180deg,#1d4ed8,#1e40af); display:inline-flex; align-items:center; gap:6px;
 }
-button.btn:hover{filter:brightness(1.16); transform:translateY(-1px)}
-button.btn.cyan{background:linear-gradient(135deg,#0891b2,#2563eb)}
-button.btn.emerald{background:linear-gradient(135deg,#059669,#0d9488)}
-button.btn.danger{background:linear-gradient(135deg,#dc2626,#be123c)}
-button.btn.ghost{background:#112242; border:1px solid #2d4d82; box-shadow:none}
+button.btn:hover{filter:brightness(1.16); border-color:#60a5fa}
+button.btn.ghost{background:#0e1c36; border-color:#264272; color:#c8dcf4}
+button.btn.danger{background:#5c1622; border-color:#b91c1c; color:#fecaca}
 pre.out{
-  background:#040a16; border:1px solid #1b3159; border-radius:10px; padding:11px;
-  font-family:'Cascadia Code',Consolas,monospace; font-size:11.5px; color:#a5f3fc;
-  max-height:260px; overflow:auto; white-space:pre-wrap; margin:8px 0 0;
+  background:#040914; border:1px solid #1a2f55; border-radius:4px; padding:10px;
+  font-family:'Cascadia Code',Consolas,monospace; font-size:11.2px; color:#b8d7f5;
+  max-height:240px; overflow:auto; white-space:pre-wrap; margin:6px 0 0;
 }
-.kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px}
-.kpi{
-  background:rgba(7,16,34,.92); border:1px solid rgba(56,189,248,.28); border-radius:12px; padding:11px 13px;
-}
-.kpi .lbl{font-size:10px; font-weight:800; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase}
-.kpi .val{font-size:20px; font-weight:900; margin-top:3px; color:#fff}
-.kpi .sub{font-size:11px; color:var(--emerald)}
+.kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:12px}
+.kpi{background:#081224; border:1px solid #1e355e; border-radius:5px; padding:10px 12px}
+.kpi .lbl{font-size:9.5px; font-weight:800; letter-spacing:1.1px; color:var(--muted); text-transform:uppercase}
+.kpi .val{font-size:18px; font-weight:900; margin-top:3px; color:#fff}
+.kpi .sub{font-size:10.5px; color:#8eaed4}
 </style>
 </head>
 <body>
 <div class="app-shell">
   <div class="app-inner">
+    <!-- TOP BAR -->
     <div class="topbar">
       <div class="brand">
-        <div class="logo-orb">⚡</div>
+        <div class="logo-box">
+          <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/></svg>
+        </div>
         <div>
-          <h1>FANZi by IONITY — v6.0.0 OMNI QA CONSOLE</h1>
-          <small>3D Stepping-Forward Folder Deck · Proprietary Software © Ionity Global (Pty) Ltd</small>
+          <h1>FANZi by IONITY — v6.1.0 UNIFORM ARCHITECTURAL QA STUDIO</h1>
+          <small>Monochrome Platinum Icons · Sharp Edges · Pullout Sidebar · Relations &amp; Automation · Proprietary © Ionity Global</small>
         </div>
       </div>
       <div class="badges">
-        <span class="pill live" id="liveBadge">● LIVE localhost:__QA_PORT__</span>
-        <span class="pill" id="adbBadge">ADB: Checking…</span>
-        <span class="pill" id="avBadge">AV Defs: …</span>
-        <span class="pill" id="lockBadge">Lockout: …</span>
+        <span class="pill live" id="liveBadge">LIVE 127.0.0.1:__QA_PORT__</span>
+        <span class="pill" id="adbBadge">ADB: Checking...</span>
+        <span class="pill" id="avBadge">AV Defs: ...</span>
+        <span class="pill" id="lockBadge">Lockout: ...</span>
       </div>
     </div>
 
-    <!-- 3D PHYSICAL STEPPING-FORWARD FOLDER TABS -->
-    <div class="folder-deck" id="folderDeck">
-      <button class="folder-tab active" data-tab="dash">📊 Dashboard &amp; Visuals</button>
-      <button class="folder-tab" data-tab="net">📡 Net · Wi-Fi · DNS · PCAP</button>
-      <button class="folder-tab" data-tab="phone">📱 Phone · Battery · Shizuku</button>
-      <button class="folder-tab" data-tab="term">💻 Phone Terminal</button>
-      <button class="folder-tab" data-tab="vault">🔐 Files · Safe Vault · Share</button>
-      <button class="folder-tab" data-tab="ble">📶 BLE &amp; IoT GATT</button>
-      <button class="folder-tab" data-tab="lock">🔒 Strict Lockout</button>
-      <button class="folder-tab" data-tab="av">🛡 Antivirus &amp; Proxy</button>
+    <!-- AUTOMATED RELATIONS & PULLOUT CONTROL STRIP -->
+    <div class="auto-bar">
+      <div class="auto-left">
+        <button class="btn" id="toggleSidebarBtn" onclick="toggleSidebar()">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          STUDIOS PULLOUT
+        </button>
+        <span class="rel-tag" id="activeRelTag">RELATION: CORE DASHBOARD &lt;-&gt; AUTOMATED TELEMETRY</span>
+        <span style="font-size:11px;color:#8eaed4" id="autoStatusLine">AUTO-SYNC ON (20s) · Synchronizing RF, Flows, ADB &amp; Security Guard...</span>
+      </div>
+      <div class="auto-right">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="autoSyncToggle" checked onchange="resetAutoTimer()"/> AUTO-SYNC
+        </label>
+        <span>CADENCE</span>
+        <input type="range" id="autoCadenceSlider" min="5" max="120" value="20" style="width:90px" oninput="updateCadenceLabel()"/>
+        <strong id="autoCadenceLbl" style="width:32px;color:#e8f2ff">20s</strong>
+      </div>
     </div>
 
-    <div class="folder-body">
-      <!-- 1. DASHBOARD -->
-      <section class="pane active" id="pane-dash">
-        <div class="kpi-row" id="dashKpis">
-          <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.0.0</div><div class="sub">Omni Cyber-Folder</div></div>
-          <div class="kpi"><div class="lbl">QA SERVER</div><div class="val">127.0.0.1:__QA_PORT__</div><div class="sub">Real C# Backend Active</div></div>
-          <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking…</div><div class="sub">Zero-Root / No Jailbreak</div></div>
-          <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">…</div><div class="sub">Malware + Spyware + Proxy</div></div>
+    <!-- WORKSPACE: LEFT PULLOUT SIDEBAR + RIGHT 3D FOLDER DECK -->
+    <div class="workspace">
+      <aside class="pullout-sidebar" id="pulloutSidebar">
+        <div class="sb-head">
+          <span class="sb-title sb-hide">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></svg>
+            STUDIO PULLOUT
+          </span>
+          <button class="btn ghost" style="padding:3px 7px;font-size:11px" onclick="toggleSidebar()" id="sbCollapseBtn" title="Collapse or Pull Out Sidebar">◂</button>
         </div>
-        <div class="grid">
-          <div class="card">
-            <h3>✨ Live v6.0.0 System Status <button class="btn cyan" onclick="loadStatus()">↻ Refresh</button></h3>
-            <pre class="out" id="statusOut">Loading live telemetry…</pre>
-          </div>
-          <div class="card">
-            <h3>🗂 3D Folder Architecture &amp; Quick Jump</h3>
-            <p style="font-size:12.5px;color:#9fc0e6;line-height:1.55">
-              Every top tab is a <strong>3D physical folder stepping forward</strong> with neon cyan-violet-magenta rim lighting fused straight into the active workspace below. Click any folder tab above to test real live backend actions: Wi-Fi dBm &amp; Dead-Zone Analyzer, Multi-Hop Traceroute, DNS/WHOIS/Port Scan, Wireshark <code>.pcap</code> Export, Non-Root Android Battery/Shizuku Tweaker, Phone Terminal, AES-256-GCM Safe Vault, Offline Quick Share, BLE GATT Debugger, Strict Lockout, and Antivirus/Spyware Instant Fix.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      <!-- 2. NETWORK, WI-FI, DNS, PCAP, RSS -->
-      <section class="pane" id="pane-net">
-        <div class="grid">
-          <div class="card">
-            <h3>📶 Wi-Fi Signal (dBm), Congestion &amp; Dead-Zone <button class="btn cyan" onclick="apiCall('/api/network/wifi','GET',null,'wifiOut')">Scan Wi-Fi</button></h3>
-            <pre class="out" id="wifiOut">Click "Scan Wi-Fi" to measure live dBm, channel overlap &amp; router placement advice.</pre>
-          </div>
-          <div class="card">
-            <h3>🌐 Traceroute · DNS (A/AAAA/MX/TXT) · WHOIS · Ports</h3>
-            <div class="row">
-              <input id="netTarget" value="ionity.today" style="flex:1" placeholder="domain or IP"/>
-              <button class="btn" onclick="apiCall('/api/network/dns','POST',{domain:val('netTarget'),type:'ALL'},'dnsOut')">DNS Records</button>
-              <button class="btn cyan" onclick="apiCall('/api/network/whois','POST',{target:val('netTarget')},'dnsOut')">WHOIS</button>
-              <button class="btn emerald" onclick="apiCall('/api/network/traceroute','POST',{host:'8.8.8.8',maxHops:10},'dnsOut')">Traceroute</button>
-              <button class="btn ghost" onclick="apiCall('/api/network/ports','POST',{host:'127.0.0.1',udp:true},'dnsOut')">Port Scan</button>
-            </div>
-            <pre class="out" id="dnsOut">Run DNS, WHOIS, Traceroute, or TCP/UDP Port Scan…</pre>
-          </div>
-          <div class="card">
-            <h3>🦈 Outbound App Traffic Inspector &amp; Wireshark .pcap Export</h3>
-            <div class="row">
-              <button class="btn cyan" onclick="apiCall('/api/network/connections','GET',null,'pcapOut')">Inspect App Connections</button>
-              <button class="btn emerald" onclick="apiCall('/api/network/pcap','POST',{},'pcapOut')">⬇ Export Wireshark .pcap</button>
-            </div>
-            <pre class="out" id="pcapOut">Inspect real-time outbound process flows or export standards-compliant Wireshark .pcap.</pre>
-          </div>
-          <div class="card">
-            <h3>📰 RSS Threat Scanner &amp; Proxy / Secure DNS</h3>
-            <div class="row">
-              <button class="btn" onclick="apiCall('/api/network/rss','POST',{url:'https://www.cisa.gov/cybersecurity-advisories/all.xml'},'rssOut')">Scan CISA RSS</button>
-              <button class="btn cyan" onclick="apiCall('/api/network/proxy','GET',null,'rssOut')">Inspect Proxy/DNS</button>
-              <button class="btn danger" onclick="apiCall('/api/network/proxy','POST',{action:'reset-proxy'},'rssOut')">Reset Hijacked Proxy</button>
-            </div>
-            <pre class="out" id="rssOut">Scan live threat RSS feeds or audit Windows Proxy &amp; DNS settings.</pre>
+        <div class="sb-filter-box sb-hide">
+          <div class="sb-row">
+            <span>SECTION</span>
+            <select id="sbFilter" style="flex:1;padding:4px 6px;font-size:11px" onchange="applySidebarFilter()">
+              <option value="all">All Sections</option>
+              <option value="net">Network &amp; RF</option>
+              <option value="mobile">Mobile &amp; Hardware</option>
+              <option value="storage">Storage &amp; Vault</option>
+              <option value="sec">Security &amp; OS</option>
+            </select>
           </div>
         </div>
-      </section>
 
-      <!-- 3. PHONE, BATTERY LAB & SHIZUKU -->
-      <section class="pane" id="pane-phone">
-        <div class="grid">
-          <div class="card">
-            <h3>🔋 Phone Battery Lab (Real mAh Health · Drain · Deep Sleep · 80% Alarm)</h3>
-            <div class="row">
-              <input id="designMah" value="5000" style="width:95px" title="Factory mAh"/>
-              <input id="alarmLim" value="80" style="width:70px" title="Charge Alarm %"/>
-              <button class="btn emerald" onclick="apiCall('/api/phone/battery','POST',{designMah:+val('designMah'),alarmLimit:+val('alarmLim')},'phoneBatOut')">Read Battery Lab</button>
-              <button class="btn cyan" onclick="apiCall('/api/phone/status','GET',null,'phoneBatOut')">Full Specs &amp; Thermal</button>
+        <!-- GROUP 1: NETWORK & RF -->
+        <div class="sb-group sb-hide" data-group="net">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-net', this)">
+            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> NETWORK &amp; RF</span>
+            <span>▾</span>
+          </button>
+          <div class="sb-items" id="grp-net">
+            <button class="sb-item" data-tab="net" onclick="openTab('net')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>Wi-Fi dBm · DNS · PCAP</span><span class="sb-badge">NET</span></button>
+            <div class="sb-ctrl">
+              <div class="sb-row">
+                <span>DNS</span>
+                <select id="sbDnsPreset" style="flex:1;padding:3px 5px;font-size:10.5px">
+                  <option value="cloudflare">Cloudflare 1.1.1.1</option>
+                  <option value="quad9">Quad9 9.9.9.9</option>
+                  <option value="adguard">AdGuard DNS</option>
+                  <option value="google">Google 8.8.8.8</option>
+                  <option value="dhcp">Automatic DHCP</option>
+                </select>
+                <button class="btn ghost" style="padding:3px 7px;font-size:10px" onclick="apiCall('/api/network/proxy','POST',{action:'set-dns',preset:val('sbDnsPreset')},'rssOut');openTab('net')">Set</button>
+              </div>
             </div>
-            <pre class="out" id="phoneBatOut">Connect Android via USB or Wireless ADB (Zero-Root / No Jailbreak) and read Real Battery Health, Charging mA/V/W, Deep Sleep &amp; App Power Drain.</pre>
-          </div>
-          <div class="card">
-            <h3>⚙ Zero-Root Phone UI, Developer Tweaks &amp; Shizuku Superpowers</h3>
-            <div class="row">
-              <button class="btn" onclick="apiCall('/api/phone/tweak','POST',{kind:'statusbar',icons:'bluetooth,alarm_clock,nfc'},'phoneTweakOut')">Hide Cluttered Status Icons</button>
-              <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'statusbar',icons:''},'phoneTweakOut')">Restore Status Icons</button>
-            </div>
-            <div class="row">
-              <button class="btn cyan" onclick="apiCall('/api/phone/tweak','POST',{kind:'immersive',mode:'full',pkg:'*'},'phoneTweakOut')">Force Full-Screen Immersive</button>
-              <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'airplane',bt:true,wifi:true},'phoneTweakOut')">Airplane: Keep BT+WiFi</button>
-            </div>
-            <div class="row">
-              <button class="btn" onclick="apiCall('/api/phone/tweak','POST',{kind:'animation',scale:0.75},'phoneTweakOut')">Anim 0.75x</button>
-              <button class="btn" onclick="apiCall('/api/phone/tweak','POST',{kind:'animation',scale:0.25},'phoneTweakOut')">Anim 0.25x</button>
-              <button class="btn emerald" onclick="apiCall('/api/phone/shizuku','POST',{action:'start'},'phoneTweakOut')">⚡ Start Shizuku (ADB)</button>
-              <button class="btn cyan" onclick="apiCall('/api/phone/shizuku','POST',{action:'grant',package:'com.aistra.hail'},'phoneTweakOut')">Grant Hail/SD Maid/DarQ</button>
-            </div>
-            <pre class="out" id="phoneTweakOut">Zero-Root / No-Jailbreak special permission engine ready.</pre>
           </div>
         </div>
-      </section>
 
-      <!-- 4. DEDICATED PHONE TERMINAL -->
-      <section class="pane" id="pane-term">
-        <div class="card">
-          <h3>💻 Dedicated Phone Terminal (Create &amp; Run From Any Working Folder)</h3>
-          <div class="row">
-            <input id="termFolder" value="/sdcard/FANZi-Work" style="width:240px" placeholder="Working folder"/>
-            <button class="btn emerald" onclick="apiCall('/api/terminal/mkdir','POST',{path:val('termFolder'),local:false},'termOut')">📁 Create Folder (mkdir)</button>
-            <input id="termCmd" value="echo FANZi-Phone-Terminal-Ready && dir" style="flex:1" placeholder="Shell command…"/>
-            <button class="btn cyan" onclick="apiCall('/api/terminal/exec','POST',{cwd:val('termFolder'),cmd:val('termCmd'),local:false},'termOut')">▶ Run Command</button>
-          </div>
-          <pre class="out" id="termOut">Ready — runs directly on connected Android phone via ADB (with automatic Local Workspace Sandbox fallback when phone is unplugged).</pre>
-        </div>
-      </section>
-
-      <!-- 5. FILES, SMART CLEANUP, SAFE VAULT & QUICK SHARE -->
-      <section class="pane" id="pane-vault">
-        <div class="grid">
-          <div class="card">
-            <h3>🧹 Smart Junk / Duplicate Cards &amp; Unused Apps</h3>
-            <div class="row">
-              <button class="btn cyan" onclick="apiCall('/api/vault/cleanup-scan','POST',{},'cleanOut')">Scan Duplicates · Memes · Videos</button>
-              <button class="btn" onclick="apiCall('/api/vault/unused-apps','GET',null,'cleanOut')">Find Unused Apps</button>
-              <button class="btn ghost" onclick="apiCall('/api/vault/files','POST',{folder:'downloads'},'cleanOut')">Browse Downloads</button>
+        <!-- GROUP 2: MOBILE & HARDWARE -->
+        <div class="sb-group sb-hide" data-group="mobile">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-mobile', this)">
+            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg> MOBILE &amp; HARDWARE</span>
+            <span>▾</span>
+          </button>
+          <div class="sb-items" id="grp-mobile">
+            <button class="sb-item" data-tab="phone" onclick="openTab('phone')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10"/><line x1="22" y1="10" x2="22" y2="14"/></svg>Phone Battery &amp; Shizuku</span><span class="sb-badge">ADB</span></button>
+            <button class="sb-item" data-tab="term" onclick="openTab('term')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Phone Terminal &amp; Folders</span><span class="sb-badge">SH</span></button>
+            <button class="sb-item" data-tab="ble" onclick="openTab('ble')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/></svg>BLE &amp; IoT GATT Debugger</span><span class="sb-badge">BLE</span></button>
+            <div class="sb-ctrl">
+              <div class="sb-row">
+                <span>ALARM</span>
+                <input type="range" id="sbAlarmSlider" min="50" max="100" value="80" style="flex:1" oninput="syncAlarm(this.value)"/>
+                <strong id="sbAlarmLbl" style="color:#e8f2ff">80%</strong>
+              </div>
             </div>
-            <pre class="out" id="cleanOut">Scan storage for SHA-256 duplicates, blurry images, old screenshots, memes, and large videos.</pre>
           </div>
-          <div class="card">
-            <h3>🔐 AES-256-GCM Encrypted Safe Folder &amp; Offline Quick Share</h3>
-            <div class="row">
-              <input id="vaultPin" type="password" value="2580" style="width:120px" placeholder="Vault PIN"/>
-              <button class="btn emerald" onclick="apiCall('/api/vault/unlock','POST',{action:'unlock',pin:val('vaultPin')},'vaultOut')">🔓 Unlock / Init Safe Folder</button>
-              <button class="btn ghost" onclick="apiCall('/api/vault/unlock','POST',{action:'lock'},'vaultOut')">🔒 Lock</button>
+        </div>
+
+        <!-- GROUP 3: STORAGE & VAULT -->
+        <div class="sb-group sb-hide" data-group="storage">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-storage', this)">
+            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg> STORAGE &amp; VAULT</span>
+            <span>▾</span>
+          </button>
+          <div class="sb-items" id="grp-storage">
+            <button class="sb-item" data-tab="vault" onclick="openTab('vault')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Files · Safe Vault · Share</span><span class="sb-badge">AES</span></button>
+          </div>
+        </div>
+
+        <!-- GROUP 4: SECURITY & OS -->
+        <div class="sb-group sb-hide" data-group="sec">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-sec', this)">
+            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg> SECURITY &amp; OS</span>
+            <span>▾</span>
+          </button>
+          <div class="sb-items" id="grp-sec">
+            <button class="sb-item" data-tab="av" onclick="openTab('av')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Antivirus · Spyware · Proxy</span><span class="sb-badge">AV</span></button>
+            <button class="sb-item" data-tab="lock" onclick="openTab('lock')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Strict Focus Lockout</span><span class="sb-badge">LOCK</span></button>
+            <div class="sb-ctrl">
+              <div class="sb-row">
+                <span>LOCK</span>
+                <input type="range" id="sbLockSlider" min="5" max="240" value="30" style="flex:1" oninput="syncLockMins(this.value)"/>
+                <strong id="sbLockLbl" style="color:#e8f2ff">30m</strong>
+              </div>
             </div>
-            <div class="row">
-              <button class="btn cyan" onclick="apiCall('/api/vault/quickshare','POST',{action:'start'},'vaultOut')">📡 Start Offline Wi-Fi Quick Share</button>
-              <button class="btn danger" onclick="apiCall('/api/vault/quickshare','POST',{action:'stop'},'vaultOut')">Stop Quick Share</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN FOLDER WORKSPACE -->
+      <main class="main-col">
+        <div class="folder-deck" id="folderDeck">
+          <button class="folder-tab active" data-tab="dash" onclick="openTab('dash')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Dashboard</button>
+          <button class="folder-tab" data-tab="net" onclick="openTab('net')"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Network · PCAP</button>
+          <button class="folder-tab" data-tab="phone" onclick="openTab('phone')"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg>Phone · Shizuku</button>
+          <button class="folder-tab" data-tab="term" onclick="openTab('term')"><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Phone Terminal</button>
+          <button class="folder-tab" data-tab="vault" onclick="openTab('vault')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Files · Vault</button>
+          <button class="folder-tab" data-tab="ble" onclick="openTab('ble')"><svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/></svg>BLE · GATT</button>
+          <button class="folder-tab" data-tab="lock" onclick="openTab('lock')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Focus Lockout</button>
+          <button class="folder-tab" data-tab="av" onclick="openTab('av')"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Antivirus</button>
+        </div>
+
+        <div class="folder-body">
+          <!-- 1. DASHBOARD -->
+          <section class="pane active" id="pane-dash">
+            <div class="rel-strip">
+              <span>SYSTEM RELATIONS MAP: DASHBOARD &lt;-&gt; NETWORK &lt;-&gt; PHONE ADB &lt;-&gt; VAULT &lt;-&gt; SECURITY</span>
+              <div class="rel-chips">
+                <button class="btn ghost" onclick="openTab('net')">Go: Network/PCAP</button>
+                <button class="btn ghost" onclick="openTab('phone')">Go: Phone Lab</button>
+                <button class="btn ghost" onclick="openTab('av')">Go: Antivirus</button>
+              </div>
             </div>
-            <pre class="out" id="vaultOut">PBKDF2-SHA256 + AES-256-GCM Safe Folder &amp; Zero-Internet Peer-to-Peer Quick Share ready.</pre>
-          </div>
-        </div>
-      </section>
+            <div class="kpi-row">
+              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.1.0</div><div class="sub">Uniform Architectural</div></div>
+              <div class="kpi"><div class="lbl">QA ENDPOINT</div><div class="val">127.0.0.1:__QA_PORT__</div><div class="sub">Automated Loop Active</div></div>
+              <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking...</div><div class="sub">Zero-Root / No Jailbreak</div></div>
+              <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">...</div><div class="sub">Malware + Spyware + Proxy</div></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <h3>Live Automated System Telemetry <button class="btn" onclick="loadStatus()">Refresh</button></h3>
+                <pre class="out" id="statusOut">Loading live telemetry...</pre>
+              </div>
+              <div class="card">
+                <h3>Architectural Design &amp; Relations Overview</h3>
+                <p style="font-size:12px;color:#9bb8dc;line-height:1.6;margin:4px 0 0">
+                  All modules are now unified with <strong>monochrome brushed-platinum vector icons</strong>, sharp <code>4px</code> architectural corners, a collapsible <strong>Left Pullout Sidebar</strong> with grouped dropdown categories, precision slidebars, live cross-module relations, and an automated background telemetry loop.
+                </p>
+              </div>
+            </div>
+          </section>
 
-      <!-- 6. BLE & IOT GATT -->
-      <section class="pane" id="pane-ble">
-        <div class="card">
-          <h3>📶 Bluetooth Low Energy (BLE) &amp; IoT GATT Server Debugger (ESP32 / Raspberry Pi)</h3>
-          <div class="row">
-            <button class="btn cyan" onclick="apiCall('/api/ble/scan','GET',null,'bleOut')">Scan BLE Devices &amp; Adv Packets</button>
-            <button class="btn" onclick="apiCall('/api/ble/gatt','POST',{address:'ESP32-IoT'},'bleOut')">Inspect GATT Services</button>
-            <input id="bleHex" value="AA 55 01 0F" style="width:150px" placeholder="Hex payload"/>
-            <button class="btn emerald" onclick="apiCall('/api/ble/write','POST',{address:'ESP32-IoT',payload:val('bleHex'),hex:true,write:true},'bleOut')">Write GATT Hex</button>
-          </div>
-          <pre class="out" id="bleOut">Scan nearby BLE peripherals, inspect raw advertising hex packets, and read/write GATT characteristics.</pre>
-        </div>
-      </section>
+          <!-- 2. NETWORK, WI-FI, DNS, PCAP, RSS -->
+          <section class="pane" id="pane-net">
+            <div class="rel-strip">
+              <span>RELATIONS: NETWORK &amp; NETLIMITER &lt;-&gt; WI-FI RF &lt;-&gt; WIRESHARK .PCAP &lt;-&gt; ANTIVIRUS PROXY GUARD</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('av')">Related: Antivirus &amp; Proxy</button></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <h3>Wi-Fi Signal (dBm), Congestion &amp; Dead-Zone <button class="btn" onclick="apiCall('/api/network/wifi','GET',null,'wifiOut')">Scan Wi-Fi</button></h3>
+                <pre class="out" id="wifiOut">Automated Wi-Fi RF telemetry ready. Click "Scan Wi-Fi" to inspect live dBm &amp; router advice.</pre>
+              </div>
+              <div class="card">
+                <h3>Traceroute · DNS Records · WHOIS · TCP/UDP Ports</h3>
+                <div class="row">
+                  <input type="text" id="netTarget" value="ionity.today" style="flex:1" placeholder="domain or IP"/>
+                  <select id="dnsType">
+                    <option value="ALL">ALL</option><option value="A">A</option><option value="AAAA">AAAA</option>
+                    <option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option>
+                  </select>
+                  <button class="btn" onclick="apiCall('/api/network/dns','POST',{domain:val('netTarget'),type:val('dnsType')},'dnsOut')">DNS</button>
+                  <button class="btn ghost" onclick="apiCall('/api/network/whois','POST',{target:val('netTarget')},'dnsOut')">WHOIS</button>
+                  <button class="btn ghost" onclick="apiCall('/api/network/traceroute','POST',{host:'8.8.8.8',maxHops:+val('hopsSlider')},'dnsOut')">Trace</button>
+                  <button class="btn ghost" onclick="apiCall('/api/network/ports','POST',{host:'127.0.0.1',udp:true},'dnsOut')">Ports</button>
+                </div>
+                <div class="row" style="font-size:11px;color:#9bb8dc">
+                  <span>MAX HOPS</span>
+                  <input type="range" id="hopsSlider" min="4" max="24" value="12" style="flex:1" oninput="document.getElementById('hopsLbl').textContent=this.value+' hops'"/>
+                  <strong id="hopsLbl">12 hops</strong>
+                </div>
+                <pre class="out" id="dnsOut">Run DNS, WHOIS, Traceroute, or TCP/UDP Port Scan...</pre>
+              </div>
+              <div class="card">
+                <h3>Outbound App Traffic &amp; Wireshark .pcap Export</h3>
+                <div class="row">
+                  <button class="btn ghost" onclick="apiCall('/api/network/connections','GET',null,'pcapOut')">Inspect App Flows</button>
+                  <button class="btn" onclick="apiCall('/api/network/pcap','POST',{},'pcapOut')">Export Wireshark .pcap</button>
+                </div>
+                <pre class="out" id="pcapOut">Inspect real-time outbound process flows or export libpcap .pcap for Wireshark.</pre>
+              </div>
+              <div class="card">
+                <h3>RSS Threat Scanner · Proxy &amp; Secure DNS</h3>
+                <div class="row">
+                  <select id="rssSelect" style="flex:1">
+                    <option value="https://www.cisa.gov/cybersecurity-advisories/all.xml">CISA Advisories RSS</option>
+                    <option value="https://www.bleepingcomputer.com/feed/">BleepingComputer Security RSS</option>
+                  </select>
+                  <button class="btn" onclick="apiCall('/api/network/rss','POST',{url:val('rssSelect')},'rssOut')">Scan RSS</button>
+                  <button class="btn ghost" onclick="apiCall('/api/network/proxy','GET',null,'rssOut')">Audit Proxy</button>
+                  <button class="btn danger" onclick="apiCall('/api/network/proxy','POST',{action:'reset-proxy'},'rssOut')">Reset Proxy</button>
+                </div>
+                <pre class="out" id="rssOut">Scan live threat RSS feeds or audit Windows Proxy &amp; DNS settings.</pre>
+              </div>
+            </div>
+          </section>
 
-      <!-- 7. STRICT FOCUS LOCKOUT -->
-      <section class="pane" id="pane-lock">
-        <div class="card">
-          <h3>🔒 Strict Unbypassable Focus Lockout</h3>
-          <div class="row">
-            <input id="lockApps" value="steam,discord" style="width:180px" placeholder="PC apps"/>
-            <input id="lockMins" value="25" style="width:70px" placeholder="Mins"/>
-            <button class="btn danger" onclick="apiCall('/api/lockout/start','POST',{pcApps:val('lockApps'),minutes:+val('lockMins')},'lockOut')">🔒 Engage Lockout</button>
-            <button class="btn ghost" onclick="apiCall('/api/lockout/status','GET',null,'lockOut')">Check State</button>
-          </div>
-          <div class="row">
-            <input id="lockPhrase" style="flex:1" placeholder="Emergency override phrase (IONITY-EMERGENCY-OVERRIDE-CONFIRM-EXIT-NOW)"/>
-            <button class="btn cyan" onclick="apiCall('/api/lockout/emergency-unlock','POST',{phrase:val('lockPhrase')},'lockOut')">Emergency Unlock</button>
-          </div>
-          <pre class="out" id="lockOut">Tamper-sealed strict timer &amp; app blocker. Settings lock automatically while active.</pre>
-        </div>
-      </section>
+          <!-- 3. PHONE, BATTERY LAB & SHIZUKU -->
+          <section class="pane" id="pane-phone">
+            <div class="rel-strip">
+              <span>RELATIONS: POWER MONITOR &lt;-&gt; ZERO-ROOT ADB BRIDGE &lt;-&gt; PHONE TERMINAL &lt;-&gt; SHIZUKU</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('term')">Related: Phone Terminal</button></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <h3>Phone Battery Lab (Real mAh Health · Drain · Deep Sleep · Alarm)</h3>
+                <div class="row" style="font-size:11px;color:#9bb8dc">
+                  <span>FACTORY mAh</span>
+                  <input type="range" id="designMah" min="2500" max="7000" step="100" value="5000" style="flex:1" oninput="document.getElementById('mahLbl').textContent=this.value+' mAh'"/>
+                  <strong id="mahLbl">5000 mAh</strong>
+                </div>
+                <div class="row" style="font-size:11px;color:#9bb8dc">
+                  <span>CHARGE ALARM</span>
+                  <input type="range" id="alarmLim" min="50" max="100" value="80" style="flex:1" oninput="syncAlarm(this.value)"/>
+                  <strong id="alarmLbl">80%</strong>
+                </div>
+                <div class="row">
+                  <button class="btn" onclick="apiCall('/api/phone/battery','POST',{designMah:+val('designMah'),alarmLimit:+val('alarmLim')},'phoneBatOut')">Read Battery Lab</button>
+                  <button class="btn ghost" onclick="apiCall('/api/phone/status','GET',null,'phoneBatOut')">Full Specs &amp; Thermal</button>
+                </div>
+                <pre class="out" id="phoneBatOut">Connect Android via USB or Wireless ADB (Zero-Root / No Jailbreak) to read Real Battery Health, Charging mA/V/W, Deep Sleep &amp; App Power Drain.</pre>
+              </div>
+              <div class="card">
+                <h3>Zero-Root UI Tweaks, Animation Slidebar &amp; Shizuku</h3>
+                <div class="row" style="font-size:11px;color:#9bb8dc">
+                  <span>ANIMATION SCALE</span>
+                  <input type="range" id="animSlider" min="0" max="1.5" step="0.25" value="0.75" style="flex:1" oninput="document.getElementById('animLbl').textContent=this.value+'x'"/>
+                  <strong id="animLbl">0.75x</strong>
+                  <button class="btn" onclick="apiCall('/api/phone/tweak','POST',{kind:'animation',scale:+val('animSlider')},'phoneTweakOut')">Apply Scale</button>
+                </div>
+                <div class="row">
+                  <select id="immMode"><option value="full">Immersive: Full</option><option value="status">Immersive: Status</option><option value="off">Immersive: Off</option></select>
+                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'immersive',mode:val('immMode'),pkg:'*'},'phoneTweakOut')">Apply Immersive</button>
+                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'statusbar',icons:'bluetooth,alarm_clock,nfc'},'phoneTweakOut')">Clean Status Bar</button>
+                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'airplane',bt:true,wifi:true},'phoneTweakOut')">Airplane: Keep BT+WiFi</button>
+                </div>
+                <div class="row">
+                  <select id="shizukuPkg" style="flex:1">
+                    <option value="com.aistra.hail">Hail (Freeze Bloatware)</option>
+                    <option value="eu.darken.sdmse">SD Maid 2/SE (Deep Clean)</option>
+                    <option value="com.quinny898.app.ambientdarkmode">DarQ (Per-App Dark Mode)</option>
+                  </select>
+                  <button class="btn" onclick="apiCall('/api/phone/shizuku','POST',{action:'start'},'phoneTweakOut')">Start Shizuku</button>
+                  <button class="btn ghost" onclick="apiCall('/api/phone/shizuku','POST',{action:'grant',package:val('shizukuPkg')},'phoneTweakOut')">Grant Perms</button>
+                </div>
+                <pre class="out" id="phoneTweakOut">Zero-Root / No-Jailbreak special permission engine ready.</pre>
+              </div>
+            </div>
+          </section>
 
-      <!-- 8. ANTIVIRUS & SPYWARE -->
-      <section class="pane" id="pane-av">
-        <div class="card">
-          <h3>🛡 Antivirus · Malware · Spyware Scanner &amp; Instant Fix</h3>
-          <div class="row">
-            <button class="btn cyan" onclick="apiCall('/api/antivirus/update','POST',{},'avOut')">⬇ Update Threat Repo Defs</button>
-            <button class="btn emerald" onclick="apiCall('/api/antivirus/scan','POST',{},'avOut')">🔍 Run Full System + File Scan</button>
-            <button class="btn danger" onclick="apiCall('/api/antivirus/fix','POST',{},'avOut')">⚡ Quarantine &amp; Instant Fix</button>
-          </div>
-          <pre class="out" id="avOut">Scans SHA-256 malware signatures, spyware heuristics, startup persistence, hosts file &amp; proxy hijacks.</pre>
+          <!-- 4. DEDICATED PHONE TERMINAL -->
+          <section class="pane" id="pane-term">
+            <div class="rel-strip">
+              <span>RELATIONS: PHONE COMPANION &lt;-&gt; ADB SHELL &lt;-&gt; WORKSPACE FOLDERS</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('phone')">Related: Phone Lab</button></div>
+            </div>
+            <div class="card">
+              <h3>Dedicated Phone Terminal &amp; Folder Manager</h3>
+              <div class="row">
+                <input type="text" id="termFolder" value="/sdcard/FANZi-Work" style="width:220px" placeholder="Folder path"/>
+                <button class="btn ghost" onclick="apiCall('/api/terminal/mkdir','POST',{path:val('termFolder'),local:false},'termOut')">Create Folder (mkdir)</button>
+                <input type="text" id="termCmd" value="echo FANZi-Uniform-Terminal-Ready && dir" style="flex:1" placeholder="Shell command..."/>
+                <button class="btn" onclick="apiCall('/api/terminal/exec','POST',{cwd:val('termFolder'),cmd:val('termCmd'),local:false},'termOut')">Run Command</button>
+              </div>
+              <pre class="out" id="termOut">Ready — runs directly on connected Android phone via ADB (with automatic Local Workspace fallback when unplugged).</pre>
+            </div>
+          </section>
+
+          <!-- 5. FILES, SMART CLEANUP, SAFE VAULT & QUICK SHARE -->
+          <section class="pane" id="pane-vault">
+            <div class="rel-strip">
+              <span>RELATIONS: SYSTEM CLEANER &lt;-&gt; FILE MANAGER &lt;-&gt; AES-256 VAULT &lt;-&gt; OFFLINE QUICK SHARE</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Local LAN</button></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <h3>Smart Cleanup Cards, Unused Apps &amp; File Manager</h3>
+                <div class="row">
+                  <select id="fmFolder" onchange="apiCall('/api/vault/files','POST',{folder:this.value},'cleanOut')">
+                    <option value="downloads">Downloads</option><option value="images">Images</option>
+                    <option value="audio">Audio</option><option value="documents">Documents</option>
+                  </select>
+                  <button class="btn" onclick="apiCall('/api/vault/cleanup-scan','POST',{},'cleanOut')">Scan Duplicates &amp; Junk</button>
+                  <button class="btn ghost" onclick="apiCall('/api/vault/unused-apps','GET',null,'cleanOut')">Unused Apps</button>
+                  <button class="btn ghost" onclick="apiCall('/api/vault/files','POST',{folder:val('fmFolder')},'cleanOut')">Browse Folder</button>
+                </div>
+                <pre class="out" id="cleanOut">Scan storage for SHA-256 duplicates, blurry images, old screenshots, memes, and large videos.</pre>
+              </div>
+              <div class="card">
+                <h3>AES-256-GCM Encrypted Safe Folder &amp; Offline Quick Share</h3>
+                <div class="row">
+                  <input type="password" id="vaultPin" value="2580" style="width:120px" placeholder="Vault PIN"/>
+                  <button class="btn" onclick="apiCall('/api/vault/unlock','POST',{action:'unlock',pin:val('vaultPin')},'vaultOut')">Unlock / Init Vault</button>
+                  <button class="btn ghost" onclick="apiCall('/api/vault/unlock','POST',{action:'lock'},'vaultOut')">Lock Vault</button>
+                </div>
+                <div class="row">
+                  <button class="btn" onclick="apiCall('/api/vault/quickshare','POST',{action:'start'},'vaultOut')">Start Offline Quick Share</button>
+                  <button class="btn danger" onclick="apiCall('/api/vault/quickshare','POST',{action:'stop'},'vaultOut')">Stop Quick Share</button>
+                </div>
+                <pre class="out" id="vaultOut">PBKDF2-SHA256 + AES-256-GCM Safe Folder &amp; Zero-Internet Peer-to-Peer Quick Share ready.</pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. BLE & IOT GATT -->
+          <section class="pane" id="pane-ble">
+            <div class="rel-strip">
+              <span>RELATIONS: HARDWARE SENSORS &lt;-&gt; BLE 5.x GATT SERVER &lt;-&gt; ESP32 / RASPBERRY PI</span>
+            </div>
+            <div class="card">
+              <h3>Bluetooth Low Energy (BLE) &amp; IoT GATT Debugger</h3>
+              <div class="row">
+                <button class="btn" onclick="apiCall('/api/ble/scan','GET',null,'bleOut')">Scan BLE Devices</button>
+                <button class="btn ghost" onclick="apiCall('/api/ble/gatt','POST',{address:'ESP32-IoT'},'bleOut')">Inspect GATT</button>
+                <input type="text" id="bleHex" value="AA 55 01 0F" style="width:150px" placeholder="Hex payload"/>
+                <button class="btn" onclick="apiCall('/api/ble/write','POST',{address:'ESP32-IoT',payload:val('bleHex'),hex:true,write:true},'bleOut')">Write GATT Hex</button>
+              </div>
+              <pre class="out" id="bleOut">Scan nearby BLE peripherals, inspect raw advertising hex packets, and read/write GATT characteristics.</pre>
+            </div>
+          </section>
+
+          <!-- 7. STRICT FOCUS LOCKOUT -->
+          <section class="pane" id="pane-lock">
+            <div class="rel-strip">
+              <span>RELATIONS: TASK MANAGER PROCESS GUARD &lt;-&gt; ADB APP SUSPEND &lt;-&gt; SETTINGS LOCK</span>
+            </div>
+            <div class="card">
+              <h3>Strict Unbypassable Focus Lockout</h3>
+              <div class="row">
+                <input type="text" id="lockApps" value="steam,discord" style="width:180px" placeholder="PC apps"/>
+                <span style="font-size:11px;color:#9bb8dc">DURATION</span>
+                <input type="range" id="lockMins" min="5" max="240" value="30" style="width:150px" oninput="syncLockMins(this.value)"/>
+                <strong id="lockMinsLbl" style="width:46px;font-size:11.5px">30m</strong>
+                <button class="btn danger" onclick="apiCall('/api/lockout/start','POST',{pcApps:val('lockApps'),minutes:+val('lockMins')},'lockOut')">Engage Lockout</button>
+                <button class="btn ghost" onclick="apiCall('/api/lockout/status','GET',null,'lockOut')">Status</button>
+              </div>
+              <div class="row">
+                <input type="text" id="lockPhrase" style="flex:1" placeholder="Emergency override phrase (IONITY-EMERGENCY-OVERRIDE-CONFIRM-EXIT-NOW)"/>
+                <button class="btn ghost" onclick="apiCall('/api/lockout/emergency-unlock','POST',{phrase:val('lockPhrase')},'lockOut')">Emergency Unlock</button>
+              </div>
+              <pre class="out" id="lockOut">Tamper-sealed strict timer &amp; app blocker. Settings lock automatically while active.</pre>
+            </div>
+          </section>
+
+          <!-- 8. ANTIVIRUS & SPYWARE -->
+          <section class="pane" id="pane-av">
+            <div class="rel-strip">
+              <span>RELATIONS: SYSTEM ALERTS &lt;-&gt; THREAT INTEL REPO &lt;-&gt; PROXY &amp; HOSTS GUARD</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Proxy &amp; DNS</button></div>
+            </div>
+            <div class="card">
+              <h3>Antivirus · Malware · Spyware Scanner &amp; Instant Fix</h3>
+              <div class="row">
+                <button class="btn ghost" onclick="apiCall('/api/antivirus/update','POST',{},'avOut')">Update Threat Repo Defs</button>
+                <button class="btn" onclick="apiCall('/api/antivirus/scan','POST',{},'avOut')">Run Full System + File Scan</button>
+                <button class="btn danger" onclick="apiCall('/api/antivirus/fix','POST',{},'avOut')">Quarantine &amp; Instant Fix</button>
+              </div>
+              <pre class="out" id="avOut">Scans SHA-256 malware signatures, spyware heuristics, startup persistence, hosts file &amp; proxy hijacks.</pre>
+            </div>
+          </section>
         </div>
-      </section>
+      </main>
     </div>
   </div>
 </div>
 
 <script>
 const val = id => document.getElementById(id).value;
-document.querySelectorAll('.folder-tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.folder-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+const relMap = {
+  dash: 'RELATION: CORE DASHBOARD <-> AUTOMATED TELEMETRY',
+  net: 'RELATION: NETWORK & NETLIMITER <-> WI-FI RF <-> WIRESHARK .PCAP <-> PROXY GUARD',
+  phone: 'RELATION: POWER & SENSORS <-> ZERO-ROOT ADB <-> SHIZUKU BRIDGE',
+  term: 'RELATION: PHONE COMPANION <-> ADB SHELL <-> WORKSPACE FOLDERS',
+  vault: 'RELATION: SYSTEM CLEANER <-> AES-256 SAFE VAULT <-> OFFLINE QUICK SHARE',
+  ble: 'RELATION: HARDWARE SENSORS <-> BLE 5.x GATT <-> ESP32 / RASPBERRY PI',
+  lock: 'RELATION: TASK MANAGER <-> STRICT FOCUS LOCKOUT <-> SETTINGS GUARD',
+  av: 'RELATION: ALERTS <-> MALWARE/SPYWARE SCANNER <-> PROXY & HOSTS FIX'
+};
+
+function openTab(tabKey) {
+  document.querySelectorAll('.folder-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tabKey));
+  document.getElementById('activeRelTag').textContent = relMap[tabKey] || relMap.dash;
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('pulloutSidebar');
+  const collapsed = sb.classList.toggle('collapsed');
+  document.getElementById('sbCollapseBtn').textContent = collapsed ? '▸' : '◂';
+}
+
+function toggleGroup(id, hdr) {
+  const el = document.getElementById(id);
+  const hidden = el.classList.toggle('hidden');
+  hdr.lastElementChild.textContent = hidden ? '▸' : '▾';
+}
+
+function applySidebarFilter() {
+  const f = val('sbFilter');
+  document.querySelectorAll('.sb-group').forEach(g => {
+    g.style.display = (f === 'all' || g.dataset.group === f) ? 'flex' : 'none';
   });
-});
+}
+
+function syncAlarm(v) {
+  document.getElementById('sbAlarmSlider').value = v;
+  document.getElementById('alarmLim').value = v;
+  document.getElementById('sbAlarmLbl').textContent = v + '%';
+  document.getElementById('alarmLbl').textContent = v + '%';
+}
+
+function syncLockMins(v) {
+  document.getElementById('sbLockSlider').value = v;
+  document.getElementById('lockMins').value = v;
+  document.getElementById('sbLockLbl').textContent = v + 'm';
+  document.getElementById('lockMinsLbl').textContent = v + 'm';
+}
+
+let autoTimer = null;
+function updateCadenceLabel() {
+  document.getElementById('autoCadenceLbl').textContent = val('autoCadenceSlider') + 's';
+  resetAutoTimer();
+}
+
+function resetAutoTimer() {
+  if (autoTimer) clearInterval(autoTimer);
+  const on = document.getElementById('autoSyncToggle').checked;
+  const sec = +val('autoCadenceSlider');
+  if (!on) {
+    document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC PAUSED · Manual mode';
+    return;
+  }
+  document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC ON (' + sec + 's) · Live Telemetry Active';
+  autoTimer = setInterval(loadStatus, sec * 1000);
+}
 
 async function apiCall(url, method, payload, outId) {
   const el = document.getElementById(outId);
-  el.textContent = 'Running live C# backend action (' + url + ')…';
+  el.textContent = 'Running live C# backend action (' + url + ')...';
   try {
     const opts = { method, headers: { 'Content-Type': 'application/json' } };
     if (method === 'POST' && payload) opts.body = JSON.stringify(payload);
@@ -797,16 +1065,21 @@ async function loadStatus() {
     const r = await fetch('/api/status');
     const d = await r.json();
     document.getElementById('statusOut').textContent = JSON.stringify(d, null, 2);
-    document.getElementById('adbBadge').textContent = d.adbAvailable ? 'ADB: Ready' : 'ADB: Not Found';
-    document.getElementById('kpiAdb').textContent = d.adbAvailable ? 'ADB Ready' : 'Offline';
+    document.getElementById('adbBadge').textContent = d.adbAvailable ? 'ADB: Ready' : 'ADB: Standby';
+    document.getElementById('kpiAdb').textContent = d.adbAvailable ? 'ADB Ready' : 'Standby';
     document.getElementById('avBadge').textContent = 'AV Defs: ' + d.threatDefinitions;
     document.getElementById('kpiDefs').textContent = d.threatDefinitions + ' sigs';
-    document.getElementById('lockBadge').textContent = d.lockoutActive ? '🔒 LOCKED' : '🔓 Unlocked';
+    document.getElementById('lockBadge').textContent = d.lockoutActive ? 'LOCKED' : 'Unlocked';
+    const sec = val('autoCadenceSlider');
+    if (document.getElementById('autoSyncToggle').checked) {
+      document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC (' + sec + 's) · ' + (d.adbAvailable ? 'ADB Ready' : 'ADB Standby') + ' · ' + (d.lockoutActive ? 'LOCKED' : 'Unlocked') + ' · ' + new Date().toLocaleTimeString();
+    }
   } catch (e) {
     document.getElementById('statusOut').textContent = 'Error loading status: ' + e.message;
   }
 }
 loadStatus();
+resetAutoTimer();
 </script>
 </body>
 </html>

@@ -206,10 +206,37 @@ public sealed class OmniV60Tests
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         string html = await http.GetStringAsync(server.BaseUrl);
         Assert.Contains("FANZi by IONITY", html);
+        Assert.Contains("pullout-sidebar", html);
         Assert.Contains("folder-tab", html);
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.0.0\"", json);
+        Assert.Contains("\"version\":\"6.1.0\"", json);
+    }
+
+    [Fact]
+    public void OmniSuiteViewModel_PulloutSidebar_Dropdowns_Sliders_AndRelations_Work()
+    {
+        using var vm = new Fanzi.FanControl.ViewModels.OmniSuiteViewModel();
+        Assert.False(vm.IsSidebarOpen);
+        vm.ToggleSidebarCommand.Execute(null);
+        Assert.True(vm.IsSidebarOpen);
+
+        vm.SelectedSidebarFilter = "Network & RF";
+        Assert.True(vm.ShowNetGroup);
+        Assert.False(vm.ShowMobileGroup);
+        Assert.False(vm.ShowStorageGroup);
+        Assert.False(vm.ShowSecurityGroup);
+
+        vm.AutomationIntervalSeconds = 45;
+        Assert.Equal("45s", vm.AutomationIntervalLabel);
+        vm.PhoneChargeAlarmLimit = 85;
+        Assert.Equal("85%", vm.PhoneChargeAlarmLabel);
+
+        int jumpedTab = -1;
+        vm.NavigateCoreTabCallback = idx => jumpedTab = idx;
+        vm.JumpToCoreTabCommand.Execute("5");
+        Assert.Equal(5, jumpedTab);
+        Assert.False(vm.IsSidebarOpen); // Auto-tucks when unpinned
     }
 }

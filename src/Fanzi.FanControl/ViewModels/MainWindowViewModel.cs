@@ -358,6 +358,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         AediNavigateCommand = new RelayCommand<object>(AediNavigate);
 
         RgbControl = rgbControl;
+        OmniVm.NavigateCoreTabCallback = idx => SelectedTabIndex = idx;
+        OmniVm.OpenStudioCallback = key => OpenLiveStudioCommand.Execute(key);
         WireAlerts();
         _ = SafeExecuteAsync(RefreshDiskProfilesAsync, "Refresh profile list");
 
