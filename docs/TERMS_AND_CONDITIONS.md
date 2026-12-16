@@ -38,5 +38,6 @@ IN NO EVENT SHALL **IONITY GLOBAL (PTY) LTD**, ITS FOUNDERS, DEVELOPERS, AFFILIA
 
 FANZi by Ionity is proprietary software owned exclusively by **Ionity Global (Pty) Ltd — All Rights Reserved** (see `LICENSE`). Source code, proprietary UI assets, icons, and branding may not be redistributed, modified, or published without written permission from Ionity Global (Pty) Ltd. Third-party libraries remain under their respective licenses (see `THIRD-PARTY-NOTICES.md`). By installing or using FANZi by Ionity via the Microsoft Store or any other distribution channel, you acknowledge and agree to these Terms & Conditions and the Proprietary License.
 
-**Contact:** `info@ionity.today`  
-**Repository:** `https://github.com/AntwerpDesignsIonity/FANZi`
+**Portal:** `https://www.ionity.co.za`  
+**Contact:** `ai@ionity.today` · Centurion, South Africa  
+**Repository:** `https://github.com/Ionity-Global-Pty-Ltd/FANZi-by-Ionity` (Private / Proprietary)

@@ -86,9 +86,12 @@
                             Classes="primary" FontSize="10" FontWeight="SemiBold"
                             Padding="8,2" CornerRadius="9" VerticalAlignment="Center" Cursor="Hand"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Classes="live-beacon" Width="5" Height="5" Fill="#38BDF8" VerticalAlignment="Center"/>
-                    <TextBlock Text="AI THERMAL INTELLIGENCE" FontSize="10" FontWeight="Bold" LetterSpacing="2" Foreground="#4E7099" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Classes="live-beacon" Width="6" Height="6" Fill="#2BE5A0" VerticalAlignment="Center"/>
+                    <TextBlock Text="NATIVE-AI ◆ AIoT ◆ AEDi" FontSize="10" FontWeight="Bold" LetterSpacing="1.8" Foreground="#9FD8FF" VerticalAlignment="Center"/>
+                    <Button Content="www.ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home"
+                            Classes="ghost" Padding="7,2" FontSize="9.5" FontWeight="Bold" Foreground="#00D2FF" VerticalAlignment="Center"
+                            ToolTip.Tip="Open Ionity Global (Pty) Ltd official portal — www.ionity.co.za"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="0,0,4,0" VerticalAlignment="Center">
                     <!-- 4.1: names the colour of the running thermal frame (blue cold · green stable · red hot) -->
@@ -1926,7 +1929,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- About -->
+                                <!-- About — Ionity Global (www.ionity.co.za) Native-AI Ecosystem -->
                                 <Border Classes="card">
                                     <StackPanel Spacing="10">
                                         <StackPanel Orientation="Horizontal" Spacing="14">
@@ -1937,15 +1940,19 @@
                                                        RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                             </Panel>
                                             <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="— IONITY GLOBAL (PTY) LTD · NATIVE-AI ECOSYSTEM" FontSize="9.5" FontWeight="Black" LetterSpacing="1.4" Foreground="#FFB23E"/>
                                                 <TextBlock Text="{x:Static services:AppVersion.ProductTitle}" FontSize="18" FontWeight="Black" Foreground="{StaticResource AccentGradient}"/>
-                                                <TextBlock Text="AI Thermal Intelligence &amp; RGB Lighting" FontSize="12" Foreground="#6A8AAF"/>
+                                                <TextBlock Text="Automated Ecosystems Designs Intelligence · AI-native, not AI-attached." FontSize="11.5" Foreground="#9FD8FF"/>
                                             </StackPanel>
                                         </StackPanel>
-                                        <TextBlock Text="© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
-                                        <TextBlock Text="Johan Wilhelm van Antwerp · AI@IONITY.TODAY" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
-                                        <TextBlock Text="Proprietary Software · All Rights Reserved · Not Open Source" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
-                                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="10"
-                                                   Text="Powered by LibreHardwareMonitor, OpenRGB, Avalonia UI, and custom AI thermal intelligence."/>
+                                        <TextBlock Text="© 2018-2026 Ionity Global (Pty) Ltd · Grown from Antwerp Designs (2018) · Centurion, South Africa" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
+                                        <TextBlock Text="Portal: www.ionity.co.za  ◆  Email: ai@ionity.today  ◆  WhatsApp: +27 646 999 877" Foreground="#9FD8FF" FontSize="11" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Proprietary Software · All Rights Reserved · Not Open Source · Policy 986 AED" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="10.5"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
+                                            <Button Content="www.ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home" Classes="primary" Padding="11,5" FontSize="11"/>
+                                            <Button Content="Software Stack (FANZi &amp; ProGramerly) ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="software" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                            <Button Content="AEDi Edge Node ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="aedi" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
 
@@ -2206,8 +2213,8 @@
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-tools.png" Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="STUDIO PULLOUT DECK" FontSize="11" FontWeight="Black" LetterSpacing="1.2" Foreground="#E8F0FF"/>
-                            <TextBlock Text="Uniform Modules · Relations · Auto" FontSize="9.5" Foreground="#6A8DB8"/>
+                            <TextBlock Text="— IONITY.CO.ZA // STUDIO DECK" FontSize="10.5" FontWeight="Black" LetterSpacing="1.2" Foreground="#EEF2FB"/>
+                            <TextBlock Text="Native-AI · Relations · Automated" FontSize="9.5" Foreground="#FFB23E"/>
                         </StackPanel>
                         <CheckBox Grid.Column="2" Content="Pin" IsChecked="{Binding OmniVm.IsSidebarPinned, Mode=TwoWay}" FontSize="10" VerticalAlignment="Center"/>
                         <Button Grid.Column="3" Content="◂" Command="{Binding OmniVm.CloseSidebarCommand}" Classes="ghost" Padding="7,3" FontSize="11"/>
@@ -2243,7 +2250,7 @@
                                 <Button Command="{Binding OmniVm.ToggleNetGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="NETWORK &amp; RF  [REL: NET]" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="— 01 · NETWORK &amp; RF  [NET]" VerticalAlignment="Center" Foreground="#FFB23E"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.NetGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2277,7 +2284,7 @@
                                 <Button Command="{Binding OmniVm.ToggleMobileGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="MOBILE &amp; HARDWARE  [REL: SENS]" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="— 02 · MOBILE &amp; EDGE  [SENS]" VerticalAlignment="Center" Foreground="#FFB23E"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.MobileGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2325,7 +2332,7 @@
                                 <Button Command="{Binding OmniVm.ToggleStorageGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="STORAGE &amp; VAULT  [REL: CLEAN]" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="— 03 · STORAGE &amp; VAULT  [CLEAN]" VerticalAlignment="Center" Foreground="#FFB23E"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.StorageGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2366,7 +2373,7 @@
                                 <Button Command="{Binding OmniVm.ToggleSecurityGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="SECURITY &amp; OS  [REL: ALERTS]" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="— 04 · SECURITY &amp; OS  [ALERTS]" VerticalAlignment="Center" Foreground="#FFB23E"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.SecurityGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>

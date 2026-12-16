@@ -737,6 +737,24 @@ public partial class MainWindowViewModel
         }
     }
 
+    [RelayCommand]
+    private void OpenIonityWebsite(string? section)
+    {
+        string url = (section ?? "").Trim().ToLowerInvariant() switch
+        {
+            "software" => "https://www.ionity.co.za/software.html#fanzi",
+            "aedi" => "https://www.ionity.co.za/#node",
+            "contact" => "https://www.ionity.co.za/#contact",
+            _ => "https://www.ionity.co.za"
+        };
+        try
+        {
+            if (url.StartsWith("https://www.ionity.co.za", StringComparison.OrdinalIgnoreCase))
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch { }
+    }
+
     private static double? ParseRpmFromLabel(string? label)
     {
         if (string.IsNullOrWhiteSpace(label)) return null;

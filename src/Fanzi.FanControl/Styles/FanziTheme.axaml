@@ -11,48 +11,54 @@
 
     <Styles.Resources>
         <ResourceDictionary>
-            <!-- ── Palette (prefixed so they never shadow Fluent theme keys) ── -->
-            <SolidColorBrush x:Key="FanziBg0Brush" Color="#04070E"/>
-            <SolidColorBrush x:Key="FanziBg1Brush" Color="#080E1B"/>
-            <SolidColorBrush x:Key="FanziSurfaceBrush" Color="#0D1628"/>
-            <SolidColorBrush x:Key="FanziSurfaceAltBrush" Color="#0A1222"/>
-            <SolidColorBrush x:Key="FanziBorderBrush" Color="#1E3154"/>
-            <SolidColorBrush x:Key="FanziAccentBrush" Color="#2563EB"/>
-            <SolidColorBrush x:Key="FanziAccentHoverBrush" Color="#3B82F6"/>
+            <!-- ── Ionity Global (www.ionity.co.za) Native-AI Palette ── -->
+            <SolidColorBrush x:Key="FanziBg0Brush" Color="#07080D"/>
+            <SolidColorBrush x:Key="FanziBg1Brush" Color="#0A0B12"/>
+            <SolidColorBrush x:Key="FanziSurfaceBrush" Color="#0E1018"/>
+            <SolidColorBrush x:Key="FanziSurfaceAltBrush" Color="#12141F"/>
+            <SolidColorBrush x:Key="FanziBorderBrush" Color="#263B5E"/>
+            <SolidColorBrush x:Key="FanziAccentBrush" Color="#0079E3"/>
+            <SolidColorBrush x:Key="FanziAccentHoverBrush" Color="#00A6FF"/>
             <SolidColorBrush x:Key="FanziAccentSoftBrush" Color="#60A5FA"/>
-            <SolidColorBrush x:Key="FanziCyanBrush" Color="#22D3EE"/>
+            <SolidColorBrush x:Key="IonityIceBrush" Color="#9FD8FF"/>
+            <SolidColorBrush x:Key="FanziCyanBrush" Color="#00D2FF"/>
 
             <!-- Text tiers -->
-            <SolidColorBrush x:Key="FanziTextPrimaryBrush" Color="#F0F6FF"/>
-            <SolidColorBrush x:Key="FanziTextSecondaryBrush" Color="#A6C4E6"/>
-            <SolidColorBrush x:Key="FanziTextMutedBrush" Color="#7292B8"/>
-            <SolidColorBrush x:Key="FanziTextDimBrush" Color="#507096"/>
+            <SolidColorBrush x:Key="FanziTextPrimaryBrush" Color="#EEF2FB"/>
+            <SolidColorBrush x:Key="FanziTextSecondaryBrush" Color="#B6D2EE"/>
+            <SolidColorBrush x:Key="FanziTextMutedBrush" Color="#84A2C4"/>
+            <SolidColorBrush x:Key="FanziTextDimBrush" Color="#5A789C"/>
             <SolidColorBrush x:Key="FanziTextFaintBrush" Color="#2C4466"/>
-            <SolidColorBrush x:Key="FanziTextCaptionBrush" Color="#5C80AA"/>
+            <SolidColorBrush x:Key="FanziTextCaptionBrush" Color="#FFB23E"/>
 
             <!-- Status -->
-            <SolidColorBrush x:Key="FanziSuccessBrush" Color="#22C55E"/>
-            <SolidColorBrush x:Key="FanziAiBrush" Color="#34D399"/>
-            <SolidColorBrush x:Key="FanziWarningBrush" Color="#FBBF24"/>
-            <SolidColorBrush x:Key="FanziCautionBrush" Color="#FB923C"/>
+            <SolidColorBrush x:Key="FanziSuccessBrush" Color="#2BE5A0"/>
+            <SolidColorBrush x:Key="FanziAiBrush" Color="#2BE5A0"/>
+            <SolidColorBrush x:Key="FanziWarningBrush" Color="#FFB23E"/>
+            <SolidColorBrush x:Key="FanziCautionBrush" Color="#FF9500"/>
             <SolidColorBrush x:Key="FanziDangerBrush" Color="#EF4444"/>
-            <SolidColorBrush x:Key="FanziInfoBrush" Color="#38BDF8"/>
+            <SolidColorBrush x:Key="FanziInfoBrush" Color="#00D2FF"/>
 
-            <!-- ── Gradients ─────────────────────────────────────────────── -->
+            <!-- ── Gradients (Aligned to www.ionity.co.za #0079E3 to #00D2FF) ── -->
             <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Color="#2563EB" Offset="0"/>
                 <GradientStop Color="#7C3AED" Offset="0.5"/>
                 <GradientStop Color="#06B6D4" Offset="1"/>
             </LinearGradientBrush>
+            <LinearGradientBrush x:Key="IonityGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#0079E3" Offset="0"/>
+                <GradientStop Color="#00D2FF" Offset="0.62"/>
+                <GradientStop Color="#2BE5A0" Offset="1"/>
+            </LinearGradientBrush>
             <LinearGradientBrush x:Key="PrimaryButtonGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#2563EB" Offset="0"/>
-                <GradientStop Color="#3B82F6" Offset="0.55"/>
-                <GradientStop Color="#0EA5E9" Offset="1"/>
+                <GradientStop Color="#0079E3" Offset="0"/>
+                <GradientStop Color="#00A8F3" Offset="0.55"/>
+                <GradientStop Color="#00D2FF" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PrimaryButtonHoverGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#3B82F6" Offset="0"/>
-                <GradientStop Color="#60A5FA" Offset="0.55"/>
-                <GradientStop Color="#22D3EE" Offset="1"/>
+                <GradientStop Color="#148CF5" Offset="0"/>
+                <GradientStop Color="#38C8FF" Offset="0.55"/>
+                <GradientStop Color="#2BE5A0" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="DefaultButtonGradient" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Color="#192844" Offset="0"/>
@@ -88,11 +94,11 @@
                 <GradientStop Color="#8B5CF6" Offset="0.5"/>
                 <GradientStop Color="#22D3EE" Offset="1"/>
             </LinearGradientBrush>
-            <!-- Layered translucent obsidian-glass card surface -->
+            <!-- Layered translucent obsidian-glass card surface (ionity.co.za #0E1018 -> #0A0B12) -->
             <LinearGradientBrush x:Key="CardBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#CC111D34" Offset="0"/>
-                <GradientStop Color="#D00B1426" Offset="0.55"/>
-                <GradientStop Color="#D609101E" Offset="1"/>
+                <GradientStop Color="#D40E1018" Offset="0"/>
+                <GradientStop Color="#D80B0E16" Offset="0.55"/>
+                <GradientStop Color="#DE0A0B12" Offset="1"/>
             </LinearGradientBrush>
             <!-- CardBackground lifted for hover state of temperature-reactive cards -->
             <LinearGradientBrush x:Key="CardBackgroundHover" StartPoint="0%,0%" EndPoint="100%,100%">

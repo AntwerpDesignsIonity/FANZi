@@ -205,14 +205,15 @@ public sealed class OmniV60Tests
 
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
         string html = await http.GetStringAsync(server.BaseUrl);
-        Assert.Contains("FANZi by IONITY", html);
+        Assert.Contains("FANZi IO-nity", html);
+        Assert.Contains("ionity.co.za", html);
         Assert.Contains("pullout-sidebar", html);
         Assert.Contains("rgbPerimeterSpin", html);
         Assert.Contains("folder-tab", html);
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.1.1\"", json);
+        Assert.Contains("\"version\":\"6.2.0\"", json);
     }
 
     [Fact]

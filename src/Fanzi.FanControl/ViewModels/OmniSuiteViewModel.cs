@@ -213,7 +213,7 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
         "https://www.bleepingcomputer.com/feed/"
     };
 
-    [ObservableProperty] private string _netTargetHost = "ionity.today";
+    [ObservableProperty] private string _netTargetHost = "ionity.co.za";
     [ObservableProperty] private string _selectedDnsRecordType = "ALL";
     [ObservableProperty] private string _selectedSecureDnsPreset = "cloudflare";
     [ObservableProperty] private double _tracerouteMaxHops = 16;

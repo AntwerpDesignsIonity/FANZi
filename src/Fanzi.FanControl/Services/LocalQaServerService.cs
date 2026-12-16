@@ -182,9 +182,9 @@ public sealed class LocalQaServerService : IDisposable
             case "/api/network/traceroute":
                 return new { ok = true, hops = await _net.RunTracerouteAsync(Str("host", "8.8.8.8"), Math.Clamp(Int("maxHops", 12), 1, 24), ct) };
             case "/api/network/dns":
-                return new { ok = true, records = await _net.QueryDnsRecordsAsync(Str("domain", "ionity.today"), Str("type", "ALL"), ct) };
+                return new { ok = true, records = await _net.QueryDnsRecordsAsync(Str("domain", "ionity.co.za"), Str("type", "ALL"), ct) };
             case "/api/network/whois":
-                return new { ok = true, whois = await _net.QueryWhoisAsync(Str("target", "ionity.today"), ct) };
+                return new { ok = true, whois = await _net.QueryWhoisAsync(Str("target", "ionity.co.za"), ct) };
             case "/api/network/ports":
                 return new { ok = true, ports = await _net.ScanPortsAsync(Str("host", "127.0.0.1"), null, Bool("udp", true), ct) };
             case "/api/network/connections":
@@ -408,7 +408,7 @@ public sealed class LocalQaServerService : IDisposable
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>FANZi IO-nity v6.1.1 — Uniform Architectural QA Studio</title>
+<title>FANZi IO-nity v6.2.0 — Ionity Global (www.ionity.co.za) Native-AI Studio</title>
 <style>
 @property --rgb-angle{
   syntax:'<angle>';
@@ -420,29 +420,33 @@ public sealed class LocalQaServerService : IDisposable
   100%{--rgb-angle:360deg}
 }
 :root{
-  --bg:#040812; --panel:#081021; --card:#0c172c; --border:#1e355e; --cyan:#00f5ff;
-  --violet:#a855f7; --pink:#ff2e93; --plat:#9bb8dc; --text:#e8f2ff; --muted:#7294bd;
-  --rgb-duration:4s;
+  --bg:#07080D; --bg2:#0A0B12; --surface:#0E1018; --surface2:#12141F;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(120,170,255,.28);
+  --blue:#0079E3; --cyan:#00D2FF; --ice:#9FD8FF; --amber:#FFB23E; --mint:#2BE5A0;
+  --text:#EEF2FB; --muted:#9BB2CE; --rgb-duration:4s;
 }
 *{box-sizing:border-box}
 body{
   margin:0; font-family:'Segoe UI',Inter,system-ui,sans-serif; color:var(--text);
-  background:radial-gradient(circle at 12% 8%,rgba(0,245,255,.10),transparent 36%),
-             radial-gradient(circle at 86% 12%,rgba(168,85,247,.12),transparent 40%),
-             #040812;
+  background:
+    linear-gradient(rgba(0,210,255,.025) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(0,210,255,.025) 1px, transparent 1px) 0 0 / 64px 64px,
+    radial-gradient(circle at 12% 8%,rgba(0,210,255,.11),transparent 38%),
+    radial-gradient(circle at 88% 12%,rgba(0,121,227,.14),transparent 42%),
+    var(--bg);
   min-height:100vh; padding:10px;
 }
 /* Continuously moving / chasing neon RGB perimeter edge frame (sharp 6px corners) */
 .app-shell{
   position:relative; z-index:1; border-radius:6px; padding:2px;
   background:conic-gradient(from var(--rgb-angle) at 50% 50%,
-    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
+    #00D2FF 0deg, #0079E3 72deg, #7A5CFF 144deg, #FF9500 216deg, #2BE5A0 288deg, #00D2FF 360deg);
   animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
 }
 .app-shell::before{
   content:''; position:absolute; inset:-2px; z-index:-1; border-radius:7px;
   background:conic-gradient(from var(--rgb-angle) at 50% 50%,
-    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
+    #00D2FF 0deg, #0079E3 72deg, #7A5CFF 144deg, #FF9500 216deg, #2BE5A0 288deg, #00D2FF 360deg);
   filter:blur(10px); opacity:.52; pointer-events:none;
   animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
 }
@@ -453,30 +457,37 @@ body{
   .app-shell, .app-shell::before{animation:none}
 }
 .app-inner{
-  background:linear-gradient(180deg,rgba(7,14,29,.97),rgba(4,9,20,.99));
+  background:linear-gradient(180deg,rgba(10,11,18,.97),rgba(7,8,13,.99));
   border-radius:5px; padding:12px 14px 16px; min-height:calc(100vh - 24px);
   display:flex; flex-direction:column; gap:10px;
 }
 .ico{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:square; stroke-linejoin:miter; flex:0 0 auto}
 .topbar{
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-  padding-bottom:10px; border-bottom:1px solid rgba(56,189,248,.22);
+  padding-bottom:10px; border-bottom:1px solid var(--line-strong);
 }
 .brand{display:flex; align-items:center; gap:10px}
 .logo-box{
   width:38px; height:38px; border-radius:4px; display:grid; place-items:center;
-  background:linear-gradient(135deg,#0c2246,#1b3b70); border:1px solid #38bdf8;
-  color:#e8f2ff; box-shadow:0 0 14px rgba(0,245,255,.28);
+  background:linear-gradient(120deg,rgba(0,121,227,.35),rgba(0,210,255,.22)); border:1px solid var(--cyan);
+  color:#EEF2FB; box-shadow:0 0 14px rgba(0,210,255,.28);
 }
-.brand h1{margin:0; font-size:17px; letter-spacing:.8px; color:#e8f2ff; font-weight:900}
-.brand small{color:var(--muted); font-size:10.5px; letter-spacing:1.1px; text-transform:uppercase}
+.brand h1{
+  margin:0; font-size:17px; letter-spacing:.8px; font-weight:900;
+  background:linear-gradient(90deg,#EEF2FB,#00D2FF 62%,#2BE5A0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.brand small{color:var(--ice); font-size:10px; letter-spacing:1.2px; text-transform:uppercase; font-family:'Cascadia Code',Consolas,monospace}
 .badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
 .pill{
   padding:4px 9px; border-radius:4px; font-size:10.5px; font-weight:700;
-  background:#0a162b; border:1px solid #24406e; color:#c4daf5;
-  display:inline-flex; align-items:center; gap:6px;
+  background:var(--surface); border:1px solid var(--line-strong); color:var(--ice);
+  display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+  font-family:'Cascadia Code',Consolas,monospace;
 }
-.pill.live{border-color:#0ea5e9; color:#e0f2fe}
+.pill.live{border-color:var(--mint); color:var(--mint)}
+.pill.portal{background:linear-gradient(120deg,#0079E3,#00D2FF); color:#040812; border-color:transparent; font-weight:900}
+.pill.portal:hover{filter:brightness(1.12)}
+.eyebrow{font-family:'Cascadia Code',Consolas,monospace; font-size:9.5px; font-weight:800; letter-spacing:1.4px; color:var(--amber); text-transform:uppercase}
 
 /* Automated Studio Relations Strip */
 .auto-bar{
@@ -600,12 +611,13 @@ pre.out{
           <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/></svg>
         </div>
         <div>
-          <h1>FANZi by IONITY — v6.1.1 UNIFORM ARCHITECTURAL QA STUDIO</h1>
-          <small>Moving Perimeter RGB Edge · Monochrome Platinum Icons · Sharp Edges · Pullout Sidebar · Proprietary © Ionity Global</small>
+          <h1>FANZi IO-nity v6.2.0 — IONITY GLOBAL NATIVE-AI STUDIO</h1>
+          <small>AUTOMATED ECOSYSTEMS DESIGNS INTELLIGENCE ◆ AI-NATIVE, NOT AI-ATTACHED ◆ CENTURION, SOUTH AFRICA</small>
         </div>
       </div>
       <div class="badges">
-        <span class="pill live" id="liveBadge">LIVE 127.0.0.1:__QA_PORT__</span>
+        <a class="pill portal" href="https://www.ionity.co.za" target="_blank" rel="noopener">WWW.IONITY.CO.ZA ↗</a>
+        <span class="pill live" id="liveBadge">● LIVE 127.0.0.1:__QA_PORT__</span>
         <span class="pill" id="adbBadge">ADB: Checking...</span>
         <span class="pill" id="avBadge">AV Defs: ...</span>
         <span class="pill" id="lockBadge">Lockout: ...</span>
@@ -662,7 +674,7 @@ pre.out{
         <!-- GROUP 1: NETWORK & RF -->
         <div class="sb-group sb-hide" data-group="net">
           <button class="sb-group-hdr" onclick="toggleGroup('grp-net', this)">
-            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> NETWORK &amp; RF</span>
+            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> — 01 · NETWORK &amp; RF</span>
             <span>▾</span>
           </button>
           <div class="sb-items" id="grp-net">
@@ -686,7 +698,7 @@ pre.out{
         <!-- GROUP 2: MOBILE & HARDWARE -->
         <div class="sb-group sb-hide" data-group="mobile">
           <button class="sb-group-hdr" onclick="toggleGroup('grp-mobile', this)">
-            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg> MOBILE &amp; HARDWARE</span>
+            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg> — 02 · MOBILE &amp; EDGE</span>
             <span>▾</span>
           </button>
           <div class="sb-items" id="grp-mobile">
@@ -706,7 +718,7 @@ pre.out{
         <!-- GROUP 3: STORAGE & VAULT -->
         <div class="sb-group sb-hide" data-group="storage">
           <button class="sb-group-hdr" onclick="toggleGroup('grp-storage', this)">
-            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg> STORAGE &amp; VAULT</span>
+            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg> — 03 · STORAGE &amp; VAULT</span>
             <span>▾</span>
           </button>
           <div class="sb-items" id="grp-storage">
@@ -717,7 +729,7 @@ pre.out{
         <!-- GROUP 4: SECURITY & OS -->
         <div class="sb-group sb-hide" data-group="sec">
           <button class="sb-group-hdr" onclick="toggleGroup('grp-sec', this)">
-            <span style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg> SECURITY &amp; OS</span>
+            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg> — 04 · SECURITY &amp; OS</span>
             <span>▾</span>
           </button>
           <div class="sb-items" id="grp-sec">
@@ -759,21 +771,28 @@ pre.out{
               </div>
             </div>
             <div class="kpi-row">
-              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.1.1</div><div class="sub">Moving RGB Perimeter</div></div>
-              <div class="kpi"><div class="lbl">QA ENDPOINT</div><div class="val">127.0.0.1:__QA_PORT__</div><div class="sub">Automated Loop Active</div></div>
+              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.2.0</div><div class="sub">Aligned to ionity.co.za</div></div>
+              <div class="kpi"><div class="lbl">ECOSYSTEM PORTAL</div><div class="val">ionity.co.za</div><div class="sub">Native-AI ◆ AIoT ◆ AEDi</div></div>
               <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking...</div><div class="sub">Zero-Root / No Jailbreak</div></div>
               <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">...</div><div class="sub">Malware + Spyware + Proxy</div></div>
             </div>
             <div class="grid">
               <div class="card">
-                <h3>Live Automated System Telemetry <button class="btn" onclick="loadStatus()">Refresh</button></h3>
+                <div class="eyebrow">— 01 · LIVE EDGE TELEMETRY</div>
+                <h3>Automated System Status <button class="btn" onclick="loadStatus()">Refresh</button></h3>
                 <pre class="out" id="statusOut">Loading live telemetry...</pre>
               </div>
               <div class="card">
-                <h3>Architectural Design &amp; Relations Overview</h3>
-                <p style="font-size:12px;color:#9bb8dc;line-height:1.6;margin:4px 0 0">
-                  All modules are now unified with <strong>monochrome brushed-platinum vector icons</strong>, sharp <code>4px</code> architectural corners, a collapsible <strong>Left Pullout Sidebar</strong> with grouped dropdown categories, precision slidebars, live cross-module relations, and an automated background telemetry loop.
+                <div class="eyebrow">— 02 · IONITY GLOBAL ECOSYSTEM</div>
+                <h3>Building Tomorrow, Today (www.ionity.co.za)</h3>
+                <p style="font-size:12px;color:#9FD8FF;line-height:1.6;margin:4px 0 10px">
+                  <strong>FANZi IO-nity v6.2.0</strong> is engineered to match <strong>Ionity Global (Pty) Ltd</strong> (<code>www.ionity.co.za</code>, grown from Antwerp Designs 2018 · Centurion, South Africa): <code>#07080D</code> / <code>#0E1018</code> obsidian surfaces, <code>#0079E3 → #00D2FF</code> Native-AI gradient, <code>#FFB23E</code> numbered pillar eyebrows, <code>#2BE5A0</code> live telemetry mint, sharp architectural corners, monochrome platinum icons, stacked Pullout Sidebar, and moving perimeter RGB edge.
                 </p>
+                <div class="row">
+                  <a class="pill portal" href="https://www.ionity.co.za" target="_blank" rel="noopener">Open www.ionity.co.za ↗</a>
+                  <a class="pill" href="https://www.ionity.co.za/software.html#fanzi" target="_blank" rel="noopener">Software Stack (FANZi &amp; ProGramerly) ↗</a>
+                  <a class="pill" href="https://www.ionity.co.za/#node" target="_blank" rel="noopener">AEDi Edge Node ↗</a>
+                </div>
               </div>
             </div>
           </section>
@@ -792,7 +811,7 @@ pre.out{
               <div class="card">
                 <h3>Traceroute · DNS Records · WHOIS · TCP/UDP Ports</h3>
                 <div class="row">
-                  <input type="text" id="netTarget" value="ionity.today" style="flex:1" placeholder="domain or IP"/>
+                  <input type="text" id="netTarget" value="ionity.co.za" style="flex:1" placeholder="domain or IP"/>
                   <select id="dnsType">
                     <option value="ALL">ALL</option><option value="A">A</option><option value="AAAA">AAAA</option>
                     <option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option>

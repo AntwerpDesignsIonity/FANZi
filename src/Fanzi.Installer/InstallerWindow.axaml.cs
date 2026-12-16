@@ -512,7 +512,7 @@ public partial class InstallerWindow : Window
         uninstallKey.SetValue("InstallLocation", installPath);
         uninstallKey.SetValue("DisplayIcon", exePath);
         uninstallKey.SetValue("UninstallString", $"\"{Path.Combine(installPath, "uninstall.bat")}\"");
-        uninstallKey.SetValue("URLInfoAbout", "https://www.ionity.today");
+        uninstallKey.SetValue("URLInfoAbout", "https://www.ionity.co.za");
         uninstallKey.SetValue("NoModify", 1);
         uninstallKey.SetValue("NoRepair", 1);
 

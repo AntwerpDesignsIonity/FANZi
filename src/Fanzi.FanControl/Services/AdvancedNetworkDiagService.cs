@@ -327,7 +327,7 @@ public sealed class AdvancedNetworkDiagService
     public async Task<IReadOnlyList<DnsRecordResult>> QueryDnsRecordsAsync(string domain, string recordType = "ALL", CancellationToken ct = default)
     {
         string cleanDomain = (domain ?? "").Trim().Replace("https://", "").Replace("http://", "").Split('/')[0];
-        if (string.IsNullOrWhiteSpace(cleanDomain)) cleanDomain = "ionity.today";
+        if (string.IsNullOrWhiteSpace(cleanDomain)) cleanDomain = "ionity.co.za";
 
         var types = recordType.ToUpperInvariant() switch
         {
@@ -442,7 +442,7 @@ public sealed class AdvancedNetworkDiagService
     public async Task<WhoisResult> QueryWhoisAsync(string target, CancellationToken ct = default)
     {
         string clean = (target ?? "").Trim().Replace("https://", "").Replace("http://", "").Split('/')[0];
-        if (string.IsNullOrWhiteSpace(clean)) clean = "ionity.today";
+        if (string.IsNullOrWhiteSpace(clean)) clean = "ionity.co.za";
 
         string server = "whois.iana.org";
         string raw = await QueryWhoisServerAsync(server, clean, ct);

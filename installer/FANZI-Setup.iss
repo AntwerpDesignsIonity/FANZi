@@ -4,10 +4,10 @@
 
 #define MyAppName "FANZI"
 #ifndef MyAppVersion
-#define MyAppVersion "6.1.1"
+#define MyAppVersion "6.2.0"
 #endif
 #define MyAppPublisher "Antwerp Designs — Johan Wilhelm van Antwerp"
-#define MyAppURL "https://www.ionity.today"
+#define MyAppURL "https://www.ionity.co.za"
 #define MyAppExeName "Fanzi.FanControl.exe"
 #define MyAppDescription "AI-Powered Fan Control & RGB Lighting"
 
