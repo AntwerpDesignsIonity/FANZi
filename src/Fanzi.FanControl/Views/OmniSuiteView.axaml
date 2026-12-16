@@ -5,8 +5,8 @@
              x:Class="Fanzi.FanControl.Views.OmniSuiteView"
              x:DataType="vm:OmniSuiteViewModel">
 
-    <Border Background="#E6071022" BorderBrush="{StaticResource AccentGradient}" BorderThickness="1.25"
-            CornerRadius="0,5,5,5" Padding="14,12"
+    <Border Background="#EB081122" BorderBrush="{StaticResource CardBorderGradient}" BorderThickness="1.25"
+            CornerRadius="0,14,14,14" Padding="14,12"
             BoxShadow="0 12 36 0 #66000000, inset 0 1 0 0 #26FFFFFF">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Margin="0,0,8,12">
@@ -24,7 +24,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="WI-FI SIGNAL (dBm), CHANNEL CONGESTION &amp; DEAD-ZONE" Classes="label-caps" VerticalAlignment="Center"/>
@@ -34,7 +34,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="TRACEROUTE · DNS RECORDS · WHOIS · TCP/UDP PORTS" Classes="label-caps"/>
                                 <Grid ColumnDefinitions="*,90,Auto,Auto,Auto,Auto" ColumnSpacing="5">
@@ -56,7 +56,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                     <TextBlock Text="OUTBOUND APP FLOWS &amp; WIRESHARK .PCAP EXPORT" Classes="label-caps" VerticalAlignment="Center"/>
@@ -67,7 +67,7 @@
                                 <ItemsControl ItemsSource="{Binding OutboundConnections}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="svc:OutboundConnectionEntry">
-                                            <Border Background="#091529" BorderBrush="#1C345E" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="0,0,0,3">
+                                            <Border Background="#091529" BorderBrush="#1C345E" BorderThickness="1" CornerRadius="9" Padding="8,4" Margin="0,0,0,3">
                                                 <Grid ColumnDefinitions="110,45,*,Auto" ColumnSpacing="6">
                                                     <TextBlock Grid.Column="0" Text="{Binding ProcessName}" FontWeight="Bold" FontSize="11" Foreground="#E8F2FF" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding Protocol}" FontSize="10.5" Foreground="#8EAED4"/>
@@ -81,7 +81,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="RSS THREAT SCANNER · PROXY &amp; SECURE DNS" Classes="label-caps"/>
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -114,7 +114,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="BATTERY HEALTH (mAh), APP DRAIN, DEEP SLEEP &amp; CHARGE ALARM" Classes="label-caps"/>
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
@@ -142,7 +142,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="9">
                                 <TextBlock Text="ZERO-ROOT UI TWEAKS, ANIMATION SLIDEBAR &amp; SHIZUKU" Classes="label-caps"/>
                                 <WrapPanel Orientation="Horizontal">
@@ -210,7 +210,7 @@
                         <Button Grid.Column="3" Content="Close Workspace" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="9,4" FontSize="10.5"/>
                     </Grid>
 
-                    <Border Classes="card" CornerRadius="5" Padding="12,10">
+                    <Border Classes="card" Padding="14,12">
                         <StackPanel Spacing="9">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0" Text="CREATE FOLDER" Classes="label-caps" VerticalAlignment="Center"/>
@@ -240,7 +240,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                     <TextBlock Text="SMART CLEANUP CARDS &amp; UNUSED APPS" Classes="label-caps" VerticalAlignment="Center"/>
@@ -270,7 +270,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="AES-256-GCM SAFE FOLDER &amp; OFFLINE QUICK SHARE" Classes="label-caps"/>
                                 <Grid ColumnDefinitions="130,Auto,Auto" ColumnSpacing="6">
@@ -318,7 +318,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="NEARBY BLE DEVICES &amp; RAW ADV PACKETS" Classes="label-caps" VerticalAlignment="Center"/>
@@ -327,7 +327,7 @@
                                 <TextBox Text="{Binding BleOutputText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="220" FontFamily="Consolas" FontSize="11"/>
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="GATT SERVICES &amp; CHARACTERISTIC READ / WRITE" Classes="label-caps" VerticalAlignment="Center"/>
@@ -438,9 +438,9 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <!-- Left: Sleep/Hibernate AC+DC Timers, Countdown & Stay-Awake Detector -->
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="— 01 · SLEEP, HIBERNATE &amp; STAY-AWAKE ENGINE (0 = OFF / NEVER)" Classes="label-caps"/>
+                                <TextBlock Text="SLEEP, HIBERNATE &amp; STAY-AWAKE ENGINE (0 = OFF / NEVER)" Classes="label-caps"/>
                                 <Grid ColumnDefinitions="*,68,68" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="TIMER TARGET" FontSize="9.5" FontWeight="Bold" Foreground="#84A2C4"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="AC (min)" FontSize="9.5" FontWeight="Bold" Foreground="#9FD8FF"/>
@@ -460,9 +460,9 @@
                                     <Button Content="Turn All Timers Off (Never)" Command="{Binding DisableAllSleepTimersCommand}" Classes="ghost" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
                                 </WrapPanel>
 
-                                <Border Background="#0A0E18" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,7">
+                                <Border Background="#0A1326" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="10" Padding="10,8">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="FANZi STAY-AWAKE LOCK &amp; COUNTDOWN TIMER" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <TextBlock Text="FANZi STAY-AWAKE LOCK &amp; COUNTDOWN TIMER" FontSize="9.5" FontWeight="Black" Foreground="#60A5FA"/>
                                         <StackPanel Orientation="Horizontal" Spacing="10">
                                             <CheckBox Content="Keep System Awake" IsChecked="{Binding FanziStayAwakeSystem, Mode=TwoWay}" FontSize="11"/>
                                             <CheckBox Content="Keep Display Awake" IsChecked="{Binding FanziStayAwakeDisplay, Mode=TwoWay}" FontSize="11"/>
@@ -487,7 +487,7 @@
                                 <ItemsControl ItemsSource="{Binding StayAwakeBlockers}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="svc:StayAwakeBlockerEntry">
-                                            <Border Background="#0C1322" BorderBrush="#233C68" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                            <Border Background="#0C1322" BorderBrush="#233C68" BorderThickness="1" CornerRadius="9" Padding="8,5" Margin="0,0,0,4">
                                                 <StackPanel Spacing="1">
                                                     <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="11.5" Foreground="#EEF2FB"/>
                                                     <TextBlock Text="{Binding Detail}" FontSize="10.5" Foreground="#9BB8DC" TextWrapping="Wrap"/>
@@ -500,10 +500,10 @@
                         </Border>
 
                         <!-- Right: Native FANZi Clipboard & Live Viewer -->
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                                    <TextBlock Text="— 02 · NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <TextBlock Text="NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" VerticalAlignment="Center"/>
                                     <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding ClipboardFormatBadge}" FontSize="10" Foreground="#9FD8FF"/></Border>
                                     <Button Grid.Column="2" Content="Refresh Viewer" Command="{Binding RefreshClipboardViewerCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
                                 </Grid>
@@ -518,7 +518,7 @@
                                 <ItemsControl ItemsSource="{Binding ClipboardHistory}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="svc:ClipboardHistoryEntry">
-                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="9" Padding="8,5" Margin="0,0,0,4">
                                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
                                                     <StackPanel Grid.Column="0">
                                                         <TextBlock Text="{Binding Preview}" FontSize="11" FontWeight="SemiBold" Foreground="#EEF2FB" TextTrimming="CharacterEllipsis"/>
@@ -551,10 +551,10 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <!-- Left: Master Radio & Adapter Switches -->
-                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="0" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="— 01 · WI-FI, BLUETOOTH &amp; ALL CONNECTIONS SWITCHBOARD" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <TextBlock Text="WI-FI, BLUETOOTH &amp; ALL CONNECTIONS SWITCHBOARD" Classes="label-caps" VerticalAlignment="Center"/>
                                     <Button Grid.Column="1" Content="Scan Connections" Command="{Binding ScanRadioConnectionsCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
                                 </Grid>
                                 <WrapPanel Orientation="Horizontal">
@@ -574,7 +574,7 @@
                                 <ItemsControl ItemsSource="{Binding RadioConnections}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="svc:RadioConnectionEntry">
-                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="9" Padding="8,5" Margin="0,0,0,4">
                                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                                     <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="11" Foreground="#EEF2FB" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="#9FD8FF"/>
@@ -588,10 +588,10 @@
                         </Border>
 
                         <!-- Right: Screen Resolution Changer & Windows Viewport Scaling -->
-                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="9">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                                    <TextBlock Text="— 02 · SCREEN RESOLUTION &amp; VIEWPORT SCALING" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <TextBlock Text="SCREEN RESOLUTION &amp; VIEWPORT SCALING" Classes="label-caps" VerticalAlignment="Center"/>
                                     <Button Grid.Column="1" Content="Load Modes" Command="{Binding LoadDisplayModesCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
                                     <Button Grid.Column="2" Content="Win Display" Command="{Binding OpenWindowsDisplayPanelCommand}" Classes="ghost" Padding="8,4" FontSize="10.5"/>
                                 </Grid>
@@ -608,9 +608,9 @@
                                     <Button Grid.Column="1" Content="Apply Resolution" Command="{Binding ApplySelectedResolutionCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
                                 </Grid>
 
-                                <Border Background="#0A0F1A" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="9,8">
+                                <Border Background="#0A1326" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="10" Padding="10,9">
                                     <StackPanel Spacing="7">
-                                        <TextBlock Text="LIVE FANZi VIEWPORT SCALE (INSTANT ZOOM)" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <TextBlock Text="LIVE FANZi VIEWPORT SCALE (INSTANT ZOOM)" FontSize="9.5" FontWeight="Black" Foreground="#60A5FA"/>
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                                             <TextBlock Grid.Column="0" Text="VIEWPORT" FontSize="9.5" FontWeight="Bold" Foreground="#84A2C4" VerticalAlignment="Center"/>
                                             <Slider Grid.Column="1" Minimum="0.80" Maximum="1.35" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding FanziViewportScale, Mode=TwoWay}" VerticalAlignment="Center"/>
@@ -620,9 +620,9 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Background="#0A0F1A" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="9,8">
+                                <Border Background="#0A1326" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="10" Padding="10,9">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="WINDOWS OS DISPLAY DPI SCALE (%)" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <TextBlock Text="WINDOWS OS DISPLAY DPI SCALE (%)" FontSize="9.5" FontWeight="Black" Foreground="#60A5FA"/>
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                             <ComboBox Grid.Column="0" ItemsSource="{Binding WindowsDpiPresets}" SelectedItem="{Binding SelectedWindowsDpi, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11"/>
                                             <Button Grid.Column="1" Content="Apply Windows DPI %" Command="{Binding ApplyWindowsDpiScaleCommand}" Classes="primary" Padding="10,4" FontSize="10.5"/>

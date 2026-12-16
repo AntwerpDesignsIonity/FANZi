@@ -87,10 +87,10 @@
                             Padding="8,2" CornerRadius="9" VerticalAlignment="Center" Cursor="Hand"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Classes="live-beacon" Width="6" Height="6" Fill="#2BE5A0" VerticalAlignment="Center"/>
-                    <TextBlock Text="NATIVE-AI ◆ AIoT ◆ AEDi" FontSize="10" FontWeight="Bold" LetterSpacing="1.8" Foreground="#9FD8FF" VerticalAlignment="Center"/>
-                    <Button Content="www.ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home"
-                            Classes="ghost" Padding="7,2" FontSize="9.5" FontWeight="Bold" Foreground="#00D2FF" VerticalAlignment="Center"
+                    <Ellipse Classes="live-beacon" Width="5" Height="5" Fill="#38BDF8" VerticalAlignment="Center"/>
+                    <TextBlock Text="AI THERMAL INTELLIGENCE" FontSize="10" FontWeight="Bold" LetterSpacing="2" Foreground="#4E7099" VerticalAlignment="Center"/>
+                    <Button Content="ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home"
+                            Classes="ghost" Padding="7,2" FontSize="9.5" FontWeight="SemiBold" Foreground="#60A5FA" VerticalAlignment="Center"
                             ToolTip.Tip="Open Ionity Global (Pty) Ltd official portal — www.ionity.co.za"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="0,0,4,0" VerticalAlignment="Center">
@@ -318,10 +318,10 @@
                     </Grid>
                 </Border>
 
-                <!-- ── v6.1.0 UNIFORM AUTOMATED STUDIO PULLOUT & RELATIONS BAR (No Emoji Pills) ── -->
-                <Border Grid.Row="1" Background="#D8071021" BorderBrush="#233C68" BorderThickness="1" CornerRadius="4" Padding="8,4">
-                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
-                        <Button Grid.Column="0" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="10,4" CornerRadius="4"
+                <!-- ── CLASSIC SAPPHIRE-GLASS STUDIO QUICK-BAR & PULLOUT TRIGGER ── -->
+                <Border Grid.Row="1" Background="#CC060E1D" BorderBrush="#24406E" BorderThickness="1" CornerRadius="12" Padding="8,4">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Button Grid.Column="0" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="11,4" CornerRadius="9"
                                 ToolTip.Tip="Pull out the stacked IONITY Studio &amp; Omni Modules Sidebar">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
@@ -329,17 +329,23 @@
                                 <TextBlock Text="▸" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Border Grid.Column="1" Background="#0B1830" BorderBrush="#1E3660" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding OmniVm.ActiveRelationBreadcrumb}" FontSize="10" FontWeight="Bold" Foreground="#9BB8DC" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Grid.Column="2" Text="{Binding OmniVm.AutomationStatusText}" FontSize="10.5" Foreground="#7EA3CC"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <TextBlock Text="CADENCE" FontSize="9.5" FontWeight="Bold" Foreground="#6A8DB8" VerticalAlignment="Center"/>
-                            <Slider Minimum="5" Maximum="120" Value="{Binding OmniVm.AutomationIntervalSeconds, Mode=TwoWay}" Width="74" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding OmniVm.AutomationIntervalLabel}" FontSize="10" FontWeight="Bold" Foreground="#C8DCF4" Width="28" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <ToggleSwitch Grid.Column="4" IsChecked="{Binding OmniVm.AutomatedSyncEnabled, Mode=TwoWay}"
+                        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <Button Content="Sleep &amp; Clipboard" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="sleep-clipboard" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#93C5FD"/>
+                                <Button Content="Radios &amp; Resolution" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="radios-display" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                <Button Content="Network &amp; PCAP" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#22D3EE"/>
+                                <Button Content="Phone &amp; Shizuku" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#A78BFA"/>
+                                <Button Content="Safe Vault" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#60A5FA"/>
+                                <Button Content="Antivirus" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#34D399"/>
+                                <Button Content="Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
+                                <Button Content="Folder-Tree" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#34D399"/>
+                                <Button Content="7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#A78BFA"/>
+                                <Button Content="OS Diagnostics" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#34D399"/>
+                                <Button Content="BIOS &amp; TPU" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#93C5FD"/>
+                                <Button Content="Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#22D3EE"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <ToggleSwitch Grid.Column="2" IsChecked="{Binding OmniVm.AutomatedSyncEnabled, Mode=TwoWay}"
                                       OnContent="AUTO" OffContent="MAN" FontSize="10" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
@@ -431,14 +437,14 @@
                                     </Panel>
                                 </Border>
 
-                                <!-- v6.1 IONITY UNIFORM AUTOMATION & STUDIO RELATIONS DECK -->
-                                <Border Classes="card" CornerRadius="5" Padding="14,11">
+                                <!-- IONITY AUTOMATION & STUDIO RELATIONS DECK -->
+                                <Border Classes="card" Padding="16,12">
                                     <StackPanel Spacing="9">
                                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                 <Image Source="/Assets/Icons/ionity-autopilot.png" Width="20" Height="20" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                                 <StackPanel Spacing="1">
-                                                    <TextBlock Text="IONITY AUTOMATED STUDIOS &amp; SYSTEM RELATIONS" Classes="label-caps" FontSize="10" Foreground="#9BB8DC"/>
+                                                    <TextBlock Text="IONITY AUTOMATED STUDIOS &amp; SYSTEM RELATIONS" Classes="label-caps" FontSize="10" Foreground="#38BDF8"/>
                                                     <TextBlock Text="{Binding ActiveAutoProfileText}" FontSize="11" Foreground="#C4D8F4" TextTrimming="CharacterEllipsis"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -1945,9 +1951,9 @@
                                                        RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                             </Panel>
                                             <StackPanel Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock Text="— IONITY GLOBAL (PTY) LTD · NATIVE-AI ECOSYSTEM" FontSize="9.5" FontWeight="Black" LetterSpacing="1.4" Foreground="#FFB23E"/>
+                                                <TextBlock Text="IONITY GLOBAL (PTY) LTD · AI THERMAL INTELLIGENCE" FontSize="9.5" FontWeight="Bold" LetterSpacing="1.4" Foreground="#60A5FA"/>
                                                 <TextBlock Text="{x:Static services:AppVersion.ProductTitle}" FontSize="18" FontWeight="Black" Foreground="{StaticResource AccentGradient}"/>
-                                                <TextBlock Text="Automated Ecosystems Designs Intelligence · AI-native, not AI-attached." FontSize="11.5" Foreground="#9FD8FF"/>
+                                                <TextBlock Text="AI Thermal Intelligence, Smart Cooling &amp; System Control Suite" FontSize="11.5" Foreground="#A6C4E6"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <TextBlock Text="© 2018-2026 Ionity Global (Pty) Ltd · Grown from Antwerp Designs (2018) · Centurion, South Africa" Foreground="{StaticResource FanziTextMutedBrush}" FontSize="11"/>
@@ -2220,15 +2226,15 @@
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-tools.png" Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="— IONITY.CO.ZA // STUDIO DECK" FontSize="10.5" FontWeight="Black" LetterSpacing="1.2" Foreground="#EEF2FB"/>
-                            <TextBlock Text="Native-AI · Relations · Automated" FontSize="9.5" Foreground="#FFB23E"/>
+                            <TextBlock Text="STUDIO PULLOUT DECK" FontSize="11" FontWeight="Black" LetterSpacing="1.2" Foreground="#F0F6FF"/>
+                            <TextBlock Text="Sapphire Glass · Relations · Automated" FontSize="9.5" Foreground="#7292B8"/>
                         </StackPanel>
                         <CheckBox Grid.Column="2" Content="Pin" IsChecked="{Binding OmniVm.IsSidebarPinned, Mode=TwoWay}" FontSize="10" VerticalAlignment="Center"/>
                         <Button Grid.Column="3" Content="◂" Command="{Binding OmniVm.CloseSidebarCommand}" Classes="ghost" Padding="7,3" FontSize="11"/>
                     </Grid>
 
                     <!-- Category Filter Dropdown + Automation Cadence Slider -->
-                    <Border Grid.Row="1" Background="#0A1426" BorderBrush="#1C3359" BorderThickness="1" CornerRadius="4" Padding="8,7">
+                    <Border Grid.Row="1" Background="#0A1426" BorderBrush="#1C3359" BorderThickness="1" CornerRadius="10" Padding="9,8">
                         <StackPanel Spacing="6">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                                 <TextBlock Grid.Column="0" Text="FILTER" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC6" VerticalAlignment="Center"/>
@@ -2257,7 +2263,7 @@
                                 <Button Command="{Binding OmniVm.ToggleNetGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="— 01 · NETWORK &amp; RF  [NET]" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="1" Text="NETWORK &amp; RF  [NET]" VerticalAlignment="Center" Foreground="#93C5FD"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.NetGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2291,7 +2297,7 @@
                                 <Button Command="{Binding OmniVm.ToggleMobileGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="— 02 · MOBILE &amp; EDGE  [SENS]" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="1" Text="MOBILE &amp; HARDWARE  [SENS]" VerticalAlignment="Center" Foreground="#93C5FD"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.MobileGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2339,7 +2345,7 @@
                                 <Button Command="{Binding OmniVm.ToggleStorageGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="— 03 · STORAGE &amp; VAULT  [CLEAN]" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="1" Text="STORAGE &amp; VAULT  [CLEAN]" VerticalAlignment="Center" Foreground="#93C5FD"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.StorageGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2380,7 +2386,7 @@
                                 <Button Command="{Binding OmniVm.ToggleSecurityGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="— 04 · SECURITY &amp; OS  [ALERTS]" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="1" Text="SECURITY &amp; OS  [ALERTS]" VerticalAlignment="Center" Foreground="#93C5FD"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.SecurityGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2449,7 +2455,7 @@
                                 <Button Command="{Binding OmniVm.ToggleSystemGroupCommand}" Classes="sidebar-group-hdr">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="— 05 · SYSTEM, CLIPBOARD &amp; DISPLAY" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="1" Text="SYSTEM, CLIPBOARD &amp; DISPLAY" VerticalAlignment="Center" Foreground="#93C5FD"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OmniVm.SystemGroupChevron}" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
@@ -2633,13 +2639,13 @@
                                IsAnimated="{Binding !ReduceMotion}"
                                FrameRadius="8" StrokeThickness="3"/>
 
-        <!-- ═══════════════ MOVING / CHASING THIN NEON RGB EDGE FRAME (v6.1.1 — 50 FPS 4-EDGE DIRTY-RECT) ═══════════════ -->
+        <!-- ═══════════════ MOVING / CHASING THIN NEON RGB EDGE FRAME (50 FPS 4-EDGE DIRTY-RECT) ═══════════════ -->
         <controls:NeonRgbEdgeFrame x:Name="NeonRgbFrameLine" ZIndex="311" Margin="2"
                                    IsVisible="{Binding ShowNeonRgbFrame}"
                                    IsAnimated="{Binding !ReduceMotion}"
                                    GlowIntensity="{Binding EffectiveNeonGlowOpacity}"
                                    LapsPerSecond="{Binding NeonFrameSpeed}"
-                                   FrameRadius="6" StrokeThickness="1.85"/>
+                                   FrameRadius="8" StrokeThickness="1.85"/>
         <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
                 CornerRadius="7" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>
         <Border x:Name="EmergencyRedFrameLine" ZIndex="312" Margin="3" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"

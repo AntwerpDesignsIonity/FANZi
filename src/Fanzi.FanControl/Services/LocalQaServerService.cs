@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -13,10 +14,10 @@ using System.Threading.Tasks;
 namespace Fanzi.FanControl.Services;
 
 /// <summary>
-/// v6.0.0 Embedded Localhost QA Server (http://127.0.0.1:5188/).
+/// Embedded Localhost QA Server (http://127.0.0.1:5188/).
 /// Uses TcpListener on Loopback so it requires ZERO Windows HTTP URLACL admin rights,
 /// works both standalone (--qa-server) and embedded in the desktop app, and exposes a live
-/// 3D Physical Stepping-Forward Folder Tab Web QA Console backed by all real C# v6.0 services.
+/// Classic FANZi Sapphire-Glass Web Studio backed by all real C# services.
 /// </summary>
 public sealed class LocalQaServerService : IDisposable
 {
@@ -161,6 +162,9 @@ public sealed class LocalQaServerService : IDisposable
         {
             case "/api/status":
                 var proc = Process.GetCurrentProcess();
+                var (ramUsedGb, ramTotalGb, ramPct) = GetMemorySnapshot();
+                var dispOverview = _sysHub.GetDisplayOverview();
+                int health = Math.Clamp(100 - Math.Max(0, (int)Math.Round(ramPct - 55) / 2), 62, 100);
                 return new
                 {
                     ok = true,
@@ -169,6 +173,13 @@ public sealed class LocalQaServerService : IDisposable
                     owner = "Ionity Global (Pty) Ltd — Proprietary (NOT Open Source)",
                     machine = Environment.MachineName,
                     os = Environment.OSVersion.VersionString,
+                    cpuCores = Environment.ProcessorCount,
+                    ramUsedGb = Math.Round(ramUsedGb, 1),
+                    ramTotalGb = Math.Round(ramTotalGb, 1),
+                    ramPct = Math.Round(ramPct, 0),
+                    resolutionLabel = dispOverview.CurrentMode.Label,
+                    windowsDpiPercent = dispOverview.WindowsDpiPercent,
+                    healthScore = health,
                     uptimeSeconds = (int)(DateTime.UtcNow - proc.StartTime.ToUniversalTime()).TotalSeconds,
                     adbPath = _phone.AdbPath,
                     adbAvailable = _phone.IsAdbAvailable,
@@ -330,7 +341,7 @@ public sealed class LocalQaServerService : IDisposable
                 var fx = _sec.QuarantineAndFixAll(scanNow.Findings);
                 return new { ok = true, fixedCount = fx.FixedCount, message = fx.Message };
 
-            // ── v6.3.0 SLEEP / HIBERNATE / STAY-AWAKE DETECTOR ──
+            // ── SLEEP / HIBERNATE / STAY-AWAKE DETECTOR ──
             case "/api/sys/power-awake":
                 return new
                 {
@@ -374,7 +385,7 @@ public sealed class LocalQaServerService : IDisposable
                 }
                 return new { ok = false, message = "Unknown power action." };
 
-            // ── v6.3.0 NATIVE FANZi CLIPBOARD & LIVE VIEWER ──
+            // ── NATIVE FANZi CLIPBOARD & LIVE VIEWER ──
             case "/api/sys/clipboard":
                 if (method == "POST")
                 {
@@ -386,6 +397,16 @@ public sealed class LocalQaServerService : IDisposable
                         var r = _sysHub.RestoreClipToWindows(Str("id", ""));
                         return new { ok = r.Ok, message = r.Message, clipboard = _sysHub.PollClipboardSnapshot() };
                     }
+                    if (cAct == "pin-toggle")
+                    {
+                        _sysHub.TogglePinClip(Str("id", ""));
+                        return new { ok = true, clipboard = _sysHub.PollClipboardSnapshot() };
+                    }
+                    if (cAct == "delete")
+                    {
+                        _sysHub.DeleteClip(Str("id", ""));
+                        return new { ok = true, clipboard = _sysHub.PollClipboardSnapshot() };
+                    }
                     if (cAct == "clear")
                     {
                         var r = _sysHub.ClearSystemAndHistoryClipboard(true);
@@ -394,7 +415,7 @@ public sealed class LocalQaServerService : IDisposable
                 }
                 return new { ok = true, clipboard = _sysHub.PollClipboardSnapshot() };
 
-            // ── v6.3.0 WI-FI / BLUETOOTH / ALL CONNECTIONS ──
+            // ── WI-FI / BLUETOOTH / ALL CONNECTIONS ──
             case "/api/sys/radios":
                 if (method == "POST")
                 {
@@ -423,7 +444,7 @@ public sealed class LocalQaServerService : IDisposable
                 }
                 return new { ok = true, connections = await _sysHub.GetConnectionStatesAsync(ct) };
 
-            // ── v6.3.0 SCREEN RESOLUTION & WINDOWS VIEWPORT SCALING ──
+            // ── SCREEN RESOLUTION & WINDOWS VIEWPORT SCALING ──
             case "/api/sys/display":
                 if (method == "POST")
                 {
@@ -444,6 +465,45 @@ public sealed class LocalQaServerService : IDisposable
             default:
                 return new { ok = false, error = $"Unknown endpoint: {path}" };
         }
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MEMORYSTATUSEX
+    {
+        public uint dwLength;
+        public uint dwMemoryLoad;
+        public ulong ullTotalPhys;
+        public ulong ullAvailPhys;
+        public ulong ullTotalPageFile;
+        public ulong ullAvailPageFile;
+        public ulong ullTotalVirtual;
+        public ulong ullAvailVirtual;
+        public ulong ullAvailExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+
+    private static (double UsedGb, double TotalGb, double Percent) GetMemorySnapshot()
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var st = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
+                if (GlobalMemoryStatusEx(ref st) && st.ullTotalPhys > 0)
+                {
+                    double total = st.ullTotalPhys / (1024.0 * 1024 * 1024);
+                    double used = (st.ullTotalPhys - st.ullAvailPhys) / (1024.0 * 1024 * 1024);
+                    return (used, total, st.dwMemoryLoad);
+                }
+            }
+        }
+        catch { }
+        var gc = GC.GetGCMemoryInfo();
+        double fallbackTotal = Math.Max(8.0, gc.TotalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+        return (fallbackTotal * 0.42, fallbackTotal, 42);
     }
 
     private static async Task<(string Method, string Path, string Body)> ReadHttpRequestAsync(NetworkStream stream, CancellationToken ct)
@@ -513,7 +573,10 @@ public sealed class LocalQaServerService : IDisposable
         return JsonDocument.Parse("{}").RootElement.Clone();
     }
 
-    private static string BuildQaHtml(int port) => QaHtmlTemplate.Replace("__QA_PORT__", port.ToString());
+    private static string BuildQaHtml(int port) =>
+        QaHtmlTemplate
+            .Replace("__QA_PORT__", port.ToString())
+            .Replace("__APP_VERSION__", AppVersion.Display);
 
     private const string QaHtmlTemplate = """
 <!DOCTYPE html>
@@ -521,7 +584,7 @@ public sealed class LocalQaServerService : IDisposable
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>FANZi IO-nity v6.3.0 — Ionity Global (www.ionity.co.za) Native-AI Studio</title>
+<title>FANZi IO-nity v__APP_VERSION__ — Sapphire-Glass Thermal &amp; System Studio</title>
 <style>
 @property --rgb-angle{
   syntax:'<angle>';
@@ -532,701 +595,842 @@ public sealed class LocalQaServerService : IDisposable
   0%{--rgb-angle:0deg}
   100%{--rgb-angle:360deg}
 }
+@keyframes livePulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.55;transform:scale(.9)}
+}
 :root{
-  --bg:#07080D; --bg2:#0A0B12; --surface:#0E1018; --surface2:#12141F;
-  --line:rgba(255,255,255,.08); --line-strong:rgba(120,170,255,.28);
-  --blue:#0079E3; --cyan:#00D2FF; --ice:#9FD8FF; --amber:#FFB23E; --mint:#2BE5A0;
-  --text:#EEF2FB; --muted:#9BB2CE; --rgb-duration:4s;
+  --bg0:#04070E; --bg1:#080E1B; --surface:#0D1628; --surface-alt:#0A1222;
+  --border:#1E3154; --border-bright:#385A8E;
+  --accent:#2563EB; --accent-hover:#3B82F6; --accent-soft:#60A5FA;
+  --violet:#7C3AED; --cyan:#22D3EE; --sky:#38BDF8;
+  --text:#F0F6FF; --text-sec:#A6C4E6; --muted:#7292B8; --dim:#507096;
+  --success:#22C55E; --ai:#34D399; --danger:#EF4444;
+  --rgb-duration:4s;
 }
 *{box-sizing:border-box}
 body{
   margin:0; font-family:'Segoe UI',Inter,system-ui,sans-serif; color:var(--text);
   background:
-    linear-gradient(rgba(0,210,255,.025) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, rgba(0,210,255,.025) 1px, transparent 1px) 0 0 / 64px 64px,
-    radial-gradient(circle at 12% 8%,rgba(0,210,255,.11),transparent 38%),
-    radial-gradient(circle at 88% 12%,rgba(0,121,227,.14),transparent 42%),
-    var(--bg);
-  min-height:100vh; padding:10px;
+    radial-gradient(circle at 14% 10%, rgba(37,99,235,.22), transparent 46%),
+    radial-gradient(circle at 86% 14%, rgba(124,58,237,.18), transparent 44%),
+    radial-gradient(circle at 52% 92%, rgba(6,182,212,.12), transparent 48%),
+    radial-gradient(rgba(96,165,250,.11) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--bg0);
+  min-height:100vh; padding:12px;
 }
-/* Continuously moving / chasing neon RGB perimeter edge frame (sharp 6px corners) */
+/* Continuously moving neon RGB perimeter edge matching Desktop NeonRgbEdgeFrame */
 .app-shell{
-  position:relative; z-index:1; border-radius:6px; padding:2px;
+  position:relative; z-index:1; border-radius:14px; padding:2px;
   background:conic-gradient(from var(--rgb-angle) at 50% 50%,
-    #00D2FF 0deg, #0079E3 72deg, #7A5CFF 144deg, #FF9500 216deg, #2BE5A0 288deg, #00D2FF 360deg);
+    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
   animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
+  box-shadow:0 18px 50px rgba(0,0,0,.65);
 }
 .app-shell::before{
-  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:7px;
+  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:15px;
   background:conic-gradient(from var(--rgb-angle) at 50% 50%,
-    #00D2FF 0deg, #0079E3 72deg, #7A5CFF 144deg, #FF9500 216deg, #2BE5A0 288deg, #00D2FF 360deg);
-  filter:blur(10px); opacity:.52; pointer-events:none;
+    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
+  filter:blur(12px); opacity:.45; pointer-events:none;
   animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
 }
-.app-shell.rgb-paused, .app-shell.rgb-paused::before{
-  animation-play-state:paused;
-}
+.app-shell.rgb-paused, .app-shell.rgb-paused::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){
   .app-shell, .app-shell::before{animation:none}
 }
 .app-inner{
-  background:linear-gradient(180deg,rgba(10,11,18,.97),rgba(7,8,13,.99));
-  border-radius:5px; padding:12px 14px 16px; min-height:calc(100vh - 24px);
+  background:linear-gradient(180deg, rgba(8,14,27,.97), rgba(4,7,14,.99));
+  border-radius:12px; padding:14px 18px 18px; min-height:calc(100vh - 28px);
+  display:flex; flex-direction:column; gap:12px;
+}
+.ico{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto}
+
+/* ═══ CLASSIC FANZi TITLEBAR ═══ */
+.titlebar{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.brand{display:flex; align-items:center; gap:11px}
+.logo-halo{
+  width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+  background:linear-gradient(135deg, rgba(37,99,235,.32), rgba(124,58,237,.28), rgba(6,182,212,.25));
+  border:1px solid rgba(96,165,250,.45);
+  box-shadow:0 0 22px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.22);
+  color:#E8F4FF;
+}
+.brand-title{
+  margin:0; font-size:17px; font-weight:900; letter-spacing:.4px;
+  background:linear-gradient(95deg,#60A5FA 0%,#A78BFA 50%,#22D3EE 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.ver-chip{
+  padding:2px 8px; border-radius:7px; font-size:10.5px; font-weight:800;
+  background:#121E36; border:1px solid #233960; color:#7A9EC8;
+}
+.center-beacon{
+  display:flex; align-items:center; gap:8px; font-size:10.5px; font-weight:800;
+  letter-spacing:2px; color:#5C82AD; text-transform:uppercase;
+}
+.dot-live{
+  width:7px; height:7px; border-radius:50%; background:#38BDF8;
+  box-shadow:0 0 10px #38BDF8; animation:livePulse 2.4s ease-in-out infinite;
+}
+.dot-green{
+  width:7px; height:7px; border-radius:50%; background:#34D399;
+  box-shadow:0 0 9px #34D399;
+}
+.title-right{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.pill-link{
+  display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:14px;
+  font-size:11px; font-weight:700; text-decoration:none;
+  background:rgba(15,27,48,.85); border:1px solid #233C68; color:#60A5FA;
+  transition:.15s;
+}
+.pill-link:hover{border-color:#38BDF8; color:#FFF; background:#14284B}
+.mini-ctrl{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:14px;
+  background:rgba(12,23,43,.85); border:1px solid #1E3154; font-size:10.5px; font-weight:700; color:var(--text-sec);
+}
+.mini-ctrl input[type=range]{width:66px; accent-color:#38BDF8; cursor:pointer; margin:0}
+
+/* ═══ CLASSIC 7-TILE SAPPHIRE-GLASS HUD STRIP (Matches MainWindow.axaml) ═══ */
+.hud-strip{
+  background:linear-gradient(135deg, rgba(13,23,43,.94), rgba(8,16,32,.95), rgba(11,19,38,.94));
+  border:1px solid rgba(56,90,142,.48); border-radius:18px; padding:12px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
   display:flex; flex-direction:column; gap:10px;
 }
-.ico{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:square; stroke-linejoin:miter; flex:0 0 auto}
-.topbar{
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-  padding-bottom:10px; border-bottom:1px solid var(--line-strong);
+.hud-grid{
+  display:grid; grid-template-columns:repeat(7, minmax(0,1fr)) auto; gap:8px; align-items:stretch;
 }
-.brand{display:flex; align-items:center; gap:10px}
-.logo-box{
-  width:38px; height:38px; border-radius:4px; display:grid; place-items:center;
-  background:linear-gradient(120deg,rgba(0,121,227,.35),rgba(0,210,255,.22)); border:1px solid var(--cyan);
-  color:#EEF2FB; box-shadow:0 0 14px rgba(0,210,255,.28);
+@media (max-width:1040px){.hud-grid{grid-template-columns:repeat(4, minmax(0,1fr))}}
+.hud-tile{
+  background:linear-gradient(180deg, rgba(18,32,56,.82), rgba(10,19,36,.88));
+  border:1px solid #1C3156; border-radius:12px; padding:9px 11px;
+  display:flex; flex-direction:column; gap:3px; min-width:0;
 }
-.brand h1{
-  margin:0; font-size:17px; letter-spacing:.8px; font-weight:900;
-  background:linear-gradient(90deg,#EEF2FB,#00D2FF 62%,#2BE5A0); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+.hud-lbl{font-size:9.5px; font-weight:800; letter-spacing:1.1px; color:var(--muted); text-transform:uppercase}
+.hud-val{font-size:15px; font-weight:900; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud-sub{font-size:10px; color:var(--text-sec); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud-bar{height:4px; border-radius:99px; background:#071020; overflow:hidden; margin-top:2px}
+.hud-bar > i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#2563EB,#38BDF8,#22D3EE); transition:width .4s ease}
+.hud-refresh{
+  width:42px; border-radius:12px; border:1px solid rgba(96,165,250,.45); cursor:pointer;
+  background:linear-gradient(135deg,#2563EB,#3B82F6,#0EA5E9); color:#FFF; font-size:18px; font-weight:900;
+  box-shadow:0 4px 16px rgba(37,99,235,.4); transition:.15s;
 }
-.brand small{color:var(--ice); font-size:10px; letter-spacing:1.2px; text-transform:uppercase; font-family:'Cascadia Code',Consolas,monospace}
-.badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
-.pill{
-  padding:4px 9px; border-radius:4px; font-size:10.5px; font-weight:700;
-  background:var(--surface); border:1px solid var(--line-strong); color:var(--ice);
-  display:inline-flex; align-items:center; gap:6px; text-decoration:none;
-  font-family:'Cascadia Code',Consolas,monospace;
-}
-.pill.live{border-color:var(--mint); color:var(--mint)}
-.pill.portal{background:linear-gradient(120deg,#0079E3,#00D2FF); color:#040812; border-color:transparent; font-weight:900}
-.pill.portal:hover{filter:brightness(1.12)}
-.eyebrow{font-family:'Cascadia Code',Consolas,monospace; font-size:9.5px; font-weight:800; letter-spacing:1.4px; color:var(--amber); text-transform:uppercase}
+.hud-refresh:hover{filter:brightness(1.12); transform:translateY(-1px)}
 
-/* Automated Studio Relations Strip */
-.auto-bar{
+.hud-row2{
   display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
-  background:#071022; border:1px solid #1e355e; border-radius:4px; padding:6px 10px;
 }
-.auto-left{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-.auto-right{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--plat)}
-.rel-tag{
-  font-size:10px; font-weight:800; letter-spacing:.9px; color:#9bb8dc;
-  background:#0c1a33; border:1px solid #223c69; border-radius:4px; padding:3px 8px;
+.profile-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.profile-pill{
+  padding:5px 12px; border-radius:20px; border:1px solid #203459; background:#101C33;
+  color:var(--text-sec); font-size:11.5px; font-weight:700; cursor:pointer; transition:.15s;
 }
+.profile-pill:hover{border-color:#3B82F6; color:#FFF}
+.profile-pill.active{
+  background:linear-gradient(135deg,#2563EB,#3B82F6,#0EA5E9);
+  border-color:#60A5FA; color:#FFF; box-shadow:0 2px 14px rgba(37,99,235,.45);
+}
+.aedi-chip{
+  display:inline-flex; align-items:center; gap:7px; padding:4px 11px; border-radius:14px;
+  background:#0A1A10; border:1px solid #166534; font-size:10.5px; font-weight:800; color:#34D399;
+}
+.rgb-chip{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:14px;
+  background:rgba(15,27,48,.85); border:1px solid #233C68; font-size:10.5px; font-weight:700; color:var(--text-sec);
+}
+.studio-btn{
+  display:inline-flex; align-items:center; gap:7px; padding:6px 13px; border-radius:10px; border:1px solid rgba(96,165,250,.45);
+  background:linear-gradient(135deg,#2563EB,#3B82F6,#0EA5E9); color:#FFF;
+  font-size:11px; font-weight:800; letter-spacing:.6px; cursor:pointer;
+  box-shadow:0 4px 14px rgba(37,99,235,.38); transition:.15s;
+}
+.studio-btn:hover{filter:brightness(1.1)}
 
-/* Workspace Layout: Left Pullout Sidebar + Right 3D Folder Deck */
-.workspace{display:flex; gap:10px; align-items:stretch; flex:1}
+/* ═══ MAIN WORKSPACE + COLLAPSIBLE PULLOUT SIDEBAR ═══ */
+.shell-body{display:flex; gap:14px; flex:1; min-height:0; align-items:flex-start}
 .pullout-sidebar{
-  width:274px; flex:0 0 274px; background:#060e1d; border:1px solid #233e6e; border-radius:4px;
-  padding:9px; display:flex; flex-direction:column; gap:8px; transition:width .18s ease, flex-basis .18s ease;
-  box-shadow:6px 0 22px rgba(0,0,0,.45);
+  width:278px; flex:0 0 278px;
+  background:linear-gradient(180deg, rgba(13,22,40,.96), rgba(7,13,25,.98));
+  border:1px solid rgba(56,90,142,.48); border-radius:14px; padding:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.12);
+  display:flex; flex-direction:column; gap:9px;
 }
-.pullout-sidebar.collapsed{width:40px; flex:0 0 40px; padding:6px 4px; align-items:center}
-.pullout-sidebar.collapsed .sb-hide{display:none !important}
-.sb-head{display:flex; align-items:center; justify-content:space-between; gap:6px; border-bottom:1px solid #1a3057; padding-bottom:7px}
-.sb-title{font-size:10.5px; font-weight:900; letter-spacing:1.2px; color:#dcebff; display:flex; align-items:center; gap:6px}
-.sb-filter-box{background:#091429; border:1px solid #1b3158; border-radius:4px; padding:7px; display:flex; flex-direction:column; gap:6px}
-.sb-row{display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; color:var(--muted)}
-.sb-group{display:flex; flex-direction:column; gap:3px}
+.pullout-sidebar.collapsed{display:none}
+.sb-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:8px; border-bottom:1px solid #1E3154;
+}
+.sb-head strong{font-size:11px; font-weight:900; letter-spacing:1px; color:var(--text)}
+.sb-group{display:flex; flex-direction:column; gap:4px}
 .sb-group-hdr{
-  width:100%; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px;
-  background:#0d1b34; border:1px solid #213a66; border-radius:4px; padding:6px 8px;
-  color:#9bb8dc; font-size:10px; font-weight:900; letter-spacing:.9px; text-transform:uppercase;
+  display:flex; align-items:center; justify-content:space-between; width:100%;
+  padding:7px 10px; border-radius:9px; border:1px solid #1E3459; background:#0E1B33;
+  color:#93C5FD; font-size:10px; font-weight:900; letter-spacing:.8px; cursor:pointer;
 }
-.sb-group-hdr:hover{border-color:#38bdf8; color:#fff}
-.sb-items{display:flex; flex-direction:column; gap:3px; padding-left:4px}
-.sb-items.hidden{display:none}
+.sb-group-hdr:hover{border-color:#38BDF8; color:#FFF; background:#14284C}
+.sb-items{display:flex; flex-direction:column; gap:4px; padding-left:4px}
+.sb-items.closed{display:none}
 .sb-item{
-  width:100%; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:7px;
-  background:#081224; border:1px solid #162947; border-left:2px solid #223c69; border-radius:4px;
-  padding:6px 8px; color:#c4d8f2; font-size:11.5px; font-weight:600; text-align:left;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+  padding:7px 10px; border-radius:9px; border:1px solid #192D4E; background:#091326;
+  color:var(--text-sec); font-size:11.5px; font-weight:600; cursor:pointer; text-align:left; transition:.14s;
 }
-.sb-item:hover{background:#112342; border-color:#38bdf8; color:#fff}
-.sb-item.active{background:#162f5c; border-color:#2c5aa0; border-left:2.5px solid #00f5ff; color:#fff; font-weight:700}
-.sb-item .lbl{display:flex; align-items:center; gap:7px}
-.sb-badge{font-size:9px; font-weight:800; color:#7ea0c9; border:1px solid #20375e; border-radius:3px; padding:1px 4px}
-.sb-ctrl{background:#091429; border:1px solid #192e52; border-radius:4px; padding:6px 7px; display:flex; flex-direction:column; gap:5px}
+.sb-item:hover{background:#122444; border-color:#38BDF8; color:#FFF}
+.sb-item.active{
+  background:linear-gradient(135deg, rgba(37,99,235,.32), rgba(124,58,237,.22));
+  border-color:#60A5FA; color:#FFF; font-weight:700;
+}
+.sb-tag{font-size:9px; font-weight:800; color:#7292B8; background:#0F1E38; border:1px solid #1E355C; padding:1px 6px; border-radius:6px}
 
-/* Main Content + Sharp 3D Stepping-Forward Architectural Folder Tabs */
-.main-col{flex:1; min-width:0; display:flex; flex-direction:column}
-.folder-deck{display:flex; align-items:flex-end; flex-wrap:wrap; gap:3px; padding:4px 4px 0}
+/* ═══ SINGLE-ROW CONNECTED FOLDER-TAB BAR (Never wraps onto 2 rows) ═══ */
+.workspace{flex:1; min-width:0; display:flex; flex-direction:column}
+.folder-bar{
+  display:flex; flex-wrap:nowrap; overflow-x:auto; gap:3px; padding:2px 2px 0;
+  scrollbar-width:thin; scrollbar-color:#254070 transparent;
+}
 .folder-tab{
-  position:relative; cursor:pointer; user-select:none; border:none; outline:none;
-  display:inline-flex; align-items:center; gap:5px;
-  padding:7px 8px 6px 8px; font-weight:700; font-size:10.5px; color:#88aed6;
-  background:linear-gradient(180deg,#11203d 0%,#0a1429 100%);
-  border-top:1.5px solid #254070; border-left:1px solid #203761; border-right:1px solid #1b3056;
-  border-radius:4px 7px 0 0;
-  transform:translateY(4px); transition:all .16s ease; white-space:nowrap; z-index:1;
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
+  padding:8px 13px 7px; border-radius:10px 10px 0 0;
+  border:1px solid #1E3359; border-bottom:none;
+  background:linear-gradient(180deg, rgba(18,31,56,.9), rgba(10,19,36,.92));
+  color:#8AAAD0; font-size:11.5px; font-weight:700; cursor:pointer;
+  white-space:nowrap; transition:.15s; margin-top:3px;
 }
-.folder-tab:hover{color:#e8f2ff; transform:translateY(1px); border-top-color:#38bdf8}
+.folder-tab:hover{color:#F0F6FF; border-color:#3B82F6; background:#162849; margin-top:1px}
 .folder-tab.active{
-  color:#ffffff; z-index:20; padding:9px 10px 8px 9px; transform:translateY(0);
-  background:linear-gradient(180deg,#1d3d73 0%,#0f2245 55%,#0b1730 100%);
-  border-top:2.5px solid var(--cyan); border-left:1px solid #38bdf8; border-right:1px solid #a855f7;
-  box-shadow:0 -5px 16px rgba(0,245,255,.24), inset 0 1px 0 rgba(255,255,255,.35);
-  margin-bottom:-1px;
+  margin-top:0; padding-top:9px; padding-bottom:8px; color:#FFF;
+  background:linear-gradient(180deg, #1A315A 0%, #101F3B 65%, #0B1528 100%);
+  border-color:#60A5FA; border-top:2px solid #38BDF8;
+  box-shadow:0 -3px 16px rgba(37,99,235,.4), inset 0 1px 0 rgba(255,255,255,.22);
+  position:relative; z-index:4;
 }
-.folder-body{
-  position:relative; z-index:10; flex:1;
-  background:linear-gradient(180deg,#0b1730 0%,#071022 100%);
-  border:1px solid #2c4f87; border-top:1.5px solid #38bdf8;
-  border-radius:0 5px 5px 5px; padding:14px;
+.folder-deck{
+  background:linear-gradient(160deg, rgba(11,21,40,.92), rgba(7,13,25,.96));
+  border:1px solid rgba(56,90,142,.5); border-radius:0 14px 14px 14px;
+  padding:16px; box-shadow:0 14px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.1);
 }
-.pane{display:none}
-.pane.active{display:block}
-.rel-strip{
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
-  background:#081224; border:1px solid #1c335a; border-radius:4px; padding:7px 10px; margin-bottom:12px;
-}
-.rel-strip span{font-size:10.5px; font-weight:800; color:#9bb8dc; letter-spacing:.6px}
-.rel-chips{display:flex; gap:5px; flex-wrap:wrap}
-.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:12px}
+.panel{display:none}
+.panel.active{display:flex; flex-direction:column; gap:14px}
+
+/* ═══ SAPPHIRE-GLASS CARDS, GRIDS, BUTTONS, INPUTS & STRUCTURED DATA VIEWS ═══ */
+.grid2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px}
+.grid3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px}
+.grid4{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px}
+@media (max-width:980px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
 .card{
-  position:relative; background:#0b162b; border:1px solid #223b68; border-radius:5px; padding:12px;
-  box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  background:linear-gradient(145deg, rgba(17,29,52,.86), rgba(11,20,38,.90), rgba(9,16,30,.94));
+  border:1px solid rgba(56,90,142,.44); border-radius:16px; padding:15px 16px;
+  box-shadow:0 8px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12);
+  display:flex; flex-direction:column; gap:11px; min-width:0;
 }
-.card::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#38bdf8,#818cf8,#a855f7)}
-.card h3{margin:0 0 8px; font-size:12.5px; letter-spacing:.7px; text-transform:uppercase; color:#dcebff; display:flex; justify-content:space-between; align-items:center; gap:8px}
-.row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
-input[type=text],input[type=password],select{
-  background:#050c1b; color:#e8f2ff; border:1px solid #254170; border-radius:4px;
-  padding:6px 8px; font-size:12px; outline:none;
+.card-hdr{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding-bottom:8px; border-bottom:1px solid rgba(30,49,84,.8);
 }
-input[type=range]{accent-color:#38bdf8; cursor:pointer; height:4px}
-input:focus,select:focus{border-color:#38bdf8}
-button.btn{
-  cursor:pointer; border:1px solid #355d9c; border-radius:4px; padding:6px 11px; font-weight:700; font-size:11.5px;
-  color:#fff; background:linear-gradient(180deg,#1d4ed8,#1e40af); display:inline-flex; align-items:center; gap:6px;
+.card-title{
+  margin:0; font-size:12px; font-weight:900; letter-spacing:1.1px; text-transform:uppercase;
+  color:#93C5FD; display:flex; align-items:center; gap:7px;
 }
-button.btn:hover{filter:brightness(1.16); border-color:#60a5fa}
-button.btn.ghost{background:#0e1c36; border-color:#264272; color:#c8dcf4}
-button.btn.danger{background:#5c1622; border-color:#b91c1c; color:#fecaca}
-pre.out{
-  background:#040914; border:1px solid #1a2f55; border-radius:4px; padding:10px;
-  font-family:'Cascadia Code',Consolas,monospace; font-size:11.2px; color:#b8d7f5;
-  max-height:240px; overflow:auto; white-space:pre-wrap; margin:6px 0 0;
+.card-sub{font-size:11.5px; color:var(--muted); margin:0}
+
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.btn{
+  padding:7px 13px; border-radius:10px; border:1px solid rgba(96,165,250,.45);
+  background:linear-gradient(135deg,#2563EB,#3B82F6,#0EA5E9);
+  color:#FFF; font-size:11.5px; font-weight:700; cursor:pointer;
+  box-shadow:0 3px 12px rgba(37,99,235,.32); transition:.15s;
 }
-.kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:12px}
-.kpi{background:#081224; border:1px solid #1e355e; border-radius:5px; padding:10px 12px}
-.kpi .lbl{font-size:9.5px; font-weight:800; letter-spacing:1.1px; color:var(--muted); text-transform:uppercase}
-.kpi .val{font-size:18px; font-weight:900; margin-top:3px; color:#fff}
-.kpi .sub{font-size:10.5px; color:#8eaed4}
+.btn:hover{filter:brightness(1.12); transform:translateY(-1px)}
+.btn.ghost{
+  background:linear-gradient(180deg,#192844,#111C31); border-color:#273E66; color:#D6E6FA; box-shadow:none;
+}
+.btn.ghost:hover{border-color:#38BDF8; color:#FFF; background:#1E3359}
+.btn.danger{
+  background:linear-gradient(135deg,#EF4444,#B91C1C); border-color:rgba(248,113,113,.5); box-shadow:0 3px 12px rgba(239,68,68,.28);
+}
+.btn.sm{padding:4px 9px; font-size:10.5px; border-radius:8px}
+
+input[type=text], input[type=number], input[type=password], select{
+  background:#071020; border:1px solid #223B66; border-radius:10px; color:var(--text);
+  padding:7px 10px; font-size:12px; outline:none; font-family:inherit;
+}
+input:focus, select:focus{border-color:#38BDF8; box-shadow:0 0 0 2px rgba(56,189,248,.18)}
+
+/* Structured Visual Output (replaces raw JSON walls!) */
+.kv-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+.kv-tile{
+  background:rgba(10,19,36,.82); border:1px solid #1C3156; border-radius:11px; padding:9px 11px;
+}
+.kv-tile .k{font-size:9.5px; font-weight:800; letter-spacing:.9px; color:var(--muted); text-transform:uppercase}
+.kv-tile .v{font-size:13px; font-weight:800; color:var(--text); margin-top:2px; word-break:break-word}
+
+.list-box{display:flex; flex-direction:column; gap:6px; max-height:310px; overflow:auto; padding-right:2px}
+.list-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:rgba(10,18,34,.85); border:1px solid #1B2E4E; border-radius:11px; padding:9px 12px;
+}
+.list-row:hover{border-color:#33558C; background:rgba(16,30,56,.88)}
+.row-main{display:flex; flex-direction:column; gap:2px; min-width:0}
+.row-title{font-size:12.5px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row-desc{font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+.badge{
+  display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:12px;
+  font-size:10px; font-weight:800; white-space:nowrap;
+  background:#112240; border:1px solid #254272; color:#93C5FD;
+}
+.badge.ok{background:rgba(34,197,94,.14); border-color:rgba(52,211,153,.4); color:#34D399}
+.badge.off{background:rgba(100,116,139,.14); border-color:rgba(100,116,139,.35); color:#94A3B8}
+.badge.warn{background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.4); color:#FBBF24}
+.badge.err{background:rgba(239,68,68,.16); border-color:rgba(248,113,113,.45); color:#FCA5A5}
+
+.status-banner{
+  padding:9px 12px; border-radius:11px; font-size:12px; font-weight:600;
+  background:rgba(14,28,54,.85); border:1px solid #234070; color:#C4DCFA;
+}
+.status-banner.ok{background:rgba(16,42,30,.7); border-color:rgba(52,211,153,.38); color:#A7F3D0}
+.status-banner.err{background:rgba(50,15,20,.75); border-color:rgba(248,113,113,.42); color:#FECACA}
+
+.clip-preview{
+  background:#070F1F; border:1px solid #1E355C; border-radius:12px; padding:11px 13px;
+  font-family:'Cascadia Code',Consolas,monospace; font-size:12px; color:#DCEBFF;
+  min-height:66px; max-height:130px; overflow:auto; white-space:pre-wrap; word-break:break-word;
+}
+.timer-grid{
+  display:grid; grid-template-columns:1fr 78px 78px; gap:8px; align-items:center;
+}
+.timer-grid .th{font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.8px}
+.timer-grid label{font-size:12px; font-weight:600; color:var(--text-sec)}
+
+details.raw-drawer{margin-top:4px}
+details.raw-drawer summary{
+  cursor:pointer; font-size:11px; font-weight:700; color:var(--muted); user-select:none;
+}
+details.raw-drawer pre{
+  margin:8px 0 0; padding:10px; border-radius:10px; background:#050B16; border:1px solid #182B4A;
+  color:#9CC2E8; font-size:11px; max-height:200px; overflow:auto;
+}
+
+.quick-tile{
+  display:flex; flex-direction:column; gap:4px; padding:12px 13px; border-radius:13px; text-align:left;
+  background:linear-gradient(145deg, rgba(16,30,56,.86), rgba(9,17,33,.92));
+  border:1px solid #1E355D; color:var(--text); cursor:pointer; transition:.15s;
+}
+.quick-tile:hover{border-color:#38BDF8; transform:translateY(-2px); box-shadow:0 8px 20px rgba(37,99,235,.25)}
+.quick-tile strong{font-size:12.5px; color:#F0F6FF}
+.quick-tile span{font-size:11px; color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="app-shell" id="appShell">
-  <div class="app-inner">
-    <!-- TOP BAR -->
-    <div class="topbar">
+  <div class="app-inner" id="zoomRoot">
+
+    <!-- ═══ CLASSIC FANZi TITLEBAR ═══ -->
+    <header class="titlebar">
       <div class="brand">
-        <div class="logo-box">
-          <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/></svg>
+        <div class="logo-halo" title="FANZi IO-nity">
+          <svg class="ico" style="width:22px;height:22px" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+            <circle cx="12" cy="12" r="2.2"/>
+          </svg>
         </div>
         <div>
-          <h1>FANZi IO-nity v6.3.0 — IONITY GLOBAL NATIVE-AI STUDIO</h1>
-          <small>AUTOMATED ECOSYSTEMS DESIGNS INTELLIGENCE ◆ AI-NATIVE, NOT AI-ATTACHED ◆ CENTURION, SOUTH AFRICA</small>
+          <div style="display:flex;align-items:center;gap:8px">
+            <h1 class="brand-title">FANZi by IONITY</h1>
+            <span class="ver-chip">v__APP_VERSION__</span>
+          </div>
+          <div style="font-size:10.5px;color:#7292B8;font-weight:600">FANZi IO-nity — Sapphire-Glass Thermal, Power &amp; System Studio</div>
         </div>
       </div>
-      <div class="badges">
-        <a class="pill portal" href="https://www.ionity.co.za" target="_blank" rel="noopener">WWW.IONITY.CO.ZA ↗</a>
-        <span class="pill live" id="liveBadge">● LIVE 127.0.0.1:__QA_PORT__</span>
-        <span class="pill" id="adbBadge">ADB: Checking...</span>
-        <span class="pill" id="avBadge">AV Defs: ...</span>
-        <span class="pill" id="lockBadge">Lockout: ...</span>
-      </div>
-    </div>
 
-    <!-- AUTOMATED RELATIONS & PULLOUT CONTROL STRIP -->
-    <div class="auto-bar">
-      <div class="auto-left">
-        <button class="btn" id="toggleSidebarBtn" onclick="toggleSidebar()">
-          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-          STUDIOS PULLOUT
-        </button>
-        <span class="rel-tag" id="activeRelTag">RELATION: CORE DASHBOARD &lt;-&gt; AUTOMATED TELEMETRY</span>
-        <span style="font-size:11px;color:#8eaed4" id="autoStatusLine">AUTO-SYNC ON (20s) · Synchronizing RF, Flows, ADB &amp; Security Guard...</span>
+      <div class="center-beacon">
+        <span class="dot-live"></span>
+        <span>AI THERMAL INTELLIGENCE</span>
       </div>
-      <div class="auto-right">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
-          <input type="checkbox" id="autoSyncToggle" checked onchange="resetAutoTimer()"/> AUTO-SYNC
-        </label>
-        <span>CADENCE</span>
-        <input type="range" id="autoCadenceSlider" min="5" max="120" value="20" style="width:74px" oninput="updateCadenceLabel()"/>
-        <strong id="autoCadenceLbl" style="width:30px;color:#e8f2ff">20s</strong>
-        <span style="margin-left:4px">EDGE RGB</span>
-        <input type="range" id="rgbSpeedSlider" min="0" max="10" step="1" value="6" style="width:66px" oninput="updateRgbSpeed(this.value)"/>
-        <strong id="rgbSpeedLbl" style="width:32px;color:#e8f2ff">4.0s</strong>
-        <span style="margin-left:4px">SCALE</span>
-        <input type="range" id="zoomSlider" min="80" max="135" step="5" value="100" style="width:66px" oninput="updateViewportScale(this.value)"/>
-        <strong id="zoomLbl" style="width:36px;color:#e8f2ff">100%</strong>
-      </div>
-    </div>
 
-    <!-- WORKSPACE: LEFT PULLOUT SIDEBAR + RIGHT 3D FOLDER DECK -->
-    <div class="workspace">
-      <aside class="pullout-sidebar" id="pulloutSidebar">
+      <div class="title-right">
+        <a class="pill-link" href="https://www.ionity.co.za" target="_blank" rel="noopener">ionity.co.za ↗</a>
+        <div class="mini-ctrl">
+          <span>RGB</span>
+          <input type="range" id="rgbSpeedSlider" min="0" max="10" step="0.5" value="4" oninput="updateRgbSpeed()"/>
+          <span id="rgbSpeedLbl">4.0s</span>
+        </div>
+        <div class="mini-ctrl">
+          <span>SCALE</span>
+          <input type="range" id="viewportScaleSlider" min="80" max="135" step="5" value="100" oninput="updateViewportScale()"/>
+          <span id="viewportScaleLbl">100%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ CLASSIC 7-TILE HARDWARE TELEMETRY HUD STRIP ═══ -->
+    <section class="hud-strip">
+      <div class="hud-grid">
+        <div class="hud-tile">
+          <div class="hud-lbl">MACHINE</div>
+          <div class="hud-val" id="hudMachine">Loading...</div>
+          <div class="hud-sub" id="hudCores">— cores</div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">DISPLAY MODE</div>
+          <div class="hud-val" id="hudDisplay">—</div>
+          <div class="hud-sub" id="hudDpi">Windows DPI —</div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">MEMORY (RAM)</div>
+          <div class="hud-val" id="hudRam">—</div>
+          <div class="hud-bar"><i id="hudRamBar" style="width:45%"></i></div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">ANDROID BRIDGE</div>
+          <div class="hud-val" id="hudAdb">Checking...</div>
+          <div class="hud-sub">Zero-Root ADB</div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">THREAT ENGINE</div>
+          <div class="hud-val" id="hudDefs">—</div>
+          <div class="hud-sub" id="hudLockState">Unlocked</div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">STUDIO UPTIME</div>
+          <div class="hud-val" id="hudUptime">0s</div>
+          <div class="hud-sub">127.0.0.1:__QA_PORT__</div>
+        </div>
+        <div class="hud-tile">
+          <div class="hud-lbl">SYSTEM HEALTH</div>
+          <div class="hud-val" id="hudHealth">—</div>
+          <div class="hud-bar"><i id="hudHealthBar" style="width:90%"></i></div>
+        </div>
+        <button class="hud-refresh" onclick="loadStatus()" title="Refresh all live telemetry">⟳</button>
+      </div>
+
+      <div class="hud-row2">
+        <div class="profile-row">
+          <span class="hud-lbl" style="margin-right:4px">PROFILE</span>
+          <button class="profile-pill" onclick="selectProfile(this,'Silent')">Silent</button>
+          <button class="profile-pill active" onclick="selectProfile(this,'Balanced')">Balanced</button>
+          <button class="profile-pill" onclick="selectProfile(this,'Performance')">Performance</button>
+          <button class="profile-pill" onclick="selectProfile(this,'AEDi Auto')">AEDi Auto</button>
+          <span class="aedi-chip"><span class="dot-green"></span> AEDi Thermal AI · Optimal</span>
+          <span class="rgb-chip"><span class="dot-live"></span> RGB Edge Active</span>
+        </div>
+        <div class="row">
+          <label class="mini-ctrl" style="cursor:pointer">
+            <input type="checkbox" id="autoSyncToggle" checked onchange="resetAutoTimer()"/>
+            <span>AUTO-SYNC</span>
+          </label>
+          <button class="studio-btn" onclick="toggleSidebar()">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+            STUDIOS &amp; MODULES ▸
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PULLOUT SIDEBAR + SINGLE-ROW FOLDER WORKSPACE ═══ -->
+    <div class="shell-body">
+      <aside class="pullout-sidebar collapsed" id="pulloutSidebar">
         <div class="sb-head">
-          <span class="sb-title sb-hide">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></svg>
-            STUDIO PULLOUT
-          </span>
-          <button class="btn ghost" style="padding:3px 7px;font-size:11px" onclick="toggleSidebar()" id="sbCollapseBtn" title="Collapse or Pull Out Sidebar">◂</button>
+          <strong>STUDIO PULLOUT DECK</strong>
+          <button class="btn ghost sm" onclick="toggleSidebar()">◂</button>
         </div>
 
-        <div class="sb-filter-box sb-hide">
-          <div class="sb-row">
-            <span>SECTION</span>
-            <select id="sbFilter" style="flex:1;padding:4px 6px;font-size:11px" onchange="applySidebarFilter()">
-              <option value="all">All Sections</option>
-              <option value="net">Network &amp; RF</option>
-              <option value="mobile">Mobile &amp; Hardware</option>
-              <option value="storage">Storage &amp; Vault</option>
-              <option value="sec">Security &amp; OS</option>
-              <option value="sys">System, Clipboard &amp; Display</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- GROUP 1: NETWORK & RF -->
-        <div class="sb-group sb-hide" data-group="net">
-          <button class="sb-group-hdr" onclick="toggleGroup('grp-net', this)">
-            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> — 01 · NETWORK &amp; RF</span>
-            <span>▾</span>
-          </button>
-          <div class="sb-items" id="grp-net">
-            <button class="sb-item" data-tab="net" onclick="openTab('net')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>Wi-Fi dBm · DNS · PCAP</span><span class="sb-badge">NET</span></button>
-            <div class="sb-ctrl">
-              <div class="sb-row">
-                <span>DNS</span>
-                <select id="sbDnsPreset" style="flex:1;padding:3px 5px;font-size:10.5px">
-                  <option value="cloudflare">Cloudflare 1.1.1.1</option>
-                  <option value="quad9">Quad9 9.9.9.9</option>
-                  <option value="adguard">AdGuard DNS</option>
-                  <option value="google">Google 8.8.8.8</option>
-                  <option value="dhcp">Automatic DHCP</option>
-                </select>
-                <button class="btn ghost" style="padding:3px 7px;font-size:10px" onclick="apiCall('/api/network/proxy','POST',{action:'set-dns',preset:val('sbDnsPreset')},'rssOut');openTab('net')">Set</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- GROUP 2: MOBILE & HARDWARE -->
-        <div class="sb-group sb-hide" data-group="mobile">
-          <button class="sb-group-hdr" onclick="toggleGroup('grp-mobile', this)">
-            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg> — 02 · MOBILE &amp; EDGE</span>
-            <span>▾</span>
-          </button>
-          <div class="sb-items" id="grp-mobile">
-            <button class="sb-item" data-tab="phone" onclick="openTab('phone')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10"/><line x1="22" y1="10" x2="22" y2="14"/></svg>Phone Battery &amp; Shizuku</span><span class="sb-badge">ADB</span></button>
-            <button class="sb-item" data-tab="term" onclick="openTab('term')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Phone Terminal &amp; Folders</span><span class="sb-badge">SH</span></button>
-            <button class="sb-item" data-tab="ble" onclick="openTab('ble')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/></svg>BLE &amp; IoT GATT Debugger</span><span class="sb-badge">BLE</span></button>
-            <div class="sb-ctrl">
-              <div class="sb-row">
-                <span>ALARM</span>
-                <input type="range" id="sbAlarmSlider" min="50" max="100" value="80" style="flex:1" oninput="syncAlarm(this.value)"/>
-                <strong id="sbAlarmLbl" style="color:#e8f2ff">80%</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- GROUP 3: STORAGE & VAULT -->
-        <div class="sb-group sb-hide" data-group="storage">
-          <button class="sb-group-hdr" onclick="toggleGroup('grp-storage', this)">
-            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg> — 03 · STORAGE &amp; VAULT</span>
-            <span>▾</span>
-          </button>
-          <div class="sb-items" id="grp-storage">
-            <button class="sb-item" data-tab="vault" onclick="openTab('vault')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Files · Safe Vault · Share</span><span class="sb-badge">AES</span></button>
-          </div>
-        </div>
-
-        <!-- GROUP 4: SECURITY & OS -->
-        <div class="sb-group sb-hide" data-group="sec">
-          <button class="sb-group-hdr" onclick="toggleGroup('grp-sec', this)">
-            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg> — 04 · SECURITY &amp; OS</span>
-            <span>▾</span>
-          </button>
-          <div class="sb-items" id="grp-sec">
-            <button class="sb-item" data-tab="av" onclick="openTab('av')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Antivirus · Spyware · Proxy</span><span class="sb-badge">AV</span></button>
-            <button class="sb-item" data-tab="lock" onclick="openTab('lock')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>Strict Focus Lockout</span><span class="sb-badge">LOCK</span></button>
-            <div class="sb-ctrl">
-              <div class="sb-row">
-                <span>LOCK</span>
-                <input type="range" id="sbLockSlider" min="5" max="240" value="30" style="flex:1" oninput="syncLockMins(this.value)"/>
-                <strong id="sbLockLbl" style="color:#e8f2ff">30m</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- GROUP 5: SYSTEM, CLIPBOARD, RADIOS & DISPLAY (v6.3.0) -->
-        <div class="sb-group sb-hide" data-group="sys">
-          <button class="sb-group-hdr" onclick="toggleGroup('grp-sys', this)">
-            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg> — 05 · SYSTEM &amp; DISPLAY</span>
-            <span>▾</span>
-          </button>
+        <div class="sb-group">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-sys',this)"><span>SYSTEM, CLIPBOARD &amp; DISPLAY</span><span>▾</span></button>
           <div class="sb-items" id="grp-sys">
-            <button class="sb-item" data-tab="clip" onclick="openTab('clip')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>Sleep · Awake · Clipboard</span><span class="sb-badge">CLIP</span></button>
-            <button class="sb-item" data-tab="disp" onclick="openTab('disp')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg>Wi-Fi · BT · Res · Scale</span><span class="sb-badge">DISP</span></button>
+            <button class="sb-item" onclick="switchTab('sleep')"><span style="display:flex;align-items:center;gap:7px">Sleep · Stay-Awake · Clipboard</span><span class="sb-tag">CLIP</span></button>
+            <button class="sb-item" onclick="switchTab('radios')"><span style="display:flex;align-items:center;gap:7px">Wi-Fi · BT · Res · Scale</span><span class="sb-tag">DISP</span></button>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-net',this)"><span>NETWORK &amp; RF</span><span>▾</span></button>
+          <div class="sb-items" id="grp-net">
+            <button class="sb-item" onclick="switchTab('net')"><span>Wi-Fi dBm · DNS · PCAP</span><span class="sb-tag">NET</span></button>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-mob',this)"><span>MOBILE &amp; HARDWARE</span><span>▾</span></button>
+          <div class="sb-items" id="grp-mob">
+            <button class="sb-item" onclick="switchTab('phone')"><span>Phone Battery &amp; Shizuku</span><span class="sb-tag">ADB</span></button>
+            <button class="sb-item" onclick="switchTab('term')"><span>Phone Terminal &amp; Folders</span><span class="sb-tag">SH</span></button>
+            <button class="sb-item" onclick="switchTab('ble')"><span>BLE &amp; IoT GATT Debugger</span><span class="sb-tag">BLE</span></button>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-sec',this)"><span>STORAGE &amp; SECURITY</span><span>▾</span></button>
+          <div class="sb-items" id="grp-sec">
+            <button class="sb-item" onclick="switchTab('vault')"><span>Files · Safe Vault · Share</span><span class="sb-tag">AES</span></button>
+            <button class="sb-item" onclick="switchTab('lockout')"><span>Strict Focus Lockout</span><span class="sb-tag">LOCK</span></button>
+            <button class="sb-item" onclick="switchTab('av')"><span>Antivirus · Spyware · Proxy</span><span class="sb-tag">AV</span></button>
           </div>
         </div>
       </aside>
 
-      <!-- MAIN FOLDER WORKSPACE -->
-      <main class="main-col">
-        <div class="folder-deck" id="folderDeck">
-          <button class="folder-tab active" data-tab="dash" onclick="openTab('dash')"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Dashboard</button>
-          <button class="folder-tab" data-tab="net" onclick="openTab('net')"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Network · PCAP</button>
-          <button class="folder-tab" data-tab="phone" onclick="openTab('phone')"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><line x1="11" y1="18" x2="13" y2="18"/></svg>Phone · Shizuku</button>
-          <button class="folder-tab" data-tab="term" onclick="openTab('term')"><svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Phone Terminal</button>
-          <button class="folder-tab" data-tab="vault" onclick="openTab('vault')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>Files · Vault</button>
-          <button class="folder-tab" data-tab="ble" onclick="openTab('ble')"><svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/></svg>BLE · GATT</button>
-          <button class="folder-tab" data-tab="lock" onclick="openTab('lock')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Focus Lockout</button>
-          <button class="folder-tab" data-tab="av" onclick="openTab('av')"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Antivirus</button>
-          <button class="folder-tab" data-tab="clip" onclick="openTab('clip')"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><line x1="9" y1="8" x2="15" y2="8"/></svg>Sleep · Clip</button>
-          <button class="folder-tab" data-tab="disp" onclick="openTab('disp')"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg>Radios · Res</button>
-        </div>
+      <main class="workspace">
+        <!-- SINGLE-ROW CONNECTED FOLDER TABS -->
+        <nav class="folder-bar" id="folderBar">
+          <button class="folder-tab active" data-tab="dash" onclick="switchTab('dash')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Dashboard
+          </button>
+          <button class="folder-tab" data-tab="sleep" onclick="switchTab('sleep')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+            Sleep &amp; Clipboard
+          </button>
+          <button class="folder-tab" data-tab="radios" onclick="switchTab('radios')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Radios &amp; Display
+          </button>
+          <button class="folder-tab" data-tab="net" onclick="switchTab('net')">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            Network &amp; PCAP
+          </button>
+          <button class="folder-tab" data-tab="phone" onclick="switchTab('phone')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            Phone &amp; Shizuku
+          </button>
+          <button class="folder-tab" data-tab="term" onclick="switchTab('term')">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Phone Terminal
+          </button>
+          <button class="folder-tab" data-tab="vault" onclick="switchTab('vault')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            Files &amp; Vault
+          </button>
+          <button class="folder-tab" data-tab="ble" onclick="switchTab('ble')">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="7 7 17 17 12 22 12 2 17 7 7 17"/></svg>
+            BLE &amp; GATT
+          </button>
+          <button class="folder-tab" data-tab="lockout" onclick="switchTab('lockout')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Focus Lockout
+          </button>
+          <button class="folder-tab" data-tab="av" onclick="switchTab('av')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+            Antivirus
+          </button>
+        </nav>
 
-        <div class="folder-body">
-          <!-- 1. DASHBOARD -->
-          <section class="pane active" id="pane-dash">
-            <div class="rel-strip">
-              <span>SYSTEM RELATIONS MAP: DASHBOARD &lt;-&gt; NETWORK &lt;-&gt; PHONE ADB &lt;-&gt; VAULT &lt;-&gt; SECURITY</span>
-              <div class="rel-chips">
-                <button class="btn ghost" onclick="openTab('net')">Go: Network/PCAP</button>
-                <button class="btn ghost" onclick="openTab('phone')">Go: Phone Lab</button>
-                <button class="btn ghost" onclick="openTab('av')">Go: Antivirus</button>
-              </div>
-            </div>
-            <div class="kpi-row">
-              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.3.0</div><div class="sub">Aligned to ionity.co.za</div></div>
-              <div class="kpi"><div class="lbl">ECOSYSTEM PORTAL</div><div class="val">ionity.co.za</div><div class="sub">Native-AI ◆ AIoT ◆ AEDi</div></div>
-              <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking...</div><div class="sub">Zero-Root / No Jailbreak</div></div>
-              <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">...</div><div class="sub">Malware + Spyware + Proxy</div></div>
-            </div>
-            <div class="grid">
+        <div class="folder-deck">
+
+          <!-- ═══ 1. DASHBOARD ═══ -->
+          <section class="panel active" id="panel-dash">
+            <div class="grid2">
               <div class="card">
-                <div class="eyebrow">— 01 · LIVE EDGE TELEMETRY</div>
-                <h3>Automated System Status <button class="btn" onclick="loadStatus()">Refresh</button></h3>
-                <pre class="out" id="statusOut">Loading live telemetry...</pre>
+                <div class="card-hdr">
+                  <h2 class="card-title">Live System Telemetry</h2>
+                  <button class="btn sm" onclick="loadStatus()">Refresh Now</button>
+                </div>
+                <div class="kv-grid" id="dashTelemetryGrid">
+                  <div class="kv-tile"><div class="k">Status</div><div class="v">Loading telemetry...</div></div>
+                </div>
+                <details class="raw-drawer">
+                  <summary>Inspect Raw Telemetry Payload</summary>
+                  <pre id="dashRawJson"></pre>
+                </details>
               </div>
+
               <div class="card">
-                <div class="eyebrow">— 02 · IONITY GLOBAL ECOSYSTEM</div>
-                <h3>Building Tomorrow, Today (www.ionity.co.za)</h3>
-                <p style="font-size:12px;color:#9FD8FF;line-height:1.6;margin:4px 0 10px">
-                  <strong>FANZi IO-nity v6.2.0</strong> is engineered to match <strong>Ionity Global (Pty) Ltd</strong> (<code>www.ionity.co.za</code>, grown from Antwerp Designs 2018 · Centurion, South Africa): <code>#07080D</code> / <code>#0E1018</code> obsidian surfaces, <code>#0079E3 → #00D2FF</code> Native-AI gradient, <code>#FFB23E</code> numbered pillar eyebrows, <code>#2BE5A0</code> live telemetry mint, sharp architectural corners, monochrome platinum icons, stacked Pullout Sidebar, and moving perimeter RGB edge.
-                </p>
-                <div class="row">
-                  <a class="pill portal" href="https://www.ionity.co.za" target="_blank" rel="noopener">Open www.ionity.co.za ↗</a>
-                  <a class="pill" href="https://www.ionity.co.za/software.html#fanzi" target="_blank" rel="noopener">Software Stack (FANZi &amp; ProGramerly) ↗</a>
-                  <a class="pill" href="https://www.ionity.co.za/#node" target="_blank" rel="noopener">AEDi Edge Node ↗</a>
+                <div class="card-hdr">
+                  <h2 class="card-title">Quick Launch Studios</h2>
+                  <span class="badge ok">Sapphire-Glass v__APP_VERSION__</span>
+                </div>
+                <div class="grid2">
+                  <button class="quick-tile" onclick="switchTab('sleep'); loadPowerAwake(); loadClipboard()">
+                    <strong>Sleep &amp; Clipboard</strong>
+                    <span>AC/DC timers, Stay-Awake detector &amp; native clipboard viewer</span>
+                  </button>
+                  <button class="quick-tile" onclick="switchTab('radios'); loadRadios(); loadDisplay()">
+                    <strong>Radios &amp; Display</strong>
+                    <span>Wi-Fi, Bluetooth, All-Off switchboard &amp; screen resolutions</span>
+                  </button>
+                  <button class="quick-tile" onclick="switchTab('net')">
+                    <strong>Network &amp; PCAP</strong>
+                    <span>Wi-Fi dBm analyzer, DNS/WHOIS, ports &amp; Wireshark export</span>
+                  </button>
+                  <button class="quick-tile" onclick="switchTab('av')">
+                    <strong>Antivirus &amp; Vault</strong>
+                    <span>Threat scanner, hijacked proxy fix &amp; AES-256 Safe Folder</span>
+                  </button>
+                </div>
+                <div class="status-banner" id="dashNote">
+                  Proprietary © Ionity Global (Pty) Ltd (<a href="https://www.ionity.co.za" target="_blank" rel="noopener" style="color:#60A5FA">www.ionity.co.za</a>) · Classic FANZi Sapphire-Glass look restored with all v__APP_VERSION__ controls live.
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- 2. NETWORK, WI-FI, DNS, PCAP, RSS -->
-          <section class="pane" id="pane-net">
-            <div class="rel-strip">
-              <span>RELATIONS: NETWORK &amp; NETLIMITER &lt;-&gt; WI-FI RF &lt;-&gt; WIRESHARK .PCAP &lt;-&gt; ANTIVIRUS PROXY GUARD</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('av')">Related: Antivirus &amp; Proxy</button></div>
-            </div>
-            <div class="grid">
+          <!-- ═══ 2. SLEEP, HIBERNATE, STAY-AWAKE & NATIVE CLIPBOARD ═══ -->
+          <section class="panel" id="panel-sleep">
+            <div class="grid2">
               <div class="card">
-                <h3>Wi-Fi Signal (dBm), Congestion &amp; Dead-Zone <button class="btn" onclick="apiCall('/api/network/wifi','GET',null,'wifiOut')">Scan Wi-Fi</button></h3>
-                <pre class="out" id="wifiOut">Automated Wi-Fi RF telemetry ready. Click "Scan Wi-Fi" to inspect live dBm &amp; router advice.</pre>
-              </div>
-              <div class="card">
-                <h3>Traceroute · DNS Records · WHOIS · TCP/UDP Ports</h3>
-                <div class="row">
-                  <input type="text" id="netTarget" value="ionity.co.za" style="flex:1" placeholder="domain or IP"/>
-                  <select id="dnsType">
-                    <option value="ALL">ALL</option><option value="A">A</option><option value="AAAA">AAAA</option>
-                    <option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option>
-                  </select>
-                  <button class="btn" onclick="apiCall('/api/network/dns','POST',{domain:val('netTarget'),type:val('dnsType')},'dnsOut')">DNS</button>
-                  <button class="btn ghost" onclick="apiCall('/api/network/whois','POST',{target:val('netTarget')},'dnsOut')">WHOIS</button>
-                  <button class="btn ghost" onclick="apiCall('/api/network/traceroute','POST',{host:'8.8.8.8',maxHops:+val('hopsSlider')},'dnsOut')">Trace</button>
-                  <button class="btn ghost" onclick="apiCall('/api/network/ports','POST',{host:'127.0.0.1',udp:true},'dnsOut')">Ports</button>
+                <div class="card-hdr">
+                  <h2 class="card-title">Sleep, Hibernate &amp; Stay-Awake Engine</h2>
+                  <button class="btn sm" onclick="loadPowerAwake()">Detect Stay-Awake Processes</button>
                 </div>
-                <div class="row" style="font-size:11px;color:#9bb8dc">
-                  <span>MAX HOPS</span>
-                  <input type="range" id="hopsSlider" min="4" max="24" value="12" style="flex:1" oninput="document.getElementById('hopsLbl').textContent=this.value+' hops'"/>
-                  <strong id="hopsLbl">12 hops</strong>
-                </div>
-                <pre class="out" id="dnsOut">Run DNS, WHOIS, Traceroute, or TCP/UDP Port Scan...</pre>
-              </div>
-              <div class="card">
-                <h3>Outbound App Traffic &amp; Wireshark .pcap Export</h3>
-                <div class="row">
-                  <button class="btn ghost" onclick="apiCall('/api/network/connections','GET',null,'pcapOut')">Inspect App Flows</button>
-                  <button class="btn" onclick="apiCall('/api/network/pcap','POST',{},'pcapOut')">Export Wireshark .pcap</button>
-                </div>
-                <pre class="out" id="pcapOut">Inspect real-time outbound process flows or export libpcap .pcap for Wireshark.</pre>
-              </div>
-              <div class="card">
-                <h3>RSS Threat Scanner · Proxy &amp; Secure DNS</h3>
-                <div class="row">
-                  <select id="rssSelect" style="flex:1">
-                    <option value="https://www.cisa.gov/cybersecurity-advisories/all.xml">CISA Advisories RSS</option>
-                    <option value="https://www.bleepingcomputer.com/feed/">BleepingComputer Security RSS</option>
-                  </select>
-                  <button class="btn" onclick="apiCall('/api/network/rss','POST',{url:val('rssSelect')},'rssOut')">Scan RSS</button>
-                  <button class="btn ghost" onclick="apiCall('/api/network/proxy','GET',null,'rssOut')">Audit Proxy</button>
-                  <button class="btn danger" onclick="apiCall('/api/network/proxy','POST',{action:'reset-proxy'},'rssOut')">Reset Proxy</button>
-                </div>
-                <pre class="out" id="rssOut">Scan live threat RSS feeds or audit Windows Proxy &amp; DNS settings.</pre>
-              </div>
-            </div>
-          </section>
-
-          <!-- 3. PHONE, BATTERY LAB & SHIZUKU -->
-          <section class="pane" id="pane-phone">
-            <div class="rel-strip">
-              <span>RELATIONS: POWER MONITOR &lt;-&gt; ZERO-ROOT ADB BRIDGE &lt;-&gt; PHONE TERMINAL &lt;-&gt; SHIZUKU</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('term')">Related: Phone Terminal</button></div>
-            </div>
-            <div class="grid">
-              <div class="card">
-                <h3>Phone Battery Lab (Real mAh Health · Drain · Deep Sleep · Alarm)</h3>
-                <div class="row" style="font-size:11px;color:#9bb8dc">
-                  <span>FACTORY mAh</span>
-                  <input type="range" id="designMah" min="2500" max="7000" step="100" value="5000" style="flex:1" oninput="document.getElementById('mahLbl').textContent=this.value+' mAh'"/>
-                  <strong id="mahLbl">5000 mAh</strong>
-                </div>
-                <div class="row" style="font-size:11px;color:#9bb8dc">
-                  <span>CHARGE ALARM</span>
-                  <input type="range" id="alarmLim" min="50" max="100" value="80" style="flex:1" oninput="syncAlarm(this.value)"/>
-                  <strong id="alarmLbl">80%</strong>
+                <div class="timer-grid">
+                  <div class="th">Timer Target (0 = Never)</div><div class="th">AC (min)</div><div class="th">Battery</div>
+                  <label>Display Off Timeout</label>
+                  <input type="number" id="tDispAc" value="10" min="0" max="999"/>
+                  <input type="number" id="tDispDc" value="5" min="0" max="999"/>
+                  <label>System Sleep Timeout</label>
+                  <input type="number" id="tSleepAc" value="30" min="0" max="999"/>
+                  <input type="number" id="tSleepDc" value="15" min="0" max="999"/>
+                  <label>Hibernate Timeout</label>
+                  <input type="number" id="tHibAc" value="60" min="0" max="999"/>
+                  <input type="number" id="tHibDc" value="30" min="0" max="999"/>
                 </div>
                 <div class="row">
-                  <button class="btn" onclick="apiCall('/api/phone/battery','POST',{designMah:+val('designMah'),alarmLimit:+val('alarmLim')},'phoneBatOut')">Read Battery Lab</button>
-                  <button class="btn ghost" onclick="apiCall('/api/phone/status','GET',null,'phoneBatOut')">Full Specs &amp; Thermal</button>
-                </div>
-                <pre class="out" id="phoneBatOut">Connect Android via USB or Wireless ADB (Zero-Root / No Jailbreak) to read Real Battery Health, Charging mA/V/W, Deep Sleep &amp; App Power Drain.</pre>
-              </div>
-              <div class="card">
-                <h3>Zero-Root UI Tweaks, Animation Slidebar &amp; Shizuku</h3>
-                <div class="row" style="font-size:11px;color:#9bb8dc">
-                  <span>ANIMATION SCALE</span>
-                  <input type="range" id="animSlider" min="0" max="1.5" step="0.25" value="0.75" style="flex:1" oninput="document.getElementById('animLbl').textContent=this.value+'x'"/>
-                  <strong id="animLbl">0.75x</strong>
-                  <button class="btn" onclick="apiCall('/api/phone/tweak','POST',{kind:'animation',scale:+val('animSlider')},'phoneTweakOut')">Apply Scale</button>
-                </div>
-                <div class="row">
-                  <select id="immMode"><option value="full">Immersive: Full</option><option value="status">Immersive: Status</option><option value="off">Immersive: Off</option></select>
-                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'immersive',mode:val('immMode'),pkg:'*'},'phoneTweakOut')">Apply Immersive</button>
-                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'statusbar',icons:'bluetooth,alarm_clock,nfc'},'phoneTweakOut')">Clean Status Bar</button>
-                  <button class="btn ghost" onclick="apiCall('/api/phone/tweak','POST',{kind:'airplane',bt:true,wifi:true},'phoneTweakOut')">Airplane: Keep BT+WiFi</button>
-                </div>
-                <div class="row">
-                  <select id="shizukuPkg" style="flex:1">
-                    <option value="com.aistra.hail">Hail (Freeze Bloatware)</option>
-                    <option value="eu.darken.sdmse">SD Maid 2/SE (Deep Clean)</option>
-                    <option value="com.quinny898.app.ambientdarkmode">DarQ (Per-App Dark Mode)</option>
-                  </select>
-                  <button class="btn" onclick="apiCall('/api/phone/shizuku','POST',{action:'start'},'phoneTweakOut')">Start Shizuku</button>
-                  <button class="btn ghost" onclick="apiCall('/api/phone/shizuku','POST',{action:'grant',package:val('shizukuPkg')},'phoneTweakOut')">Grant Perms</button>
-                </div>
-                <pre class="out" id="phoneTweakOut">Zero-Root / No-Jailbreak special permission engine ready.</pre>
-              </div>
-            </div>
-          </section>
-
-          <!-- 4. DEDICATED PHONE TERMINAL -->
-          <section class="pane" id="pane-term">
-            <div class="rel-strip">
-              <span>RELATIONS: PHONE COMPANION &lt;-&gt; ADB SHELL &lt;-&gt; WORKSPACE FOLDERS</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('phone')">Related: Phone Lab</button></div>
-            </div>
-            <div class="card">
-              <h3>Dedicated Phone Terminal &amp; Folder Manager</h3>
-              <div class="row">
-                <input type="text" id="termFolder" value="/sdcard/FANZi-Work" style="width:220px" placeholder="Folder path"/>
-                <button class="btn ghost" onclick="apiCall('/api/terminal/mkdir','POST',{path:val('termFolder'),local:false},'termOut')">Create Folder (mkdir)</button>
-                <input type="text" id="termCmd" value="echo FANZi-Uniform-Terminal-Ready && dir" style="flex:1" placeholder="Shell command..."/>
-                <button class="btn" onclick="apiCall('/api/terminal/exec','POST',{cwd:val('termFolder'),cmd:val('termCmd'),local:false},'termOut')">Run Command</button>
-              </div>
-              <pre class="out" id="termOut">Ready — runs directly on connected Android phone via ADB (with automatic Local Workspace fallback when unplugged).</pre>
-            </div>
-          </section>
-
-          <!-- 5. FILES, SMART CLEANUP, SAFE VAULT & QUICK SHARE -->
-          <section class="pane" id="pane-vault">
-            <div class="rel-strip">
-              <span>RELATIONS: SYSTEM CLEANER &lt;-&gt; FILE MANAGER &lt;-&gt; AES-256 VAULT &lt;-&gt; OFFLINE QUICK SHARE</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Local LAN</button></div>
-            </div>
-            <div class="grid">
-              <div class="card">
-                <h3>Smart Cleanup Cards, Unused Apps &amp; File Manager</h3>
-                <div class="row">
-                  <select id="fmFolder" onchange="apiCall('/api/vault/files','POST',{folder:this.value},'cleanOut')">
-                    <option value="downloads">Downloads</option><option value="images">Images</option>
-                    <option value="audio">Audio</option><option value="documents">Documents</option>
-                  </select>
-                  <button class="btn" onclick="apiCall('/api/vault/cleanup-scan','POST',{},'cleanOut')">Scan Duplicates &amp; Junk</button>
-                  <button class="btn ghost" onclick="apiCall('/api/vault/unused-apps','GET',null,'cleanOut')">Unused Apps</button>
-                  <button class="btn ghost" onclick="apiCall('/api/vault/files','POST',{folder:val('fmFolder')},'cleanOut')">Browse Folder</button>
-                </div>
-                <pre class="out" id="cleanOut">Scan storage for SHA-256 duplicates, blurry images, old screenshots, memes, and large videos.</pre>
-              </div>
-              <div class="card">
-                <h3>AES-256-GCM Encrypted Safe Folder &amp; Offline Quick Share</h3>
-                <div class="row">
-                  <input type="password" id="vaultPin" value="2580" style="width:120px" placeholder="Vault PIN"/>
-                  <button class="btn" onclick="apiCall('/api/vault/unlock','POST',{action:'unlock',pin:val('vaultPin')},'vaultOut')">Unlock / Init Vault</button>
-                  <button class="btn ghost" onclick="apiCall('/api/vault/unlock','POST',{action:'lock'},'vaultOut')">Lock Vault</button>
-                </div>
-                <div class="row">
-                  <button class="btn" onclick="apiCall('/api/vault/quickshare','POST',{action:'start'},'vaultOut')">Start Offline Quick Share</button>
-                  <button class="btn danger" onclick="apiCall('/api/vault/quickshare','POST',{action:'stop'},'vaultOut')">Stop Quick Share</button>
-                </div>
-                <pre class="out" id="vaultOut">PBKDF2-SHA256 + AES-256-GCM Safe Folder &amp; Zero-Internet Peer-to-Peer Quick Share ready.</pre>
-              </div>
-            </div>
-          </section>
-
-          <!-- 6. BLE & IOT GATT -->
-          <section class="pane" id="pane-ble">
-            <div class="rel-strip">
-              <span>RELATIONS: HARDWARE SENSORS &lt;-&gt; BLE 5.x GATT SERVER &lt;-&gt; ESP32 / RASPBERRY PI</span>
-            </div>
-            <div class="card">
-              <h3>Bluetooth Low Energy (BLE) &amp; IoT GATT Debugger</h3>
-              <div class="row">
-                <button class="btn" onclick="apiCall('/api/ble/scan','GET',null,'bleOut')">Scan BLE Devices</button>
-                <button class="btn ghost" onclick="apiCall('/api/ble/gatt','POST',{address:'ESP32-IoT'},'bleOut')">Inspect GATT</button>
-                <input type="text" id="bleHex" value="AA 55 01 0F" style="width:150px" placeholder="Hex payload"/>
-                <button class="btn" onclick="apiCall('/api/ble/write','POST',{address:'ESP32-IoT',payload:val('bleHex'),hex:true,write:true},'bleOut')">Write GATT Hex</button>
-              </div>
-              <pre class="out" id="bleOut">Scan nearby BLE peripherals, inspect raw advertising hex packets, and read/write GATT characteristics.</pre>
-            </div>
-          </section>
-
-          <!-- 7. STRICT FOCUS LOCKOUT -->
-          <section class="pane" id="pane-lock">
-            <div class="rel-strip">
-              <span>RELATIONS: TASK MANAGER PROCESS GUARD &lt;-&gt; ADB APP SUSPEND &lt;-&gt; SETTINGS LOCK</span>
-            </div>
-            <div class="card">
-              <h3>Strict Unbypassable Focus Lockout</h3>
-              <div class="row">
-                <input type="text" id="lockApps" value="steam,discord" style="width:180px" placeholder="PC apps"/>
-                <span style="font-size:11px;color:#9bb8dc">DURATION</span>
-                <input type="range" id="lockMins" min="5" max="240" value="30" style="width:150px" oninput="syncLockMins(this.value)"/>
-                <strong id="lockMinsLbl" style="width:46px;font-size:11.5px">30m</strong>
-                <button class="btn danger" onclick="apiCall('/api/lockout/start','POST',{pcApps:val('lockApps'),minutes:+val('lockMins')},'lockOut')">Engage Lockout</button>
-                <button class="btn ghost" onclick="apiCall('/api/lockout/status','GET',null,'lockOut')">Status</button>
-              </div>
-              <div class="row">
-                <input type="text" id="lockPhrase" style="flex:1" placeholder="Emergency override phrase (IONITY-EMERGENCY-OVERRIDE-CONFIRM-EXIT-NOW)"/>
-                <button class="btn ghost" onclick="apiCall('/api/lockout/emergency-unlock','POST',{phrase:val('lockPhrase')},'lockOut')">Emergency Unlock</button>
-              </div>
-              <pre class="out" id="lockOut">Tamper-sealed strict timer &amp; app blocker. Settings lock automatically while active.</pre>
-            </div>
-          </section>
-
-          <!-- 8. ANTIVIRUS & SPYWARE -->
-          <section class="pane" id="pane-av">
-            <div class="rel-strip">
-              <span>RELATIONS: SYSTEM ALERTS &lt;-&gt; THREAT INTEL REPO &lt;-&gt; PROXY &amp; HOSTS GUARD</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Proxy &amp; DNS</button></div>
-            </div>
-            <div class="card">
-              <h3>Antivirus · Malware · Spyware Scanner &amp; Instant Fix</h3>
-              <div class="row">
-                <button class="btn ghost" onclick="apiCall('/api/antivirus/update','POST',{},'avOut')">Update Threat Repo Defs</button>
-                <button class="btn" onclick="apiCall('/api/antivirus/scan','POST',{},'avOut')">Run Full System + File Scan</button>
-                <button class="btn danger" onclick="apiCall('/api/antivirus/fix','POST',{},'avOut')">Quarantine &amp; Instant Fix</button>
-              </div>
-              <pre class="out" id="avOut">Scans SHA-256 malware signatures, spyware heuristics, startup persistence, hosts file &amp; proxy hijacks.</pre>
-            </div>
-          </section>
-
-          <!-- 9. SLEEP / HIBERNATE / STAY-AWAKE DETECTOR & NATIVE CLIPBOARD VIEWER -->
-          <section class="pane" id="pane-clip">
-            <div class="rel-strip">
-              <span>RELATIONS: POWER TIMERS &lt;-&gt; STAY-AWAKE DETECTOR &lt;-&gt; NATIVE FANZi CLIPBOARD VIEWER</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('disp')">Related: Radios &amp; Display</button></div>
-            </div>
-            <div class="grid">
-              <div class="card">
-                <div class="eyebrow">— 01 · SLEEP, HIBERNATE &amp; STAY-AWAKE DETECTOR</div>
-                <h3>AC/DC Timers, Countdown &amp; Awake Process Scan</h3>
-                <div class="row">
-                  <button class="btn" onclick="apiCall('/api/sys/power-awake','GET',null,'sleepOut')">Detect Stay-Awake Processes</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'stay-awake',system:true,display:true},'sleepOut')">Engage Stay-Awake</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'stay-awake',system:false,display:false},'sleepOut')">Release Awake</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'disable-timers'},'sleepOut')">Timers Off (Never)</button>
+                  <button class="btn" onclick="applyTimers()">Apply AC+DC Timers</button>
+                  <button class="btn ghost" onclick="powerAct({action:'disable-timers'})">Turn All Timers Off</button>
+                  <button class="btn ghost" onclick="powerAct({action:'stay-awake',system:true,display:true})">Engage Stay-Awake</button>
                 </div>
                 <div class="row">
                   <select id="cdMode"><option value="Sleep">Sleep</option><option value="Hibernate">Hibernate</option><option value="DisplayOff">Display Off</option></select>
-                  <input type="text" id="cdMins" value="30" style="width:64px"/>
-                  <button class="btn" onclick="apiCall('/api/sys/power-action','POST',{action:'countdown',mode:val('cdMode'),minutes:+val('cdMins')},'sleepOut')">Start Countdown</button>
-                  <button class="btn danger" onclick="apiCall('/api/sys/power-action','POST',{action:'cancel-countdown'},'sleepOut')">Cancel</button>
+                  <input type="number" id="cdMins" value="30" min="1" max="480" style="width:80px"/>
+                  <button class="btn sm" onclick="powerAct({action:'countdown',mode:val('cdMode'),minutes:parseInt(val('cdMins'))||30})">Start Countdown</button>
+                  <button class="btn ghost sm" onclick="powerAct({action:'cancel-countdown'})">Cancel</button>
                 </div>
-                <pre class="out" id="sleepOut">Scan powercfg /requests &amp; running stay-awake processes (OBS, VLC, PowerToys Awake, Teams, Steam) or schedule Sleep/Hibernate.</pre>
+                <div class="status-banner" id="sleepStatus">Click "Detect Stay-Awake Processes" to inspect active powercfg requests and apps holding the system awake.</div>
+                <div class="list-box" id="awakeList"></div>
               </div>
+
               <div class="card">
-                <div class="eyebrow">— 02 · NATIVE FANZi CLIPBOARD &amp; VIEWER</div>
-                <h3>Live Clipboard Viewer, History &amp; Pinned Snippets</h3>
-                <div class="row">
-                  <input type="text" id="clipInput" style="flex:1" placeholder="Enter snippet to save to FANZi Clipboard &amp; Windows..."/>
-                  <button class="btn" onclick="apiCall('/api/sys/clipboard','POST',{action:'copy',text:val('clipInput')},'clipOut')">Copy</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/clipboard','POST',{action:'pin',text:val('clipInput')},'clipOut')">Pin</button>
+                <div class="card-hdr">
+                  <h2 class="card-title">Native FANZi Clipboard &amp; Live Viewer</h2>
+                  <div class="row">
+                    <span class="badge" id="clipFormatBadge">Ready</span>
+                    <button class="btn sm" onclick="loadClipboard()">Refresh Live Clipboard</button>
+                  </div>
                 </div>
+                <div class="clip-preview" id="clipPreviewBox">Click "Refresh Live Clipboard" to read the live Windows clipboard.</div>
                 <div class="row">
-                  <button class="btn" onclick="apiCall('/api/sys/clipboard','GET',null,'clipOut')">Refresh Live Clipboard</button>
-                  <button class="btn danger" onclick="apiCall('/api/sys/clipboard','POST',{action:'clear'},'clipOut')">Wipe Clipboard &amp; History</button>
+                  <input type="text" id="clipTextIn" style="flex:1" placeholder="Type text to save into FANZi Clipboard..."/>
+                  <button class="btn sm" onclick="clipAct('copy')">Copy</button>
+                  <button class="btn ghost sm" onclick="clipAct('pin')">Pin</button>
+                  <button class="btn danger sm" onclick="clipAct('clear')">Wipe All</button>
                 </div>
-                <pre class="out" id="clipOut">Click "Refresh Live Clipboard" to view live Windows clipboard content &amp; FANZi history.</pre>
+                <div class="list-box" id="clipHistoryList"></div>
               </div>
             </div>
           </section>
 
-          <!-- 10. WI-FI / BLUETOOTH / ALL CONNECTIONS + DISPLAY RESOLUTION & VIEWPORT SCALING -->
-          <section class="pane" id="pane-disp">
-            <div class="rel-strip">
-              <span>RELATIONS: WIRELESS RADIOS (WI-FI / BLUETOOTH / ALL) &lt;-&gt; SCREEN RESOLUTION &lt;-&gt; WINDOWS VIEWPORT SCALE</span>
-              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Network &amp; PCAP</button></div>
-            </div>
-            <div class="grid">
+          <!-- ═══ 3. WI-FI, BLUETOOTH, ALL CONNECTIONS & DISPLAY RESOLUTION ═══ -->
+          <section class="panel" id="panel-radios">
+            <div class="grid2">
               <div class="card">
-                <div class="eyebrow">— 01 · MASTER CONNECTION SWITCHBOARD</div>
-                <h3>Wi-Fi, Bluetooth, Ethernet &amp; All Connections</h3>
-                <div class="row">
-                  <button class="btn" onclick="apiCall('/api/sys/radios','GET',null,'radioOut')">Scan All Connections</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'wifi',enable:true},'radioOut')">Wi-Fi ON</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'wifi',enable:false},'radioOut')">Wi-Fi OFF</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'bluetooth',enable:true},'radioOut')">BT ON</button>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'bluetooth',enable:false},'radioOut')">BT OFF</button>
+                <div class="card-hdr">
+                  <h2 class="card-title">Wi-Fi, Bluetooth &amp; All Connections Switchboard</h2>
+                  <button class="btn sm" onclick="loadRadios()">Scan All Connections</button>
                 </div>
                 <div class="row">
-                  <button class="btn danger" onclick="apiCall('/api/sys/radios','POST',{kind:'all',enable:false},'radioOut')">ALL Connections OFF</button>
-                  <button class="btn" onclick="apiCall('/api/sys/radios','POST',{kind:'all',enable:true},'radioOut')">Restore ALL ON</button>
+                  <button class="btn sm" onclick="radioAct('wifi',true)">Wi-Fi ON</button>
+                  <button class="btn ghost sm" onclick="radioAct('wifi',false)">Wi-Fi OFF</button>
+                  <button class="btn sm" onclick="radioAct('bluetooth',true)">BT ON</button>
+                  <button class="btn ghost sm" onclick="radioAct('bluetooth',false)">BT OFF</button>
+                  <button class="btn danger sm" onclick="radioAct('all',false)">ALL OFF</button>
+                  <button class="btn ghost sm" onclick="radioAct('all',true)">Restore ALL ON</button>
                 </div>
-                <pre class="out" id="radioOut">Click "Scan All Connections" to inspect Wi-Fi, Bluetooth, and Ethernet adapters.</pre>
+                <div class="status-banner" id="radiosStatus">Click "Scan All Connections" to view live Wi-Fi, Bluetooth, and Ethernet states.</div>
+                <div class="list-box" id="radiosList"></div>
               </div>
+
               <div class="card">
-                <div class="eyebrow">— 02 · DISPLAY RESOLUTION &amp; VIEWPORT SCALING</div>
-                <h3>Native Resolutions, Refresh Rates &amp; Windows DPI %</h3>
-                <div class="row">
-                  <button class="btn" onclick="loadDisplayModes()">Load Supported Resolutions</button>
-                  <select id="resSelect" style="flex:1"><option value="">Click Load Supported Resolutions...</option></select>
-                  <button class="btn ghost" onclick="applySelectedRes()">Apply Res</button>
+                <div class="card-hdr">
+                  <h2 class="card-title">Screen Resolution &amp; Viewport Scaling</h2>
+                  <button class="btn sm" onclick="loadDisplay()">Load Supported Resolutions</button>
+                </div>
+                <div class="kv-grid" id="displaySummaryGrid">
+                  <div class="kv-tile"><div class="k">Current Resolution</div><div class="v" id="dispCurMode">—</div></div>
+                  <div class="kv-tile"><div class="k">Windows DPI Scale</div><div class="v" id="dispCurDpi">—</div></div>
                 </div>
                 <div class="row">
-                  <select id="dpiSelect"><option value="100">Windows DPI: 100%</option><option value="125">125%</option><option value="150">150%</option><option value="175">175%</option><option value="200">200%</option></select>
-                  <button class="btn ghost" onclick="apiCall('/api/sys/display','POST',{action:'dpi',percent:+val('dpiSelect')},'dispOut')">Set Windows DPI %</button>
+                  <select id="resSelect" style="flex:1"><option value="">Click "Load Supported Resolutions"...</option></select>
+                  <button class="btn sm" onclick="applySelectedRes()">Apply Res</button>
                 </div>
-                <pre class="out" id="dispOut">Click "Load Supported Resolutions" to view hardware display modes &amp; DPI scaling, or adjust the SCALE slider in the top bar.</pre>
+                <div class="row">
+                  <select id="winDpiSelect" style="flex:1">
+                    <option value="100">Windows DPI: 100% (Native)</option>
+                    <option value="125">Windows DPI: 125%</option>
+                    <option value="150">Windows DPI: 150%</option>
+                    <option value="175">Windows DPI: 175%</option>
+                    <option value="200">Windows DPI: 200%</option>
+                  </select>
+                  <button class="btn ghost sm" onclick="applyWinDpi()">Set Windows DPI %</button>
+                </div>
+                <div class="status-banner" id="displayStatus">Use the top-right SCALE slider (80%–135%) for instant viewport zoom, or choose a hardware display mode above.</div>
               </div>
             </div>
           </section>
+
+          <!-- ═══ 4. NETWORK & PCAP ═══ -->
+          <section class="panel" id="panel-net">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">Wi-Fi Signal (dBm) &amp; Congestion</h2>
+                  <button class="btn sm" onclick="richApi('/api/network/wifi','GET',null,'wifiBox')">Scan Wi-Fi</button>
+                </div>
+                <div id="wifiBox"><div class="status-banner">Scan live Wi-Fi SSID, dBm signal strength, channel congestion, and dead-zone score.</div></div>
+              </div>
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">DNS · WHOIS · Traceroute · Ports</h2>
+                </div>
+                <div class="row">
+                  <input type="text" id="netTarget" value="ionity.co.za" style="flex:1"/>
+                  <button class="btn sm" onclick="richApi('/api/network/dns','POST',{domain:val('netTarget'),type:'ALL'},'netDiagBox')">DNS</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/network/whois','POST',{target:val('netTarget')},'netDiagBox')">WHOIS</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/network/traceroute','POST',{host:val('netTarget'),maxHops:10},'netDiagBox')">Trace</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/network/ports','POST',{host:val('netTarget'),udp:true},'netDiagBox')">Ports</button>
+                </div>
+                <div id="netDiagBox"><div class="status-banner">Enter a domain or IP to query DNS records, WHOIS, traceroute hops, or open ports.</div></div>
+              </div>
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">Outbound Flows &amp; Wireshark .pcap</h2>
+                  <div class="row">
+                    <button class="btn sm" onclick="richApi('/api/network/connections','GET',null,'pcapBox')">Inspect Flows</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/network/pcap','POST',{},'pcapBox')">Export .pcap</button>
+                  </div>
+                </div>
+                <div id="pcapBox"><div class="status-banner">Inspect active outbound app connections or capture directly to a Wireshark .pcap file.</div></div>
+              </div>
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">RSS Threat Feed &amp; Proxy / DNS Audit</h2>
+                  <div class="row">
+                    <button class="btn sm" onclick="richApi('/api/network/rss','POST',{url:''},'proxyBox')">Scan CISA RSS</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/network/proxy','GET',null,'proxyBox')">Audit Proxy</button>
+                  </div>
+                </div>
+                <div id="proxyBox"><div class="status-banner">Scan security threat feeds and audit Windows proxy &amp; DNS configuration.</div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ 5. PHONE & SHIZUKU ═══ -->
+          <section class="panel" id="panel-phone">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">Phone Companion · Battery Lab &amp; Specs</h2>
+                  <div class="row">
+                    <button class="btn sm" onclick="richApi('/api/phone/status','GET',null,'phoneBox')">Detect Phone</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/phone/battery','POST',{designMah:5000,alarmLimit:80},'phoneBox')">Battery Lab</button>
+                  </div>
+                </div>
+                <div id="phoneBox"><div class="status-banner">Connect an Android device via USB or Wireless ADB (zero root / no jailbreak required).</div></div>
+              </div>
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">Zero-Root UI Tweaks &amp; Shizuku</h2>
+                  <button class="btn sm" onclick="richApi('/api/phone/shizuku','POST',{action:'start'},'shizukuBox')">Start Shizuku</button>
+                </div>
+                <div class="row">
+                  <button class="btn ghost sm" onclick="richApi('/api/phone/tweak','POST',{kind:'animation',scale:0.5},'shizukuBox')">Anim 0.5x</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/phone/tweak','POST',{kind:'immersive',mode:'full',pkg:'*'},'shizukuBox')">Immersive Mode</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/phone/tweak','POST',{kind:'update'},'shizukuBox')">OS Update</button>
+                </div>
+                <div id="shizukuBox"><div class="status-banner">Apply status-bar cleanup, animation scale, immersive mode, or launch Shizuku superpowers.</div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ 6. PHONE TERMINAL ═══ -->
+          <section class="panel" id="panel-term">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Phone &amp; Local Working-Folder Terminal</h2>
+              </div>
+              <div class="row">
+                <input type="text" id="termCwd" value="/sdcard" style="width:220px" placeholder="Working folder"/>
+                <input type="text" id="termCmd" value="pwd && ls -la" style="flex:1" placeholder="Shell command"/>
+                <label class="mini-ctrl"><input type="checkbox" id="termLocal" checked/> Local PC</label>
+                <button class="btn sm" onclick="richApi('/api/terminal/exec','POST',{cwd:val('termCwd'),cmd:val('termCmd'),local:document.getElementById('termLocal').checked},'termBox')">Run Command</button>
+              </div>
+              <div id="termBox"><div class="status-banner">Execute shell commands in any chosen phone or local workspace directory.</div></div>
+            </div>
+          </section>
+
+          <!-- ═══ 7. FILES & SAFE VAULT ═══ -->
+          <section class="panel" id="panel-vault">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">File Manager &amp; Smart Cleanup</h2>
+                  <div class="row">
+                    <button class="btn sm" onclick="richApi('/api/vault/files','POST',{folder:'downloads',search:''},'vaultFilesBox')">Downloads</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/vault/cleanup-scan','POST',{root:''},'vaultFilesBox')">Smart Cleanup</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/vault/unused-apps','GET',null,'vaultFilesBox')">Unused Apps</button>
+                  </div>
+                </div>
+                <div id="vaultFilesBox"><div class="status-banner">Browse Downloads, find duplicate/junk files, or list unused applications.</div></div>
+              </div>
+              <div class="card">
+                <div class="card-hdr">
+                  <h2 class="card-title">AES-256 Safe Folder &amp; Quick Share</h2>
+                  <button class="btn ghost sm" onclick="richApi('/api/vault/quickshare','POST',{action:'status'},'vaultSecBox')">Quick Share Status</button>
+                </div>
+                <div class="row">
+                  <input type="password" id="vaultPin" placeholder="Vault PIN (4+ chars)" style="flex:1"/>
+                  <button class="btn sm" onclick="richApi('/api/vault/unlock','POST',{action:'unlock',pin:val('vaultPin')},'vaultSecBox')">Unlock Vault</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/vault/unlock','POST',{action:'lock'},'vaultSecBox')">Lock</button>
+                </div>
+                <div id="vaultSecBox"><div class="status-banner">Protect sensitive files with AES-256-GCM encryption or start offline LAN Quick Share.</div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ 8. BLE & GATT ═══ -->
+          <section class="panel" id="panel-ble">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">BLE &amp; IoT GATT Debugger (ESP32 / Raspberry Pi / Sensors)</h2>
+                <div class="row">
+                  <button class="btn sm" onclick="richApi('/api/ble/scan','GET',null,'bleBox')">Scan Nearby BLE</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/ble/gatt','POST',{address:'00:00:00:00:00:00'},'bleBox')">Inspect GATT</button>
+                </div>
+              </div>
+              <div id="bleBox"><div class="status-banner">Discover nearby Bluetooth Low Energy peripherals and inspect GATT characteristics.</div></div>
+            </div>
+          </section>
+
+          <!-- ═══ 9. STRICT FOCUS LOCKOUT ═══ -->
+          <section class="panel" id="panel-lockout">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Strict Focus Lockout Controller</h2>
+                <button class="btn sm" onclick="richApi('/api/lockout/status','GET',null,'lockBox')">Check Lockout Status</button>
+              </div>
+              <div id="lockBox"><div class="status-banner">Enforce scheduled, non-bypassable focus sessions across distracting PC and mobile apps.</div></div>
+            </div>
+          </section>
+
+          <!-- ═══ 10. ANTIVIRUS & SPYWARE ═══ -->
+          <section class="panel" id="panel-av">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Antivirus, Spyware &amp; Instant Quarantine Engine</h2>
+                <div class="row">
+                  <button class="btn sm" onclick="richApi('/api/antivirus/scan','POST',{folder:''},'avBox')">Run Quick Security Scan</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/antivirus/update','POST',{},'avBox')">Update Definitions</button>
+                </div>
+              </div>
+              <div id="avBox"><div class="status-banner">Scan startup hooks, running processes, and folders against Ionity threat definitions.</div></div>
+            </div>
+          </section>
+
         </div>
       </main>
     </div>
@@ -1234,157 +1438,278 @@ pre.out{
 </div>
 
 <script>
-const val = id => document.getElementById(id).value;
-const relMap = {
-  dash: 'RELATION: CORE DASHBOARD <-> AUTOMATED TELEMETRY',
-  net: 'RELATION: NETWORK & NETLIMITER <-> WI-FI RF <-> WIRESHARK .PCAP <-> PROXY GUARD',
-  phone: 'RELATION: POWER & SENSORS <-> ZERO-ROOT ADB <-> SHIZUKU BRIDGE',
-  term: 'RELATION: PHONE COMPANION <-> ADB SHELL <-> WORKSPACE FOLDERS',
-  vault: 'RELATION: SYSTEM CLEANER <-> AES-256 SAFE VAULT <-> OFFLINE QUICK SHARE',
-  ble: 'RELATION: HARDWARE SENSORS <-> BLE 5.x GATT <-> ESP32 / RASPBERRY PI',
-  lock: 'RELATION: TASK MANAGER <-> STRICT FOCUS LOCKOUT <-> SETTINGS GUARD',
-  av: 'RELATION: ALERTS <-> MALWARE/SPYWARE SCANNER <-> PROXY & HOSTS FIX',
-  clip: 'RELATION: POWER TIMERS <-> STAY-AWAKE DETECTOR <-> NATIVE CLIPBOARD VIEWER',
-  disp: 'RELATION: WI-FI / BLUETOOTH / ALL RADIOS <-> DISPLAY RESOLUTION & SCALE'
-};
-
-function openTab(tabKey) {
-  document.querySelectorAll('.folder-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
-  document.querySelectorAll('.sb-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tabKey));
-  document.getElementById('activeRelTag').textContent = relMap[tabKey] || relMap.dash;
-}
-
-function toggleSidebar() {
-  const sb = document.getElementById('pulloutSidebar');
-  const collapsed = sb.classList.toggle('collapsed');
-  document.getElementById('sbCollapseBtn').textContent = collapsed ? '▸' : '◂';
-}
-
-function toggleGroup(id, hdr) {
-  const el = document.getElementById(id);
-  const hidden = el.classList.toggle('hidden');
-  hdr.lastElementChild.textContent = hidden ? '▸' : '▾';
-}
-
-function applySidebarFilter() {
-  const f = val('sbFilter');
-  document.querySelectorAll('.sb-group').forEach(g => {
-    g.style.display = (f === 'all' || g.dataset.group === f) ? 'flex' : 'none';
-  });
-}
-
-function syncAlarm(v) {
-  document.getElementById('sbAlarmSlider').value = v;
-  document.getElementById('alarmLim').value = v;
-  document.getElementById('sbAlarmLbl').textContent = v + '%';
-  document.getElementById('alarmLbl').textContent = v + '%';
-}
-
-function syncLockMins(v) {
-  document.getElementById('sbLockSlider').value = v;
-  document.getElementById('lockMins').value = v;
-  document.getElementById('sbLockLbl').textContent = v + 'm';
-  document.getElementById('lockMinsLbl').textContent = v + 'm';
-}
-
 let autoTimer = null;
-function updateCadenceLabel() {
-  document.getElementById('autoCadenceLbl').textContent = val('autoCadenceSlider') + 's';
-  resetAutoTimer();
-}
+const val = id => (document.getElementById(id)?.value || '').trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function updateRgbSpeed(v) {
-  const n = +v;
+function toggleSidebar(){
+  document.getElementById('pulloutSidebar').classList.toggle('collapsed');
+}
+function toggleGroup(id, btn){
+  const el = document.getElementById(id);
+  el.classList.toggle('closed');
+  const chev = btn.querySelector('span:last-child');
+  if (chev) chev.textContent = el.classList.contains('closed') ? '▸' : '▾';
+}
+function selectProfile(btn, name){
+  document.querySelectorAll('.profile-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateRgbSpeed(){
+  const s = parseFloat(val('rgbSpeedSlider'));
   const shell = document.getElementById('appShell');
   const lbl = document.getElementById('rgbSpeedLbl');
-  if (n <= 0) {
-    shell.classList.add('rgb-paused');
-    lbl.textContent = 'OFF';
-    return;
+  if (s <= 0){ shell.classList.add('rgb-paused'); lbl.textContent = 'Paused'; }
+  else { shell.classList.remove('rgb-paused'); document.documentElement.style.setProperty('--rgb-duration', s.toFixed(1)+'s'); lbl.textContent = s.toFixed(1)+'s'; }
+}
+function updateViewportScale(){
+  const pct = parseInt(val('viewportScaleSlider')) || 100;
+  document.getElementById('viewportScaleLbl').textContent = pct + '%';
+  document.getElementById('zoomRoot').style.zoom = (pct / 100).toFixed(2);
+}
+function switchTab(tab){
+  document.querySelectorAll('.folder-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+}
+
+async function fetchJson(url, method='GET', payload=null){
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (method === 'POST' && payload) opts.body = JSON.stringify(payload);
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+function renderStructuredHtml(data){
+  if (!data || typeof data !== 'object') return `<div class="status-banner">${esc(data)}</div>`;
+  let html = '';
+  if (data.message){
+    html += `<div class="status-banner ${data.ok === false ? 'err' : 'ok'}" style="margin-bottom:8px">${esc(data.message)}</div>`;
   }
-  shell.classList.remove('rgb-paused');
-  const secs = (11.5 - n * 1.0).toFixed(1);
-  document.documentElement.style.setProperty('--rgb-duration', secs + 's');
-  lbl.textContent = secs + 's';
-}
-
-function updateViewportScale(pct) {
-  document.getElementById('zoomLbl').textContent = pct + '%';
-  document.getElementById('appShell').style.zoom = (pct / 100).toFixed(2);
-}
-
-async function loadDisplayModes() {
-  const out = document.getElementById('dispOut');
-  out.textContent = 'Querying Win32 hardware display modes...';
-  try {
-    const r = await fetch('/api/sys/display');
-    const d = await r.json();
-    out.textContent = JSON.stringify(d, null, 2);
-    const sel = document.getElementById('resSelect');
-    sel.innerHTML = '';
-    (d.display?.supportedModes || []).forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m.width + 'x' + m.height + '@' + m.refreshHz;
-      opt.textContent = m.label;
-      if (m.isCurrent) opt.selected = true;
-      sel.appendChild(opt);
-    });
-  } catch (e) { out.textContent = 'Error: ' + e.message; }
-}
-
-async function applySelectedRes() {
-  const v = val('resSelect');
-  if (!v) return;
-  const [wh, hz] = v.split('@');
-  const [w, h] = wh.split('x');
-  await apiCall('/api/sys/display', 'POST', { action: 'resolution', width: +w, height: +h, hz: +hz }, 'dispOut');
-}
-
-function resetAutoTimer() {
-  if (autoTimer) clearInterval(autoTimer);
-  const on = document.getElementById('autoSyncToggle').checked;
-  const sec = +val('autoCadenceSlider');
-  if (!on) {
-    document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC PAUSED · Manual mode';
-    return;
+  const primitives = [];
+  const arrays = [];
+  const nested = [];
+  for (const [k, v] of Object.entries(data)){
+    if (k === 'ok' || k === 'message') continue;
+    if (Array.isArray(v)) arrays.push([k, v]);
+    else if (v && typeof v === 'object') nested.push([k, v]);
+    else primitives.push([k, v]);
   }
-  document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC ON (' + sec + 's) · Live Telemetry Active';
-  autoTimer = setInterval(loadStatus, sec * 1000);
-}
-
-async function apiCall(url, method, payload, outId) {
-  const el = document.getElementById(outId);
-  el.textContent = 'Running live C# backend action (' + url + ')...';
-  try {
-    const opts = { method, headers: { 'Content-Type': 'application/json' } };
-    if (method === 'POST' && payload) opts.body = JSON.stringify(payload);
-    const r = await fetch(url, opts);
-    const data = await r.json();
-    el.textContent = JSON.stringify(data, null, 2);
-  } catch (e) {
-    el.textContent = 'Error: ' + e.message;
+  if (primitives.length){
+    html += '<div class="kv-grid" style="margin-bottom:8px">' +
+      primitives.map(([k,v]) => `<div class="kv-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('') +
+      '</div>';
   }
-}
-
-async function loadStatus() {
-  try {
-    const r = await fetch('/api/status');
-    const d = await r.json();
-    document.getElementById('statusOut').textContent = JSON.stringify(d, null, 2);
-    document.getElementById('adbBadge').textContent = d.adbAvailable ? 'ADB: Ready' : 'ADB: Standby';
-    document.getElementById('kpiAdb').textContent = d.adbAvailable ? 'ADB Ready' : 'Standby';
-    document.getElementById('avBadge').textContent = 'AV Defs: ' + d.threatDefinitions;
-    document.getElementById('kpiDefs').textContent = d.threatDefinitions + ' sigs';
-    document.getElementById('lockBadge').textContent = d.lockoutActive ? 'LOCKED' : 'Unlocked';
-    const sec = val('autoCadenceSlider');
-    if (document.getElementById('autoSyncToggle').checked) {
-      document.getElementById('autoStatusLine').textContent = 'AUTO-SYNC (' + sec + 's) · ' + (d.adbAvailable ? 'ADB Ready' : 'ADB Standby') + ' · ' + (d.lockoutActive ? 'LOCKED' : 'Unlocked') + ' · ' + new Date().toLocaleTimeString();
+  for (const [k, obj] of nested){
+    const pairs = Object.entries(obj).filter(([,v]) => v === null || typeof v !== 'object');
+    if (pairs.length){
+      html += '<div class="kv-grid" style="margin-bottom:8px">' +
+        pairs.slice(0, 12).map(([sk,sv]) => `<div class="kv-tile"><div class="k">${esc(sk)}</div><div class="v">${esc(sv)}</div></div>`).join('') +
+        '</div>';
     }
+  }
+  for (const [k, arr] of arrays){
+    if (!arr.length){
+      html += `<div class="status-banner">No ${esc(k)} entries reported.</div>`;
+      continue;
+    }
+    html += '<div class="list-box">' + arr.slice(0, 40).map(item => {
+      if (item && typeof item === 'object'){
+        const title = item.name || item.processName || item.title || item.domain || item.host || item.path || item.uuid || item.label || Object.values(item)[0] || 'Entry';
+        const sub = item.detail || item.description || item.remoteDomain || item.value || item.location || item.state || '';
+        const tag = item.state || item.kind || item.protocol || item.category || item.severity || '';
+        return `<div class="list-row"><div class="row-main"><div class="row-title">${esc(title)}</div>${sub ? `<div class="row-desc">${esc(sub)}</div>` : ''}</div>${tag ? `<span class="badge">${esc(tag)}</span>` : ''}</div>`;
+      }
+      return `<div class="list-row"><div class="row-title">${esc(item)}</div></div>`;
+    }).join('') + '</div>';
+  }
+  return html || '<div class="status-banner ok">Operation completed.</div>';
+}
+
+async function richApi(url, method, payload, targetId){
+  const el = document.getElementById(targetId);
+  el.innerHTML = `<div class="status-banner">Running live backend request (${esc(url)})...</div>`;
+  try {
+    const data = await fetchJson(url, method, payload);
+    el.innerHTML = renderStructuredHtml(data);
   } catch (e) {
-    document.getElementById('statusOut').textContent = 'Error loading status: ' + e.message;
+    el.innerHTML = `<div class="status-banner err">Error: ${esc(e.message)}</div>`;
   }
 }
+
+async function loadStatus(){
+  try {
+    const d = await fetchJson('/api/status');
+    document.getElementById('hudMachine').textContent = d.machine || 'PC';
+    document.getElementById('hudCores').textContent = (d.cpuCores || 0) + ' logical cores';
+    document.getElementById('hudDisplay').textContent = (d.resolutionLabel || '—').replace(' (Current)','');
+    document.getElementById('hudDpi').textContent = 'Windows DPI ' + (d.windowsDpiPercent || 100) + '%';
+    document.getElementById('hudRam').textContent = `${d.ramUsedGb ?? 0} / ${d.ramTotalGb ?? 0} GB (${d.ramPct ?? 0}%)`;
+    document.getElementById('hudRamBar').style.width = Math.min(100, d.ramPct || 0) + '%';
+    document.getElementById('hudAdb').textContent = d.adbAvailable ? 'ADB Ready' : 'Standby';
+    document.getElementById('hudDefs').textContent = (d.threatDefinitions ?? 0) + ' sigs';
+    document.getElementById('hudLockState').textContent = d.lockoutActive ? 'Focus LOCKED' : 'Unlocked';
+    document.getElementById('hudUptime').textContent = (d.uptimeSeconds ?? 0) + 's';
+    document.getElementById('hudHealth').textContent = (d.healthScore ?? 95) + ' / 100';
+    document.getElementById('hudHealthBar').style.width = Math.min(100, d.healthScore || 95) + '%';
+
+    document.getElementById('dashTelemetryGrid').innerHTML = [
+      ['Product', d.product],
+      ['Machine', d.machine],
+      ['Operating System', d.os],
+      ['Active Display', `${d.resolutionLabel} (${d.windowsDpiPercent}% DPI)`],
+      ['Memory', `${d.ramUsedGb} GB / ${d.ramTotalGb} GB (${d.ramPct}%)`],
+      ['Android Bridge', d.adbAvailable ? 'ADB Ready (' + d.adbPath + ')' : 'Standby'],
+      ['Safe Vault', d.vaultUnlocked ? 'Unlocked' : 'Locked (AES-256)'],
+      ['Threat Engine', d.threatDefinitions + ' active definitions']
+    ].map(([k,v]) => `<div class="kv-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+    document.getElementById('dashRawJson').textContent = JSON.stringify(d, null, 2);
+  } catch (e) {
+    document.getElementById('dashTelemetryGrid').innerHTML = `<div class="status-banner err">Telemetry offline: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadPowerAwake(){
+  const st = document.getElementById('sleepStatus');
+  const list = document.getElementById('awakeList');
+  st.textContent = 'Scanning powercfg /requests and active stay-awake processes...';
+  try {
+    const d = await fetchJson('/api/sys/power-awake');
+    const blockers = d.blockers || [];
+    const hib = d.hibernation ? (d.hibernation.enabled ? 'Hibernate Enabled' : 'Hibernate Disabled') : '';
+    const sched = d.scheduled && d.scheduled.action !== 'None' ? ` · Scheduled: ${d.scheduled.action}` : '';
+    st.className = 'status-banner ok';
+    st.textContent = `Detected ${blockers.length} sleep/awake entry(s) · ${hib}${sched}`;
+    list.innerHTML = blockers.length ? blockers.map(b => `
+      <div class="list-row">
+        <div class="row-main">
+          <div class="row-title">${esc(b.name)}</div>
+          <div class="row-desc">${esc(b.detail)}</div>
+        </div>
+        <span class="badge ${b.category === 'INFO' ? 'ok' : 'warn'}">${esc(b.category || 'APP')}</span>
+      </div>`).join('') : '<div class="status-banner ok">No processes are blocking system sleep.</div>';
+  } catch (e) {
+    st.className = 'status-banner err';
+    st.textContent = 'Error: ' + e.message;
+  }
+}
+function applyTimers(){
+  powerAct({
+    action:'set-timers',
+    displayAc:parseInt(val('tDispAc'))||0, sleepAc:parseInt(val('tSleepAc'))||0, hibAc:parseInt(val('tHibAc'))||0,
+    displayDc:parseInt(val('tDispDc'))||0, sleepDc:parseInt(val('tSleepDc'))||0, hibDc:parseInt(val('tHibDc'))||0
+  });
+}
+async function powerAct(payload){
+  const st = document.getElementById('sleepStatus');
+  try {
+    const d = await fetchJson('/api/sys/power-action', 'POST', payload);
+    st.className = 'status-banner ' + (d.ok ? 'ok' : 'err');
+    st.textContent = d.message || 'Power setting updated.';
+  } catch (e) { st.className = 'status-banner err'; st.textContent = 'Error: ' + e.message; }
+}
+
+function renderClipboard(d){
+  const clip = d.clipboard || {};
+  document.getElementById('clipFormatBadge').textContent = `${clip.format || 'Empty'} · ${clip.sizeChars || 0} chars`;
+  document.getElementById('clipPreviewBox').textContent = clip.preview || '(Clipboard is currently empty)';
+  const hist = clip.history || [];
+  document.getElementById('clipHistoryList').innerHTML = hist.length ? hist.map(h => `
+    <div class="list-row">
+      <div class="row-main">
+        <div class="row-title">${h.isPinned ? '★ ' : ''}${esc(h.preview)}</div>
+        <div class="row-desc">${esc(h.capturedAt)} · ${esc(h.format)}</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="clipItemAct('restore','${esc(h.id)}')">Copy</button>
+        <button class="btn ghost sm" onclick="clipItemAct('pin-toggle','${esc(h.id)}')">${h.isPinned ? 'Unpin' : 'Pin'}</button>
+        <button class="btn danger sm" onclick="clipItemAct('delete','${esc(h.id)}')">Del</button>
+      </div>
+    </div>`).join('') : '<div class="status-banner">Clipboard history is empty. Copy text or add a custom snippet above.</div>';
+}
+async function loadClipboard(){
+  try { renderClipboard(await fetchJson('/api/sys/clipboard')); }
+  catch (e) { document.getElementById('clipPreviewBox').textContent = 'Error: ' + e.message; }
+}
+async function clipAct(action){
+  try {
+    const d = await fetchJson('/api/sys/clipboard', 'POST', { action, text: val('clipTextIn') });
+    renderClipboard(d);
+    if (action !== 'clear') document.getElementById('clipTextIn').value = '';
+  } catch (e) { document.getElementById('clipPreviewBox').textContent = 'Error: ' + e.message; }
+}
+async function clipItemAct(action, id){
+  try { renderClipboard(await fetchJson('/api/sys/clipboard', 'POST', { action, id })); }
+  catch (e) { document.getElementById('clipPreviewBox').textContent = 'Error: ' + e.message; }
+}
+
+function renderRadios(d){
+  const conns = d.connections || [];
+  const upCount = conns.filter(c => c.isEnabled).length;
+  const st = document.getElementById('radiosStatus');
+  st.className = 'status-banner ' + (d.ok === false ? 'err' : 'ok');
+  st.textContent = d.message || `Found ${conns.length} network adapters & wireless radios (${upCount} active).`;
+  document.getElementById('radiosList').innerHTML = conns.map(c => `
+    <div class="list-row">
+      <div class="row-main">
+        <div class="row-title">${esc(c.name)}</div>
+        <div class="row-desc">${esc(c.description || c.kind)}</div>
+      </div>
+      <div class="row">
+        <span class="badge">${esc(c.kind)}</span>
+        <span class="badge ${c.isEnabled ? 'ok' : 'off'}">${esc(c.state)}</span>
+      </div>
+    </div>`).join('');
+}
+async function loadRadios(){
+  try { renderRadios(await fetchJson('/api/sys/radios')); }
+  catch (e) { document.getElementById('radiosStatus').textContent = 'Error: ' + e.message; }
+}
+async function radioAct(kind, enable){
+  try { renderRadios(await fetchJson('/api/sys/radios', 'POST', { kind, enable })); }
+  catch (e) { document.getElementById('radiosStatus').textContent = 'Error: ' + e.message; }
+}
+
+function renderDisplay(d){
+  const disp = d.display || {};
+  const cur = disp.currentMode || {};
+  document.getElementById('dispCurMode').textContent = cur.label || 'Unknown';
+  document.getElementById('dispCurDpi').textContent = (disp.windowsDpiPercent || 100) + '%';
+  const sel = document.getElementById('resSelect');
+  sel.innerHTML = '';
+  (disp.supportedModes || []).forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = `${m.width}x${m.height}@${m.refreshHz}`;
+    opt.textContent = m.label + (m.isCurrent ? ' (Current)' : '');
+    if (m.isCurrent) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  const st = document.getElementById('displayStatus');
+  st.className = 'status-banner ' + (d.ok === false ? 'err' : 'ok');
+  st.textContent = d.message || `Loaded ${(disp.supportedModes || []).length} native hardware display modes.`;
+}
+async function loadDisplay(){
+  try { renderDisplay(await fetchJson('/api/sys/display')); }
+  catch (e) { document.getElementById('displayStatus').textContent = 'Error: ' + e.message; }
+}
+async function applySelectedRes(){
+  const raw = val('resSelect');
+  const m = raw.match(/(\d+)x(\d+)@(\d+)/);
+  if (!m) return;
+  try { renderDisplay(await fetchJson('/api/sys/display', 'POST', { action:'resolution', width:parseInt(m[1]), height:parseInt(m[2]), hz:parseInt(m[3]) })); }
+  catch (e) { document.getElementById('displayStatus').textContent = 'Error: ' + e.message; }
+}
+async function applyWinDpi(){
+  const pct = parseInt(val('winDpiSelect')) || 100;
+  try { renderDisplay(await fetchJson('/api/sys/display', 'POST', { action:'dpi', percent:pct })); }
+  catch (e) { document.getElementById('displayStatus').textContent = 'Error: ' + e.message; }
+}
+
+function resetAutoTimer(){
+  if (autoTimer) clearInterval(autoTimer);
+  if (document.getElementById('autoSyncToggle').checked) autoTimer = setInterval(loadStatus, 20000);
+}
+
 loadStatus();
 resetAutoTimer();
 </script>

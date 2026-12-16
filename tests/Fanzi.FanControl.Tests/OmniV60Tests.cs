@@ -213,7 +213,7 @@ public sealed class OmniV60Tests
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.3.0\"", json);
+        Assert.Contains("\"version\":\"6.3.1\"", json);
 
         string awakeJson = await http.GetStringAsync(server.BaseUrl + "api/sys/power-awake");
         Assert.Contains("\"ok\":true", awakeJson);

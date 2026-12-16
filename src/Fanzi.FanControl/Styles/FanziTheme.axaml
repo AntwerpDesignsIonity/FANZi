@@ -11,54 +11,54 @@
 
     <Styles.Resources>
         <ResourceDictionary>
-            <!-- ── Ionity Global (www.ionity.co.za) Native-AI Palette ── -->
-            <SolidColorBrush x:Key="FanziBg0Brush" Color="#07080D"/>
-            <SolidColorBrush x:Key="FanziBg1Brush" Color="#0A0B12"/>
-            <SolidColorBrush x:Key="FanziSurfaceBrush" Color="#0E1018"/>
-            <SolidColorBrush x:Key="FanziSurfaceAltBrush" Color="#12141F"/>
-            <SolidColorBrush x:Key="FanziBorderBrush" Color="#263B5E"/>
-            <SolidColorBrush x:Key="FanziAccentBrush" Color="#0079E3"/>
-            <SolidColorBrush x:Key="FanziAccentHoverBrush" Color="#00A6FF"/>
+            <!-- ── Palette (prefixed so they never shadow Fluent theme keys) ── -->
+            <SolidColorBrush x:Key="FanziBg0Brush" Color="#04070E"/>
+            <SolidColorBrush x:Key="FanziBg1Brush" Color="#080E1B"/>
+            <SolidColorBrush x:Key="FanziSurfaceBrush" Color="#0D1628"/>
+            <SolidColorBrush x:Key="FanziSurfaceAltBrush" Color="#0A1222"/>
+            <SolidColorBrush x:Key="FanziBorderBrush" Color="#1E3154"/>
+            <SolidColorBrush x:Key="FanziAccentBrush" Color="#2563EB"/>
+            <SolidColorBrush x:Key="FanziAccentHoverBrush" Color="#3B82F6"/>
             <SolidColorBrush x:Key="FanziAccentSoftBrush" Color="#60A5FA"/>
-            <SolidColorBrush x:Key="IonityIceBrush" Color="#9FD8FF"/>
-            <SolidColorBrush x:Key="FanziCyanBrush" Color="#00D2FF"/>
+            <SolidColorBrush x:Key="FanziCyanBrush" Color="#22D3EE"/>
 
             <!-- Text tiers -->
-            <SolidColorBrush x:Key="FanziTextPrimaryBrush" Color="#EEF2FB"/>
-            <SolidColorBrush x:Key="FanziTextSecondaryBrush" Color="#B6D2EE"/>
-            <SolidColorBrush x:Key="FanziTextMutedBrush" Color="#84A2C4"/>
-            <SolidColorBrush x:Key="FanziTextDimBrush" Color="#5A789C"/>
+            <SolidColorBrush x:Key="FanziTextPrimaryBrush" Color="#F0F6FF"/>
+            <SolidColorBrush x:Key="FanziTextSecondaryBrush" Color="#A6C4E6"/>
+            <SolidColorBrush x:Key="FanziTextMutedBrush" Color="#7292B8"/>
+            <SolidColorBrush x:Key="FanziTextDimBrush" Color="#507096"/>
             <SolidColorBrush x:Key="FanziTextFaintBrush" Color="#2C4466"/>
-            <SolidColorBrush x:Key="FanziTextCaptionBrush" Color="#FFB23E"/>
+            <SolidColorBrush x:Key="FanziTextCaptionBrush" Color="#5C80AA"/>
 
             <!-- Status -->
-            <SolidColorBrush x:Key="FanziSuccessBrush" Color="#2BE5A0"/>
-            <SolidColorBrush x:Key="FanziAiBrush" Color="#2BE5A0"/>
-            <SolidColorBrush x:Key="FanziWarningBrush" Color="#FFB23E"/>
-            <SolidColorBrush x:Key="FanziCautionBrush" Color="#FF9500"/>
+            <SolidColorBrush x:Key="FanziSuccessBrush" Color="#22C55E"/>
+            <SolidColorBrush x:Key="FanziAiBrush" Color="#34D399"/>
+            <SolidColorBrush x:Key="FanziWarningBrush" Color="#FBBF24"/>
+            <SolidColorBrush x:Key="FanziCautionBrush" Color="#FB923C"/>
             <SolidColorBrush x:Key="FanziDangerBrush" Color="#EF4444"/>
-            <SolidColorBrush x:Key="FanziInfoBrush" Color="#00D2FF"/>
+            <SolidColorBrush x:Key="FanziInfoBrush" Color="#38BDF8"/>
 
-            <!-- ── Gradients (Aligned to www.ionity.co.za #0079E3 to #00D2FF) ── -->
+            <!-- ── Gradients ─────────────────────────────────────────────── -->
+            <SolidColorBrush x:Key="IonityIceBrush" Color="#A6C4E6"/>
             <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Color="#2563EB" Offset="0"/>
                 <GradientStop Color="#7C3AED" Offset="0.5"/>
                 <GradientStop Color="#06B6D4" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="IonityGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#0079E3" Offset="0"/>
-                <GradientStop Color="#00D2FF" Offset="0.62"/>
-                <GradientStop Color="#2BE5A0" Offset="1"/>
+                <GradientStop Color="#2563EB" Offset="0"/>
+                <GradientStop Color="#7C3AED" Offset="0.5"/>
+                <GradientStop Color="#06B6D4" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PrimaryButtonGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#0079E3" Offset="0"/>
-                <GradientStop Color="#00A8F3" Offset="0.55"/>
-                <GradientStop Color="#00D2FF" Offset="1"/>
+                <GradientStop Color="#2563EB" Offset="0"/>
+                <GradientStop Color="#3B82F6" Offset="0.55"/>
+                <GradientStop Color="#0EA5E9" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PrimaryButtonHoverGradient" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#148CF5" Offset="0"/>
-                <GradientStop Color="#38C8FF" Offset="0.55"/>
-                <GradientStop Color="#2BE5A0" Offset="1"/>
+                <GradientStop Color="#3B82F6" Offset="0"/>
+                <GradientStop Color="#60A5FA" Offset="0.55"/>
+                <GradientStop Color="#22D3EE" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="DefaultButtonGradient" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Color="#192844" Offset="0"/>
@@ -94,11 +94,11 @@
                 <GradientStop Color="#8B5CF6" Offset="0.5"/>
                 <GradientStop Color="#22D3EE" Offset="1"/>
             </LinearGradientBrush>
-            <!-- Layered translucent obsidian-glass card surface (ionity.co.za #0E1018 -> #0A0B12) -->
+            <!-- Layered translucent obsidian-glass card surface -->
             <LinearGradientBrush x:Key="CardBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#D40E1018" Offset="0"/>
-                <GradientStop Color="#D80B0E16" Offset="0.55"/>
-                <GradientStop Color="#DE0A0B12" Offset="1"/>
+                <GradientStop Color="#CC111D34" Offset="0"/>
+                <GradientStop Color="#D00B1426" Offset="0.55"/>
+                <GradientStop Color="#D609101E" Offset="1"/>
             </LinearGradientBrush>
             <!-- CardBackground lifted for hover state of temperature-reactive cards -->
             <LinearGradientBrush x:Key="CardBackgroundHover" StartPoint="0%,0%" EndPoint="100%,100%">
@@ -380,12 +380,12 @@
     </Style>
     <!-- Compact temperature card inside a hardware panel -->
     <Style Selector="Border.card.compact">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="14,14,14,12"/>
     </Style>
     <!-- Stat tile (load / clock / power …) inside a hardware panel: quieter than a card, equal heights per row -->
     <Style Selector="Border.stat-tile">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="13"/>
         <Setter Property="Padding" Value="14,12"/>
         <Setter Property="Background" Value="{StaticResource StatTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1B2E4E"/>
@@ -419,7 +419,7 @@
 
     <!-- Inner tile (sub-cards, table hosts, bars) -->
     <Style Selector="Border.tile">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="Background" Value="{StaticResource StatTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1D3154"/>
@@ -459,10 +459,10 @@
         <Setter Property="BorderBrush" Value="#1B5E80"/>
     </Style>
 
-    <!-- Small crisp architectural badge -->
+    <!-- Small rounded badge -->
     <Style Selector="Border.pill">
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Padding" Value="8,3"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="10,4"/>
         <Setter Property="Background" Value="#0F1B30"/>
         <Setter Property="BorderBrush" Value="{StaticResource FanziBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -478,15 +478,15 @@
         <Setter Property="BorderBrush" Value="#274E82"/>
     </Style>
 
-    <!-- Tile variants: crisp architectural corners -->
+    <!-- Tile variants: a section block inside a panel, list rows inside a tile, and the empty-state placeholder -->
     <Style Selector="Border.tile.section">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="16,12"/>
         <Setter Property="Background" Value="#CC08111F"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderGradient}"/>
     </Style>
     <Style Selector="Border.tile.row">
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Background" Value="#CC0C172B"/>
         <Setter Property="BorderBrush" Value="#1B2E4E"/>
     </Style>
@@ -495,7 +495,7 @@
         <Setter Property="Background" Value="#E011203B"/>
     </Style>
     <Style Selector="Border.tile.empty">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Background" Value="#9907101E"/>
         <Setter Property="BorderBrush" Value="#162844"/>
         <Setter Property="Padding" Value="14,10"/>
@@ -503,7 +503,7 @@
 
     <!-- Inline alert banners -->
     <Style Selector="Border.banner">
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="14,10"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
@@ -576,9 +576,9 @@
         <Setter Property="Foreground" Value="{StaticResource FanziAiBrush}"/>
     </Style>
 
-    <!-- ═══ BUTTON STYLES (Sharp Architectural Corners) ═══ -->
+    <!-- ═══ BUTTON STYLES ═══ -->
     <Style Selector="Button">
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Background" Value="{StaticResource DefaultButtonGradient}"/>
         <Setter Property="Foreground" Value="#D6E6FA"/>
         <Setter Property="BorderBrush" Value="#273E66"/>
@@ -908,7 +908,7 @@
         <Setter Property="Background" Value="#121E36"/>
         <Setter Property="BorderBrush" Value="#203459"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="Transitions">
             <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.2"/>
@@ -941,14 +941,14 @@
         <Setter Property="Background" Value="{StaticResource HudBackground}"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderGradient}"/>
         <Setter Property="BorderThickness" Value="1.25"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="18"/>
         <Setter Property="BoxShadow" Value="0 10 30 0 #70000000, inset 0 1 0 0 #26FFFFFF"/>
     </Style>
     <Style Selector="Border.hud-tile">
         <Setter Property="Background" Value="{StaticResource HudTileBackground}"/>
         <Setter Property="BorderBrush" Value="#1C3156"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="ClipToBounds" Value="True"/>
@@ -1011,35 +1011,36 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
-    <!-- ═══ TAB CONTROL: 3D Physical Stepping-Forward Folder Deck (v6.0.0) ═══ -->
+    <!-- ═══ TAB CONTROL: Connected Folder-Button Deck ═══ -->
     <Style Selector="TabControl">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Padding" Value="0"/>
     </Style>
     <Style Selector="TabControl /template/ ContentPresenter#PART_SelectedContentHost">
-        <Setter Property="Background">
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#E00B1730" Offset="0"/>
-                <GradientStop Color="#CC060D1C" Offset="1"/>
-            </LinearGradientBrush>
-        </Setter>
-        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
-        <Setter Property="BorderThickness" Value="1.25"/>
-        <Setter Property="CornerRadius" Value="0,5,5,5"/>
-        <Setter Property="Padding" Value="10,6,10,6"/>
+        <Setter Property="Background" Value="#CC070F1E"/>
+        <Setter Property="BorderBrush" Value="#233C68"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0,14,14,14"/>
+        <Setter Property="Padding" Value="10,4,10,6"/>
     </Style>
     <Style Selector="TabItem">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="#88AED6"/>
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#E6121F38" Offset="0"/>
+                <GradientStop Color="#E60A1324" Offset="1"/>
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="Foreground" Value="#7A9BC0"/>
         <Setter Property="FontSize" Value="9.8"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <!-- Tactile 3D stepping-forward architectural folder tabs: outer TabItem Y stays uniform (1 row down to 1100 px), while PART_LayoutRoot recesses inactive tabs 4px and elevates active folder forward -->
+        <!-- Tactile beveled folder-button tabs: all twelve stay on one row down to 1100 px and connect seamlessly into the folder below -->
         <Setter Property="Padding" Value="2.5,5.5"/>
         <Setter Property="Margin" Value="0,0,1,-1"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="CornerRadius" Value="4,7,0,0"/>
-        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="8,8,0,0"/>
+        <Setter Property="BorderThickness" Value="1,1,1,1"/>
+        <Setter Property="BorderBrush" Value="#1E3359"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ZIndex" Value="0"/>
         <Setter Property="HeaderTemplate">
@@ -1059,7 +1060,9 @@
         </Setter>
         <Setter Property="Transitions">
             <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.18"/>
                 <BrushTransition Property="Foreground" Duration="0:0:0.18"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
             </Transitions>
         </Setter>
     </Style>
@@ -1078,43 +1081,27 @@
         <Setter Property="Opacity" Value="1"/>
     </Style>
     <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-        <Setter Property="CornerRadius" Value="4,7,0,0"/>
-        <Setter Property="Margin" Value="0,4,0,0"/>
-        <Setter Property="Padding" Value="1,0"/>
-        <Setter Property="BorderThickness" Value="1,1.5,1,0"/>
-        <Setter Property="BorderBrush" Value="#243F6E"/>
-        <Setter Property="Background">
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#E6132342" Offset="0"/>
-                <GradientStop Color="#EB091224" Offset="1"/>
-            </LinearGradientBrush>
-        </Setter>
-        <Setter Property="BoxShadow" Value="0 -2 6 0 #44000000, inset 0 1 0 0 #26FFFFFF"/>
+        <Setter Property="CornerRadius" Value="8,8,0,0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #24FFFFFF"/>
     </Style>
     <Style Selector="TabItem:selected">
-        <Setter Property="Foreground" Value="#FFFFFF"/>
-        <Setter Property="ZIndex" Value="10"/>
-    </Style>
-    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
-        <Setter Property="Margin" Value="0,0,0,-1"/>
-        <Setter Property="BorderThickness" Value="1.5,2.5,1.5,0"/>
-        <Setter Property="BorderBrush">
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#00F5FF" Offset="0"/>
-                <GradientStop Color="#A855F7" Offset="0.55"/>
-                <GradientStop Color="#FF2E93" Offset="1"/>
-            </LinearGradientBrush>
-        </Setter>
         <Setter Property="Background">
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FF1E3E75" Offset="0"/>
-                <GradientStop Color="#F811244A" Offset="0.55"/>
-                <GradientStop Color="#E00B1730" Offset="1"/>
+                <GradientStop Color="#F5182D54" Offset="0"/>
+                <GradientStop Color="#F20B162B" Offset="0.65"/>
+                <GradientStop Color="#CC070F1E" Offset="1"/>
             </LinearGradientBrush>
         </Setter>
-        <Setter Property="BoxShadow" Value="0 -5 18 0 #6600F5FF, 0 -2 12 0 #55A855F7, inset 0 1 0 0 #66FFFFFF"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
+        <Setter Property="BorderThickness" Value="1.25,2,1.25,0"/>
+        <Setter Property="ZIndex" Value="3"/>
     </Style>
-    <!-- The neon-gradient top lip + fused 3D physical folder tab is the selection indicator; hide Fluent's solid pipe cleanly at all specificities -->
+    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="BoxShadow" Value="0 -2 14 0 #442563EB, inset 0 1 0 0 #44FFFFFF"/>
+    </Style>
+    <!-- The accent-gradient top lip + fused folder tab is the selection indicator; hide Fluent's solid pipe cleanly at all specificities -->
     <Style Selector="TabItem /template/ Border#PART_SelectedPipe, TabItem:selected /template/ Border#PART_SelectedPipe, TabItem[TabStripPlacement=Top]:selected /template/ Border#PART_SelectedPipe">
         <Setter Property="IsVisible" Value="False"/>
         <Setter Property="Height" Value="0"/>
@@ -1122,35 +1109,33 @@
         <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="TabItem:pointerover">
-        <Setter Property="Foreground" Value="#E8F4FF"/>
+        <Setter Property="Foreground" Value="#E2EEFF"/>
+        <Setter Property="BorderBrush" Value="#3B82F6"/>
     </Style>
     <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Margin" Value="0,2,0,0"/>
-        <Setter Property="BorderBrush" Value="#38BDF8"/>
-        <Setter Property="Background" Value="#F0183059"/>
+        <Setter Property="Background" Value="#162849"/>
     </Style>
     <Style Selector="TabItem:selected:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Margin" Value="0,0,0,-1"/>
-        <Setter Property="Background" Value="#FF234785"/>
+        <Setter Property="Background" Value="#1A325C"/>
     </Style>
 
-    <!-- ═══ v6.1.0 ARCHITECTURAL PULLOUT SIDEBAR DRAWER & STACKED MODULES ═══ -->
+    <!-- ═══ SAPPHIRE-GLASS PULLOUT SIDEBAR DRAWER & STACKED MODULES ═══ -->
     <Style Selector="Border.pullout-drawer">
-        <Setter Property="Background" Value="#F6060D1A"/>
-        <Setter Property="BorderBrush" Value="#254272"/>
-        <Setter Property="BorderThickness" Value="0,1,1.5,1"/>
-        <Setter Property="CornerRadius" Value="0,5,5,0"/>
-        <Setter Property="BoxShadow" Value="10 0 32 0 #AA000000, inset 0 1 0 0 #26FFFFFF"/>
+        <Setter Property="Background" Value="#F2071022"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderGradient}"/>
+        <Setter Property="BorderThickness" Value="0,1,1.25,1"/>
+        <Setter Property="CornerRadius" Value="0,16,16,0"/>
+        <Setter Property="BoxShadow" Value="10 0 36 0 #AA000000, inset 0 1 0 0 #26FFFFFF"/>
     </Style>
     <Style Selector="Button.sidebar-group-hdr">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Padding" Value="9,6"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Padding" Value="10,6"/>
         <Setter Property="Background" Value="#0E1C35"/>
         <Setter Property="BorderBrush" Value="#223B66"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="#9BB8DC"/>
+        <Setter Property="Foreground" Value="#93C5FD"/>
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="FontWeight" Value="Black"/>
     </Style>
@@ -1162,28 +1147,28 @@
     <Style Selector="Button.sidebar-nav-item">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Padding" Value="9,6"/>
-        <Setter Property="Background" Value="#081122"/>
-        <Setter Property="BorderBrush" Value="#162947"/>
-        <Setter Property="BorderThickness" Value="2,1,1,1"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Background" Value="#0A152B"/>
+        <Setter Property="BorderBrush" Value="#1C3156"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="#C4D8F2"/>
         <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.sidebar-nav-item:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#122444"/>
+        <Setter Property="Background" Value="#13264A"/>
         <Setter Property="BorderBrush" Value="#38BDF8"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="Button.sidebar-nav-item.active">
-        <Setter Property="Background" Value="#17305C"/>
-        <Setter Property="BorderBrush" Value="#00F5FF"/>
+        <Setter Property="Background" Value="{StaticResource TabSelectedBackground}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="FontWeight" Value="Bold"/>
     </Style>
 
-    <!-- ═══ v6.0.0 3D PHYSICAL STEPPING-FORWARD OMNI FOLDER BUTTONS ═══ -->
+    <!-- ═══ SAPPHIRE-GLASS FOLDER TAB BUTTONS ═══ -->
     <Style Selector="Button.folder-tab-3d">
         <Setter Property="Background">
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -1193,11 +1178,11 @@
         </Setter>
         <Setter Property="Foreground" Value="#9BC0E8"/>
         <Setter Property="BorderBrush" Value="#254272"/>
-        <Setter Property="BorderThickness" Value="1,1.75,1,0"/>
-        <Setter Property="CornerRadius" Value="4,6,0,0"/>
-        <Setter Property="Padding" Value="11,5.5,14,5"/>
-        <Setter Property="Margin" Value="0,4,2,0"/>
-        <Setter Property="FontSize" Value="10.8"/>
+        <Setter Property="BorderThickness" Value="1,1.5,1,0"/>
+        <Setter Property="CornerRadius" Value="10,10,0,0"/>
+        <Setter Property="Padding" Value="12,6,14,5"/>
+        <Setter Property="Margin" Value="0,3,3,0"/>
+        <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
@@ -1211,27 +1196,15 @@
         <Setter Property="BoxShadow" Value="0 -4 14 0 #4438BDF8, inset 0 1 0 0 #44FFFFFF"/>
     </Style>
     <Style Selector="Button.folder-tab-3d.active">
-        <Setter Property="Margin" Value="0,0,2,0"/>
-        <Setter Property="Padding" Value="12,7,15,6"/>
+        <Setter Property="Margin" Value="0,0,3,0"/>
+        <Setter Property="Padding" Value="13,7,15,6"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
-        <Setter Property="BorderThickness" Value="1.5,2.5,1.5,0"/>
-        <Setter Property="BorderBrush">
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#00F5FF" Offset="0"/>
-                <GradientStop Color="#A855F7" Offset="0.55"/>
-                <GradientStop Color="#FF2E93" Offset="1"/>
-            </LinearGradientBrush>
-        </Setter>
-        <Setter Property="Background">
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#FF1E417A" Offset="0"/>
-                <GradientStop Color="#F811254D" Offset="0.6"/>
-                <GradientStop Color="#DD071022" Offset="1"/>
-            </LinearGradientBrush>
-        </Setter>
+        <Setter Property="BorderThickness" Value="1.25,2,1.25,0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentGradient}"/>
+        <Setter Property="Background" Value="{StaticResource TabSelectedBackground}"/>
     </Style>
     <Style Selector="Button.folder-tab-3d.active /template/ ContentPresenter">
-        <Setter Property="BoxShadow" Value="0 -6 20 0 #6600F5FF, 0 -2 14 0 #55A855F7, inset 0 1 0 0 #66FFFFFF"/>
+        <Setter Property="BoxShadow" Value="0 -4 16 0 #552563EB, inset 0 1 0 0 #55FFFFFF"/>
     </Style>
 
     <!-- ═══ TITLE-BAR OVERLAY BUTTON (v4) ═══ -->
@@ -1265,7 +1238,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Segment" Background="#0A1426" BorderBrush="#1D3256"
-                        BorderThickness="1" CornerRadius="4" Padding="11,4">
+                        BorderThickness="1" CornerRadius="9" Padding="11,4">
                     <Border.Transitions>
                         <Transitions>
                             <BrushTransition Property="Background" Duration="0:0:0.15"/>
