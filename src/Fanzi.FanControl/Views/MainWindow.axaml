@@ -318,18 +318,24 @@
                     </Grid>
                 </Border>
 
-                <!-- ── CLASSIC SAPPHIRE-GLASS STUDIO QUICK-BAR & PULLOUT TRIGGER ── -->
+                <!-- ── CLASSIC SAPPHIRE-GLASS STUDIO QUICK-BAR, DROPDOWN & PULLOUT TRIGGER ── -->
                 <Border Grid.Row="1" Background="#CC060E1D" BorderBrush="#24406E" BorderThickness="1" CornerRadius="12" Padding="8,4">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
                         <Button Grid.Column="0" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="11,4" CornerRadius="9"
                                 ToolTip.Tip="Pull out the stacked IONITY Studio &amp; Omni Modules Sidebar">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                <TextBlock Text="STUDIOS &amp; MODULES" FontSize="10.5" FontWeight="Black" LetterSpacing="0.8" VerticalAlignment="Center"/>
+                                <TextBlock Text="STUDIOS" FontSize="10.5" FontWeight="Black" LetterSpacing="0.8" VerticalAlignment="Center"/>
                                 <TextBlock Text="▸" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ComboBox Grid.Column="1" Width="216"
+                                  ItemsSource="{Binding OmniVm.QuickJumpOptions}"
+                                  SelectedItem="{Binding OmniVm.SelectedQuickJump, Mode=TwoWay}"
+                                  PlaceholderText="▾ Jump to Tab / Function..."
+                                  FontSize="10.8" Padding="8,3" VerticalAlignment="Center"
+                                  ToolTip.Tip="Dropdown jump to any Core Tab, v6.3 System Hub function, or Maintenance Studio"/>
+                        <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                             <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <Button Content="Sleep &amp; Clipboard" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="sleep-clipboard" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#93C5FD"/>
                                 <Button Content="Radios &amp; Resolution" Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="radios-display" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#38BDF8"/>
@@ -345,7 +351,7 @@
                                 <Button Content="Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="SemiBold" Foreground="#22D3EE"/>
                             </StackPanel>
                         </ScrollViewer>
-                        <ToggleSwitch Grid.Column="2" IsChecked="{Binding OmniVm.AutomatedSyncEnabled, Mode=TwoWay}"
+                        <ToggleSwitch Grid.Column="3" IsChecked="{Binding OmniVm.AutomatedSyncEnabled, Mode=TwoWay}"
                                       OnContent="AUTO" OffContent="MAN" FontSize="10" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
@@ -357,7 +363,7 @@
                     </LayoutTransformControl.LayoutTransform>
                     <Panel>
                         <views:OmniSuiteView DataContext="{Binding OmniVm}" IsVisible="{Binding IsOmniActive}" Margin="0,33,0,0" ZIndex="25"/>
-                        <TabControl SelectedIndex="{Binding SelectedTabIndex}">
+                        <TabControl x:Name="MainTabControl" SelectedIndex="{Binding SelectedTabIndex}">
 
                     <!-- ══ TAB: DASHBOARD ═══════════════════════════ -->
                     <TabItem Header="Dashboard"

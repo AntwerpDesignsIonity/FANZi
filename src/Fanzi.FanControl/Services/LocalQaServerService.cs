@@ -787,12 +787,21 @@ body{
 }
 .sb-tag{font-size:9px; font-weight:800; color:#7292B8; background:#0F1E38; border:1px solid #1E355C; padding:1px 6px; border-radius:6px}
 
-/* ═══ SINGLE-ROW CONNECTED FOLDER-TAB BAR (Never wraps onto 2 rows) ═══ */
+/* ═══ SINGLE-ROW CONNECTED FOLDER-TAB BAR + PINNED DROPDOWN ═══ */
 .workspace{flex:1; min-width:0; display:flex; flex-direction:column}
+.folder-bar-wrap{
+  display:flex; align-items:flex-end; gap:8px; justify-content:space-between;
+}
 .folder-bar{
-  display:flex; flex-wrap:nowrap; overflow-x:auto; gap:3px; padding:2px 2px 0;
+  display:flex; flex:1; min-width:0; flex-wrap:nowrap; overflow-x:auto; gap:3px; padding:2px 2px 0;
   scrollbar-width:thin; scrollbar-color:#254070 transparent;
 }
+.tab-dropdown{
+  flex:0 0 auto; width:215px; margin-bottom:4px;
+  background:linear-gradient(180deg,#122240,#0A1529); border:1px solid #2A477A; border-radius:10px;
+  color:#E8F2FF; padding:6px 10px; font-size:11.5px; font-weight:700; cursor:pointer;
+}
+.tab-dropdown:hover, .tab-dropdown:focus{border-color:#38BDF8; outline:none}
 .folder-tab{
   flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
   padding:8px 13px 7px; border-radius:10px 10px 0 0;
@@ -1045,8 +1054,10 @@ details.raw-drawer pre{
         <div class="sb-group">
           <button class="sb-group-hdr" onclick="toggleGroup('grp-sys',this)"><span>SYSTEM, CLIPBOARD &amp; DISPLAY</span><span>▾</span></button>
           <div class="sb-items" id="grp-sys">
-            <button class="sb-item" onclick="switchTab('sleep')"><span style="display:flex;align-items:center;gap:7px">Sleep · Stay-Awake · Clipboard</span><span class="sb-tag">CLIP</span></button>
-            <button class="sb-item" onclick="switchTab('radios')"><span style="display:flex;align-items:center;gap:7px">Wi-Fi · BT · Res · Scale</span><span class="sb-tag">DISP</span></button>
+            <button class="sb-item" onclick="switchTab('sleep')"><span>Sleep · Hibernate · Stay-Awake</span><span class="sb-tag">PWR</span></button>
+            <button class="sb-item" onclick="switchTab('clip')"><span>Native Clipboard Viewer</span><span class="sb-tag">CLIP</span></button>
+            <button class="sb-item" onclick="switchTab('radios')"><span>Wi-Fi · Bluetooth · All Radios</span><span class="sb-tag">RF</span></button>
+            <button class="sb-item" onclick="switchTab('display')"><span>Resolution · Windows DPI Scale</span><span class="sb-tag">DISP</span></button>
           </div>
         </div>
 
@@ -1077,49 +1088,61 @@ details.raw-drawer pre{
       </aside>
 
       <main class="workspace">
-        <!-- SINGLE-ROW CONNECTED FOLDER TABS -->
-        <nav class="folder-bar" id="folderBar">
-          <button class="folder-tab active" data-tab="dash" onclick="switchTab('dash')">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-            Dashboard
-          </button>
-          <button class="folder-tab" data-tab="sleep" onclick="switchTab('sleep')">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
-            Sleep &amp; Clipboard
-          </button>
-          <button class="folder-tab" data-tab="radios" onclick="switchTab('radios')">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            Radios &amp; Display
-          </button>
-          <button class="folder-tab" data-tab="net" onclick="switchTab('net')">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-            Network &amp; PCAP
-          </button>
-          <button class="folder-tab" data-tab="phone" onclick="switchTab('phone')">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-            Phone &amp; Shizuku
-          </button>
-          <button class="folder-tab" data-tab="term" onclick="switchTab('term')">
-            <svg class="ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            Phone Terminal
-          </button>
-          <button class="folder-tab" data-tab="vault" onclick="switchTab('vault')">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-            Files &amp; Vault
-          </button>
-          <button class="folder-tab" data-tab="ble" onclick="switchTab('ble')">
-            <svg class="ico" viewBox="0 0 24 24"><polyline points="7 7 17 17 12 22 12 2 17 7 7 17"/></svg>
-            BLE &amp; GATT
-          </button>
-          <button class="folder-tab" data-tab="lockout" onclick="switchTab('lockout')">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            Focus Lockout
-          </button>
-          <button class="folder-tab" data-tab="av" onclick="switchTab('av')">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
-            Antivirus
-          </button>
-        </nav>
+        <!-- SINGLE-ROW CONNECTED FOLDER TABS + PINNED TAB/FUNCTION DROPDOWN -->
+        <div class="folder-bar-wrap">
+          <nav class="folder-bar" id="folderBar">
+            <button class="folder-tab active" data-tab="dash" onclick="switchTab('dash')">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard
+            </button>
+            <button class="folder-tab" data-tab="sleep" onclick="switchTab('sleep')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+              Sleep &amp; Awake
+            </button>
+            <button class="folder-tab" data-tab="clip" onclick="switchTab('clip')">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              Clipboard
+            </button>
+            <button class="folder-tab" data-tab="radios" onclick="switchTab('radios')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              Wi-Fi &amp; Radios
+            </button>
+            <button class="folder-tab" data-tab="display" onclick="switchTab('display')">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Resolution
+            </button>
+            <button class="folder-tab" data-tab="net" onclick="switchTab('net')">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              Net &amp; PCAP
+            </button>
+            <button class="folder-tab" data-tab="phone" onclick="switchTab('phone')">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+              Phone
+            </button>
+            <button class="folder-tab" data-tab="vault" onclick="switchTab('vault')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Vault
+            </button>
+            <button class="folder-tab" data-tab="av" onclick="switchTab('av')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+              Security
+            </button>
+          </nav>
+          <select id="tabDropdown" class="tab-dropdown" onchange="switchTab(this.value)" title="Switch to any tab or new function via dropdown">
+            <option value="dash">▾ Tab: Dashboard</option>
+            <option value="sleep">Tab: Sleep, Hibernate &amp; Stay-Awake</option>
+            <option value="clip">Tab: Native Clipboard &amp; Viewer</option>
+            <option value="radios">Tab: Wi-Fi, Bluetooth &amp; All Radios</option>
+            <option value="display">Tab: Screen Resolution &amp; DPI Scale</option>
+            <option value="net">Tab: Network, Wi-Fi dBm &amp; PCAP</option>
+            <option value="phone">Tab: Phone Battery Lab &amp; Shizuku</option>
+            <option value="term">Tab: Phone &amp; Local Terminal</option>
+            <option value="vault">Tab: Files, Safe Vault &amp; Quick Share</option>
+            <option value="ble">Tab: BLE &amp; IoT GATT Debugger</option>
+            <option value="lockout">Tab: Strict Focus Lockout</option>
+            <option value="av">Tab: Antivirus, Spyware &amp; Proxy</option>
+          </select>
+        </div>
 
         <div class="folder-deck">
 
@@ -1146,21 +1169,21 @@ details.raw-drawer pre{
                   <span class="badge ok">Sapphire-Glass v__APP_VERSION__</span>
                 </div>
                 <div class="grid2">
-                  <button class="quick-tile" onclick="switchTab('sleep'); loadPowerAwake(); loadClipboard()">
-                    <strong>Sleep &amp; Clipboard</strong>
-                    <span>AC/DC timers, Stay-Awake detector &amp; native clipboard viewer</span>
+                  <button class="quick-tile" onclick="switchTab('sleep'); loadPowerAwake()">
+                    <strong>Sleep &amp; Stay-Awake</strong>
+                    <span>AC/DC sleep &amp; hibernate timers + awake-blocker detector</span>
                   </button>
-                  <button class="quick-tile" onclick="switchTab('radios'); loadRadios(); loadDisplay()">
-                    <strong>Radios &amp; Display</strong>
-                    <span>Wi-Fi, Bluetooth, All-Off switchboard &amp; screen resolutions</span>
+                  <button class="quick-tile" onclick="switchTab('clip'); loadClipboard()">
+                    <strong>Clipboard Viewer</strong>
+                    <span>Live Windows clipboard viewer, 50-item history &amp; pins</span>
                   </button>
-                  <button class="quick-tile" onclick="switchTab('net')">
-                    <strong>Network &amp; PCAP</strong>
-                    <span>Wi-Fi dBm analyzer, DNS/WHOIS, ports &amp; Wireshark export</span>
+                  <button class="quick-tile" onclick="switchTab('radios'); loadRadios()">
+                    <strong>Wi-Fi, BT &amp; All Radios</strong>
+                    <span>Master ON/OFF switches for Wi-Fi, Bluetooth &amp; adapters</span>
                   </button>
-                  <button class="quick-tile" onclick="switchTab('av')">
-                    <strong>Antivirus &amp; Vault</strong>
-                    <span>Threat scanner, hijacked proxy fix &amp; AES-256 Safe Folder</span>
+                  <button class="quick-tile" onclick="switchTab('display'); loadDisplay()">
+                    <strong>Resolution &amp; DPI Scale</strong>
+                    <span>Hardware monitor modes, refresh rates &amp; viewport zoom</span>
                   </button>
                 </div>
                 <div class="status-banner" id="dashNote">
@@ -1170,16 +1193,16 @@ details.raw-drawer pre{
             </div>
           </section>
 
-          <!-- ═══ 2. SLEEP, HIBERNATE, STAY-AWAKE & NATIVE CLIPBOARD ═══ -->
+          <!-- ═══ 2A. SLEEP, HIBERNATE & STAY-AWAKE DETECTOR ═══ -->
           <section class="panel" id="panel-sleep">
             <div class="grid2">
               <div class="card">
                 <div class="card-hdr">
-                  <h2 class="card-title">Sleep, Hibernate &amp; Stay-Awake Engine</h2>
-                  <button class="btn sm" onclick="loadPowerAwake()">Detect Stay-Awake Processes</button>
+                  <h2 class="card-title">Sleep &amp; Hibernate AC / Battery Timers</h2>
+                  <span class="badge">0 = Never</span>
                 </div>
                 <div class="timer-grid">
-                  <div class="th">Timer Target (0 = Never)</div><div class="th">AC (min)</div><div class="th">Battery</div>
+                  <div class="th">Timer Target</div><div class="th">AC (min)</div><div class="th">Battery</div>
                   <label>Display Off Timeout</label>
                   <input type="number" id="tDispAc" value="10" min="0" max="999"/>
                   <input type="number" id="tDispDc" value="5" min="0" max="999"/>
@@ -1201,75 +1224,86 @@ details.raw-drawer pre{
                   <button class="btn sm" onclick="powerAct({action:'countdown',mode:val('cdMode'),minutes:parseInt(val('cdMins'))||30})">Start Countdown</button>
                   <button class="btn ghost sm" onclick="powerAct({action:'cancel-countdown'})">Cancel</button>
                 </div>
-                <div class="status-banner" id="sleepStatus">Click "Detect Stay-Awake Processes" to inspect active powercfg requests and apps holding the system awake.</div>
-                <div class="list-box" id="awakeList"></div>
               </div>
 
               <div class="card">
                 <div class="card-hdr">
-                  <h2 class="card-title">Native FANZi Clipboard &amp; Live Viewer</h2>
-                  <div class="row">
-                    <span class="badge" id="clipFormatBadge">Ready</span>
-                    <button class="btn sm" onclick="loadClipboard()">Refresh Live Clipboard</button>
-                  </div>
+                  <h2 class="card-title">Stay-Awake Process &amp; Request Detector</h2>
+                  <button class="btn sm" onclick="loadPowerAwake()">Detect Stay-Awake Processes</button>
                 </div>
-                <div class="clip-preview" id="clipPreviewBox">Click "Refresh Live Clipboard" to read the live Windows clipboard.</div>
-                <div class="row">
-                  <input type="text" id="clipTextIn" style="flex:1" placeholder="Type text to save into FANZi Clipboard..."/>
-                  <button class="btn sm" onclick="clipAct('copy')">Copy</button>
-                  <button class="btn ghost sm" onclick="clipAct('pin')">Pin</button>
-                  <button class="btn danger sm" onclick="clipAct('clear')">Wipe All</button>
-                </div>
-                <div class="list-box" id="clipHistoryList"></div>
+                <div class="status-banner" id="sleepStatus">Click "Detect Stay-Awake Processes" to inspect active powercfg requests and apps holding the system awake.</div>
+                <div class="list-box" id="awakeList"></div>
               </div>
             </div>
           </section>
 
-          <!-- ═══ 3. WI-FI, BLUETOOTH, ALL CONNECTIONS & DISPLAY RESOLUTION ═══ -->
-          <section class="panel" id="panel-radios">
-            <div class="grid2">
-              <div class="card">
-                <div class="card-hdr">
-                  <h2 class="card-title">Wi-Fi, Bluetooth &amp; All Connections Switchboard</h2>
-                  <button class="btn sm" onclick="loadRadios()">Scan All Connections</button>
-                </div>
+          <!-- ═══ 2B. NATIVE FANZi CLIPBOARD & LIVE VIEWER ═══ -->
+          <section class="panel" id="panel-clip">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Native FANZi Clipboard &amp; Live Viewer</h2>
                 <div class="row">
-                  <button class="btn sm" onclick="radioAct('wifi',true)">Wi-Fi ON</button>
-                  <button class="btn ghost sm" onclick="radioAct('wifi',false)">Wi-Fi OFF</button>
-                  <button class="btn sm" onclick="radioAct('bluetooth',true)">BT ON</button>
-                  <button class="btn ghost sm" onclick="radioAct('bluetooth',false)">BT OFF</button>
-                  <button class="btn danger sm" onclick="radioAct('all',false)">ALL OFF</button>
-                  <button class="btn ghost sm" onclick="radioAct('all',true)">Restore ALL ON</button>
+                  <span class="badge" id="clipFormatBadge">Ready</span>
+                  <button class="btn sm" onclick="loadClipboard()">Refresh Live Clipboard</button>
                 </div>
-                <div class="status-banner" id="radiosStatus">Click "Scan All Connections" to view live Wi-Fi, Bluetooth, and Ethernet states.</div>
-                <div class="list-box" id="radiosList"></div>
               </div>
+              <div class="clip-preview" id="clipPreviewBox">Click "Refresh Live Clipboard" to read the live Windows clipboard.</div>
+              <div class="row">
+                <input type="text" id="clipTextIn" style="flex:1" placeholder="Type text to save into FANZi Clipboard..."/>
+                <button class="btn sm" onclick="clipAct('copy')">Copy</button>
+                <button class="btn ghost sm" onclick="clipAct('pin')">Pin</button>
+                <button class="btn danger sm" onclick="clipAct('clear')">Wipe All</button>
+              </div>
+              <div class="list-box" id="clipHistoryList"></div>
+            </div>
+          </section>
 
-              <div class="card">
-                <div class="card-hdr">
-                  <h2 class="card-title">Screen Resolution &amp; Viewport Scaling</h2>
-                  <button class="btn sm" onclick="loadDisplay()">Load Supported Resolutions</button>
-                </div>
-                <div class="kv-grid" id="displaySummaryGrid">
-                  <div class="kv-tile"><div class="k">Current Resolution</div><div class="v" id="dispCurMode">—</div></div>
-                  <div class="kv-tile"><div class="k">Windows DPI Scale</div><div class="v" id="dispCurDpi">—</div></div>
-                </div>
-                <div class="row">
-                  <select id="resSelect" style="flex:1"><option value="">Click "Load Supported Resolutions"...</option></select>
-                  <button class="btn sm" onclick="applySelectedRes()">Apply Res</button>
-                </div>
-                <div class="row">
-                  <select id="winDpiSelect" style="flex:1">
-                    <option value="100">Windows DPI: 100% (Native)</option>
-                    <option value="125">Windows DPI: 125%</option>
-                    <option value="150">Windows DPI: 150%</option>
-                    <option value="175">Windows DPI: 175%</option>
-                    <option value="200">Windows DPI: 200%</option>
-                  </select>
-                  <button class="btn ghost sm" onclick="applyWinDpi()">Set Windows DPI %</button>
-                </div>
-                <div class="status-banner" id="displayStatus">Use the top-right SCALE slider (80%–135%) for instant viewport zoom, or choose a hardware display mode above.</div>
+          <!-- ═══ 3A. WI-FI, BLUETOOTH & ALL CONNECTIONS SWITCHBOARD ═══ -->
+          <section class="panel" id="panel-radios">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Wi-Fi, Bluetooth &amp; All Connections Switchboard</h2>
+                <button class="btn sm" onclick="loadRadios()">Scan All Connections</button>
               </div>
+              <div class="row">
+                <button class="btn sm" onclick="radioAct('wifi',true)">Wi-Fi ON</button>
+                <button class="btn ghost sm" onclick="radioAct('wifi',false)">Wi-Fi OFF</button>
+                <button class="btn sm" onclick="radioAct('bluetooth',true)">BT ON</button>
+                <button class="btn ghost sm" onclick="radioAct('bluetooth',false)">BT OFF</button>
+                <button class="btn danger sm" onclick="radioAct('all',false)">ALL OFF</button>
+                <button class="btn ghost sm" onclick="radioAct('all',true)">Restore ALL ON</button>
+              </div>
+              <div class="status-banner" id="radiosStatus">Click "Scan All Connections" to view live Wi-Fi, Bluetooth, and Ethernet states.</div>
+              <div class="list-box" id="radiosList"></div>
+            </div>
+          </section>
+
+          <!-- ═══ 3B. SCREEN RESOLUTION & WINDOWS VIEWPORT / DPI SCALING ═══ -->
+          <section class="panel" id="panel-display">
+            <div class="card">
+              <div class="card-hdr">
+                <h2 class="card-title">Screen Resolution &amp; Windows Viewport Scaling</h2>
+                <button class="btn sm" onclick="loadDisplay()">Load Supported Resolutions</button>
+              </div>
+              <div class="kv-grid" id="displaySummaryGrid">
+                <div class="kv-tile"><div class="k">Current Resolution</div><div class="v" id="dispCurMode">—</div></div>
+                <div class="kv-tile"><div class="k">Windows DPI Scale</div><div class="v" id="dispCurDpi">—</div></div>
+              </div>
+              <div class="row">
+                <select id="resSelect" style="flex:1"><option value="">Click "Load Supported Resolutions"...</option></select>
+                <button class="btn sm" onclick="applySelectedRes()">Apply Res</button>
+              </div>
+              <div class="row">
+                <select id="winDpiSelect" style="flex:1">
+                  <option value="100">Windows DPI: 100% (Native)</option>
+                  <option value="125">Windows DPI: 125%</option>
+                  <option value="150">Windows DPI: 150%</option>
+                  <option value="175">Windows DPI: 175%</option>
+                  <option value="200">Windows DPI: 200%</option>
+                </select>
+                <button class="btn ghost sm" onclick="applyWinDpi()">Set Windows DPI %</button>
+              </div>
+              <div class="status-banner" id="displayStatus">Use the top-right SCALE slider (80%–135%) for instant viewport zoom, or choose a hardware display mode above.</div>
             </div>
           </section>
 
@@ -1470,6 +1504,8 @@ function updateViewportScale(){
 function switchTab(tab){
   document.querySelectorAll('.folder-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  const dd = document.getElementById('tabDropdown');
+  if (dd && dd.value !== tab) dd.value = tab;
 }
 
 async function fetchJson(url, method='GET', payload=null){
@@ -1612,7 +1648,7 @@ async function powerAct(payload){
 function renderClipboard(d){
   const clip = d.clipboard || {};
   document.getElementById('clipFormatBadge').textContent = `${clip.format || 'Empty'} · ${clip.sizeChars || 0} chars`;
-  document.getElementById('clipPreviewBox').textContent = clip.preview || '(Clipboard is currently empty)';
+  document.getElementById('clipPreviewBox').textContent = clip.currentText || clip.preview || '(Clipboard is currently empty)';
   const hist = clip.history || [];
   document.getElementById('clipHistoryList').innerHTML = hist.length ? hist.map(h => `
     <div class="list-row">
@@ -1680,7 +1716,8 @@ function renderDisplay(d){
   (disp.supportedModes || []).forEach(m => {
     const opt = document.createElement('option');
     opt.value = `${m.width}x${m.height}@${m.refreshHz}`;
-    opt.textContent = m.label + (m.isCurrent ? ' (Current)' : '');
+    const hasTag = String(m.label || '').includes('(Current)');
+    opt.textContent = hasTag ? m.label : (m.label + (m.isCurrent ? ' (Current)' : ''));
     if (m.isCurrent) opt.selected = true;
     sel.appendChild(opt);
   });

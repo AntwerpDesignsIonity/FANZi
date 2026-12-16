@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
              xmlns:tools="using:Fanzi.FanControl.Services.Tools"
+             xmlns:svc="using:Fanzi.FanControl.Services"
              x:Class="Fanzi.FanControl.Views.ToolsView"
              x:DataType="vm:ToolsViewModel">
     <!-- v5.2.0 Tools & Maintenance Hub: Grouped Left Studio Rail | Active Studio | Live Console -->
@@ -25,6 +26,12 @@
                     <Button Content="🔧 Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
                     <TextBlock Text="SCREEN &amp; APPS" Classes="label-caps" FontSize="9" Foreground="#F472B6" Margin="6,10,0,2"/>
+                    <Button Content="📋 Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="primary" IsVisible="{Binding IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="📋 Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="ghost" IsVisible="{Binding !IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="🖥 Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="primary" IsVisible="{Binding IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="🖥 Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="ghost" IsVisible="{Binding !IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
                     <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
                     <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
@@ -60,17 +67,21 @@
         <ScrollViewer Grid.Column="1" Classes="tab-scroll">
             <StackPanel Spacing="14">
 
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                         <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
                                RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <StackPanel>
                             <TextBlock Text="Tools &amp; Maintenance Hub" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
-                            <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Capture &amp; Screens, OS Diagnostics, BIOS &amp; TPU, USB Debugger, Safe Mode &amp; Support Hub"
+                            <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Clipboard Viewer, Resolution &amp; DPI, Capture, OS Diagnostics, BIOS, USB &amp; Safe Mode"
                                        Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="🛟 Restore point" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
+                    <ComboBox Grid.Column="1" Width="230" ItemsSource="{Binding ToolsSectionDropdownOptions}"
+                              SelectedIndex="{Binding ToolsSectionIndex, Mode=TwoWay}"
+                              FontSize="11" Padding="8,4" VerticalAlignment="Center"
+                              ToolTip.Tip="Dropdown jump to any Tools section"/>
+                    <Button Grid.Column="2" Content="🛟 Restore point" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
                             Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
                             ToolTip.Tip="Create a System Restore point before changing anything"/>
                 </Grid>
@@ -1330,6 +1341,72 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 13: NATIVE FANZi CLIPBOARD & LIVE VIEWER ═════ -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsClipboardSection}">
+                    <Border Classes="card" Padding="16,14">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Text="NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding ToolsClipboardFormat}" FontSize="10.5" Foreground="#93C5FD"/></Border>
+                                <Button Grid.Column="2" Content="↻ Refresh Viewer" Command="{Binding RefreshToolsClipboardCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
+                            </Grid>
+                            <TextBox Text="{Binding ToolsClipboardPreview}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="160" FontFamily="Consolas" FontSize="11.5"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <TextBox Grid.Column="0" Text="{Binding ToolsClipboardInput, Mode=TwoWay}" Watermark="Type or paste text to save into FANZi Clipboard..."/>
+                                <Button Grid.Column="1" Content="Copy" Command="{Binding SaveToolsClipCommand}" CommandParameter="copy" Classes="primary" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="2" Content="Pin" Command="{Binding SaveToolsClipCommand}" CommandParameter="pin" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="3" Content="Wipe All" Command="{Binding ClearToolsClipboardCommand}" Classes="danger" Padding="10,5" FontSize="11"/>
+                            </Grid>
+                            <TextBlock Text="{Binding ToolsClipboardStatus}" FontSize="11" Foreground="#93C5FD" TextWrapping="Wrap"/>
+                            <ItemsControl ItemsSource="{Binding ToolsClipboardHistory}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:ClipboardHistoryEntry">
+                                        <Border Background="#0A1426" BorderBrush="#1C3156" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,0,5">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Preview}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F0F6FF" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding CapturedAt}" FontSize="10" Foreground="#7292B8"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Copy" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).CopyToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="2" Content="Pin" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).PinToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="3" Content="Del" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).DeleteToolsClipCommand}" CommandParameter="{Binding Id}" Classes="danger" Padding="8,3" FontSize="10.5"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 14: SCREEN RESOLUTION & WINDOWS DPI SCALE ═════ -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsResolutionSection}">
+                    <Border Classes="card" Padding="16,14">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="SCREEN RESOLUTION &amp; WINDOWS VIEWPORT / DPI SCALING" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="↻ Load Display Modes" Command="{Binding LoadToolsDisplayCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
+                            </Grid>
+                            <TextBlock Text="{Binding ToolsDisplaySummary}" Foreground="#93C5FD" FontSize="11.5" TextWrapping="Wrap"/>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding ToolsDisplayModes}" SelectedItem="{Binding SelectedToolsDisplayMode, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11.5">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:DisplayModeEntry">
+                                            <TextBlock Text="{Binding Label}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="1" Content="Apply Resolution" Command="{Binding ApplyToolsResolutionCommand}" Classes="primary" Padding="12,6" FontSize="11.5"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Text="Windows OS DPI Scale (%):" Foreground="#A6C4E6" FontSize="12" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ToolsDpiPresets}" SelectedItem="{Binding SelectedToolsDpi, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11.5"/>
+                                <Button Grid.Column="2" Content="Apply Windows DPI %" Command="{Binding ApplyToolsDpiCommand}" Classes="primary" Padding="12,6" FontSize="11.5"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </StackPanel>

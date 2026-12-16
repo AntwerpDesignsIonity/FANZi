@@ -21,18 +21,28 @@
                 <Button Grid.Column="2" Content="ncpa.cpl" Command="{Binding OpenNetworkAdaptersCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
             </Grid>
 
-            <!-- Sub-Section Switcher: Traffic & NetLimiter | Network Advisor & Security -->
-            <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="4">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
-                            Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="14,6" FontWeight="Bold" FontSize="11.5"/>
-                    <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
-                            Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="14,6" FontSize="11.5"/>
-                    <Button Content="🛡 Network Advisor · IP Changer · LAN / Wi-Fi / Bluetooth Scanner" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
-                            Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="14,6" FontWeight="Bold" FontSize="11.5"/>
-                    <Button Content="🛡 Network Advisor · IP Changer · LAN / Wi-Fi / Bluetooth Scanner" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
-                            Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="14,6" FontSize="11.5"/>
-                </StackPanel>
+            <!-- Sub-Section Switcher: Traffic & NetLimiter | Network Advisor | Wi-Fi/BT/All Radios + Dropdown -->
+            <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="6,5">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                        <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                                Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
+                        <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                                Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
+                        <Button Content="🛡 Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                                Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
+                        <Button Content="🛡 Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                                Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
+                        <Button Content="📡 Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                                Classes="primary" IsVisible="{Binding IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
+                        <Button Content="📡 Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                                Classes="ghost" IsVisible="{Binding !IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
+                    </WrapPanel>
+                    <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding NetworkSectionOptions}"
+                              SelectedIndex="{Binding NetworkSectionIndex, Mode=TwoWay}"
+                              FontSize="11" Padding="8,4" VerticalAlignment="Center"
+                              ToolTip.Tip="Switch Network section via dropdown"/>
+                </Grid>
             </Border>
 
             <!-- ═══════════════ SECTION 0: TRAFFIC & NETLIMITER ═══════════════ -->
@@ -467,6 +477,47 @@
                 </Grid>
 
             </StackPanel> <!-- End Section 1: Network Advisor -->
+
+            <!-- ═══════════════ SECTION 2: WI-FI, BLUETOOTH & ALL CONNECTIONS SWITCHBOARD ═══════════════ -->
+            <StackPanel Spacing="14" IsVisible="{Binding IsRadiosSection}">
+                <Border Classes="tile" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="WI-FI, BLUETOOTH, ETHERNET &amp; ALL CONNECTIONS MASTER SWITCHBOARD" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="↻ Scan Connections" Command="{Binding ScanNetRadiosCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Wi-Fi ON" Command="{Binding SetNetWifiCommand}" CommandParameter="on" Classes="primary" Padding="11,6" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Wi-Fi OFF" Command="{Binding SetNetWifiCommand}" CommandParameter="off" Classes="ghost" Padding="11,6" Margin="0,0,10,6" FontSize="11"/>
+                            <Button Content="Bluetooth ON" Command="{Binding SetNetBluetoothCommand}" CommandParameter="on" Classes="primary" Padding="11,6" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Bluetooth OFF" Command="{Binding SetNetBluetoothCommand}" CommandParameter="off" Classes="ghost" Padding="11,6" Margin="0,0,10,6" FontSize="11"/>
+                            <Button Content="ALL Connections OFF" Command="{Binding SetNetAllConnectionsCommand}" CommandParameter="off" Classes="danger" Padding="11,6" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Restore ALL ON" Command="{Binding SetNetAllConnectionsCommand}" CommandParameter="on" Classes="ghost" Padding="11,6" Margin="0,0,6,6" FontSize="11"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding NetRadiosStatus}" Foreground="#93C5FD" FontSize="11.5" TextWrapping="Wrap"/>
+                        <ItemsControl ItemsSource="{Binding NetRadioConnections}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="svc:RadioConnectionEntry">
+                                    <Border Background="#0A1426" BorderBrush="#1C3156" BorderThickness="1" CornerRadius="10" Padding="10,7" Margin="0,0,0,5">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="#F0F6FF" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="10.5" Foreground="#7292B8" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Kind}" FontSize="10" FontWeight="Bold" Foreground="#93C5FD"/>
+                                            </Border>
+                                            <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding State}" FontSize="10" FontWeight="Bold" Foreground="#34D399"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
         </StackPanel>
     </Border>

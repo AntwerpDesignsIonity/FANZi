@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Fanzi.FanControl.Models;
 using Fanzi.FanControl.Services;
 using Fanzi.FanControl.ViewModels;
@@ -50,8 +51,20 @@ public partial class MainWindow : Window
 
         DataContextChanged += (_, _) => AttachToasts(DataContext as MainWindowViewModel);
 
+        // Clicking ANY main TabItem header (even the already-selected Dashboard tab) always dismisses OmniSuiteView.
+        var mainTabs = this.FindControl<TabControl>("MainTabControl");
+        if (mainTabs is not null)
+            mainTabs.AddHandler(PointerPressedEvent, OnMainTabsPointerPressed, RoutingStrategies.Tunnel);
+
         // Bubbling handler: a focused control that uses the key itself (text box, curve editor) wins.
         KeyDown += OnWindowKeyDown;
+    }
+
+    private void OnMainTabsPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.OmniVm.IsOmniActive) return;
+        if (e.Source is Visual v && v.FindAncestorOfType<TabItem>(includeSelf: true) is not null)
+            vm.OmniVm.ActiveFolder = "";
     }
 
     // ── Keyboard shortcuts (Ctrl+1…9 tabs, Ctrl+O overlay, F5 refresh, F1 help) ────

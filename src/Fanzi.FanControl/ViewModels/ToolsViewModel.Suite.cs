@@ -34,6 +34,26 @@ public sealed partial class ToolsViewModel
     private readonly BiosFirmwareService _bios = new();
     private readonly UsbDebugService _usbDebug = new();
     private readonly SafeModeBootService _safeMode = new();
+    private readonly SystemControlHubService _toolsSysHub = new();
+
+    public IReadOnlyList<string> ToolsSectionDropdownOptions { get; } = new[]
+    {
+        "0 · Drivers & Disk Maintenance",
+        "1 · OS Diagnostics & Auto-Fix",
+        "2 · Folder-Tree (TreeSize)",
+        "3 · 7-Zip Multi-Archive Studio",
+        "4 · Format Master (USB / ISO)",
+        "5 · Capture, Screenshots & Screens",
+        "6 · BIOS, UEFI & TPM 2.0",
+        "7 · USB Port Debugger",
+        "8 · Safe Mode Boot Manager",
+        "9 · Support Readout & Specs",
+        "10 · BSOD & Crash Analyzer",
+        "11 · App Master & Startup",
+        "12 · Security & Battery Health",
+        "13 · Native Clipboard & Live Viewer",
+        "14 · Screen Resolution & Windows DPI Scale"
+    };
 
     private CancellationTokenSource? _suiteCts;
     private System.Timers.Timer? _wallpaperTimer;
@@ -58,6 +78,8 @@ public sealed partial class ToolsViewModel
     public bool IsBsodSection => ToolsSectionIndex == 10;
     public bool IsAppMasterSection => ToolsSectionIndex == 11;
     public bool IsSecurityBenchSection => ToolsSectionIndex == 12;
+    public bool IsClipboardSection => ToolsSectionIndex == 13;
+    public bool IsResolutionSection => ToolsSectionIndex == 14;
 
     partial void OnToolsSectionIndexChanged(int value)
     {
@@ -74,6 +96,8 @@ public sealed partial class ToolsViewModel
         OnPropertyChanged(nameof(IsBsodSection));
         OnPropertyChanged(nameof(IsAppMasterSection));
         OnPropertyChanged(nameof(IsSecurityBenchSection));
+        OnPropertyChanged(nameof(IsClipboardSection));
+        OnPropertyChanged(nameof(IsResolutionSection));
 
         if (value == 2 && FolderTreeDrives.Count == 0) InitFolderTreeDrives();
         if (value == 3) RefreshArchiveEnvironment();
@@ -86,6 +110,8 @@ public sealed partial class ToolsViewModel
         if (value == 10 && CrashEntries.Count == 0) _ = AnalyzeBsodAndCrashesAsync();
         if (value == 11 && StartupEntries.Count == 0) RefreshAppMaster();
         if (value == 12 && SecurityChecks.Count == 0) { _ = InspectWindowsSecurityAsync(); _ = CheckBatteryAndHardwareFaultsAsync(); }
+        if (value == 13) RefreshToolsClipboard();
+        if (value == 14 && ToolsDisplayModes.Count == 0) LoadToolsDisplay();
     }
 
     [RelayCommand]
@@ -1088,9 +1114,105 @@ public sealed partial class ToolsViewModel
         Log((ok ? "  ✓ " : "  ✕ ") + msg);
     }
 
+    // ══════════════════════════════════════════════════════════════════════════
+    // 13 & 14. NATIVE CLIPBOARD VIEWER & SCREEN RESOLUTION / WINDOWS DPI SCALE
+    // ══════════════════════════════════════════════════════════════════════════
+    public ObservableCollection<ClipboardHistoryEntry> ToolsClipboardHistory { get; } = new();
+    [ObservableProperty] private string _toolsClipboardFormat = "Ready";
+    [ObservableProperty] private string _toolsClipboardPreview = "Click 'Refresh Viewer' to inspect the live Windows clipboard.";
+    [ObservableProperty] private string _toolsClipboardInput = "";
+    [ObservableProperty] private string _toolsClipboardStatus = "FANZi Clipboard tracks text, files & images locally with persistent pins.";
+
+    [RelayCommand]
+    private void RefreshToolsClipboard()
+    {
+        var snap = _toolsSysHub.PollClipboardSnapshot();
+        ToolsClipboardFormat = $"{snap.Format} · {snap.SizeChars} chars";
+        ToolsClipboardPreview = string.IsNullOrEmpty(snap.CurrentText) ? "(Clipboard is currently empty)" : snap.CurrentText;
+        ToolsClipboardHistory.Clear();
+        foreach (var h in snap.History) ToolsClipboardHistory.Add(h);
+        ToolsClipboardStatus = $"Live clipboard: {snap.Format} | History: {snap.History.Count} item(s).";
+    }
+
+    [RelayCommand]
+    private void SaveToolsClip(string? mode)
+    {
+        if (string.IsNullOrWhiteSpace(ToolsClipboardInput)) return;
+        bool pin = string.Equals(mode, "pin", StringComparison.OrdinalIgnoreCase);
+        var snap = _toolsSysHub.AddCustomClip(ToolsClipboardInput, copyToSystem: true, pin: pin);
+        ToolsClipboardInput = "";
+        ToolsClipboardFormat = $"{snap.Format} · {snap.SizeChars} chars";
+        ToolsClipboardPreview = snap.CurrentText;
+        ToolsClipboardHistory.Clear();
+        foreach (var h in snap.History) ToolsClipboardHistory.Add(h);
+        ToolsClipboardStatus = pin ? "Pinned & copied to Windows clipboard." : "Copied to Windows clipboard.";
+    }
+
+    [RelayCommand]
+    private void CopyToolsClip(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        ToolsClipboardStatus = _toolsSysHub.RestoreClipToWindows(id).Message;
+        RefreshToolsClipboard();
+    }
+
+    [RelayCommand]
+    private void PinToolsClip(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        _toolsSysHub.TogglePinClip(id);
+        RefreshToolsClipboard();
+    }
+
+    [RelayCommand]
+    private void DeleteToolsClip(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        _toolsSysHub.DeleteClip(id);
+        RefreshToolsClipboard();
+    }
+
+    [RelayCommand]
+    private void ClearToolsClipboard()
+    {
+        ToolsClipboardStatus = _toolsSysHub.ClearSystemAndHistoryClipboard(clearHistory: true).Message;
+        RefreshToolsClipboard();
+    }
+
+    public ObservableCollection<DisplayModeEntry> ToolsDisplayModes { get; } = new();
+    public IReadOnlyList<int> ToolsDpiPresets { get; } = new[] { 100, 125, 150, 175, 200 };
+    [ObservableProperty] private string _toolsDisplaySummary = "Click 'Load Display Modes' to enumerate native screen resolutions and Windows DPI scaling.";
+    [ObservableProperty] private DisplayModeEntry? _selectedToolsDisplayMode;
+    [ObservableProperty] private int _selectedToolsDpi = 100;
+
+    [RelayCommand]
+    private void LoadToolsDisplay()
+    {
+        var ov = _toolsSysHub.GetDisplayOverview();
+        ToolsDisplayModes.Clear();
+        foreach (var m in ov.SupportedModes) ToolsDisplayModes.Add(m);
+        SelectedToolsDisplayMode = ov.SupportedModes.FirstOrDefault(m => m.IsCurrent) ?? ov.SupportedModes.FirstOrDefault();
+        SelectedToolsDpi = ov.WindowsDpiPercent;
+        ToolsDisplaySummary = $"Active: {ov.CurrentMode.Label} | Windows DPI: {ov.WindowsDpiPercent}% | {ov.SupportedModes.Count} modes available.";
+    }
+
+    [RelayCommand]
+    private void ApplyToolsResolution()
+    {
+        if (SelectedToolsDisplayMode is null) { ToolsDisplaySummary = "Load and select a resolution first."; return; }
+        ToolsDisplaySummary = _toolsSysHub.SetScreenResolution(SelectedToolsDisplayMode.Width, SelectedToolsDisplayMode.Height, SelectedToolsDisplayMode.RefreshHz).Message;
+    }
+
+    [RelayCommand]
+    private void ApplyToolsDpi()
+    {
+        ToolsDisplaySummary = _toolsSysHub.SetWindowsDpiScalePercent(SelectedToolsDpi).Message;
+    }
+
     private void DisposeSuite()
     {
         try { _wallpaperTimer?.Stop(); _wallpaperTimer?.Dispose(); } catch { }
         try { _suiteCts?.Cancel(); _suiteCts?.Dispose(); } catch { }
+        try { _toolsSysHub.Dispose(); } catch { }
     }
 }

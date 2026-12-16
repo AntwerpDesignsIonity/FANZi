@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Fanzi.FanControl.Services;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,18 +16,72 @@ namespace Fanzi.FanControl.ViewModels;
 public sealed partial class NetworkManagerViewModel
 {
     private readonly NetworkAdvisorService _advisor = new();
+    private readonly SystemControlHubService _netSysHub = new();
 
-    // Sub-tab switcher: 0 = Traffic & NetLimiter, 1 = Network Advisor & Security
+    // Sub-tab switcher: 0 = Traffic & NetLimiter, 1 = Network Advisor & Security, 2 = Wi-Fi / BT / All Connections
+    public IReadOnlyList<string> NetworkSectionOptions { get; } = new[]
+    {
+        "Traffic & NetLimiter",
+        "Network Advisor & IP Changer",
+        "Wi-Fi, Bluetooth & All Connections"
+    };
+
     [ObservableProperty] private int _networkSectionIndex;
     public bool IsTrafficSection => NetworkSectionIndex == 0;
     public bool IsAdvisorSection => NetworkSectionIndex == 1;
+    public bool IsRadiosSection => NetworkSectionIndex == 2;
 
     partial void OnNetworkSectionIndexChanged(int value)
     {
         OnPropertyChanged(nameof(IsTrafficSection));
         OnPropertyChanged(nameof(IsAdvisorSection));
+        OnPropertyChanged(nameof(IsRadiosSection));
         if (value == 1 && AdvisorAdapters.Count == 0)
             RefreshAdvisorAdapters();
+        if (value == 2 && NetRadioConnections.Count == 0)
+            _ = ScanNetRadiosAsync();
+    }
+
+    public ObservableCollection<RadioConnectionEntry> NetRadioConnections { get; } = new();
+    [ObservableProperty] private string _netRadiosStatus = "Click 'Scan Connections' to inspect Wi-Fi, Bluetooth & Ethernet radios or toggle any switch below.";
+
+    [RelayCommand]
+    private async Task ScanNetRadiosAsync()
+    {
+        var items = await _netSysHub.GetConnectionStatesAsync(_cts.Token);
+        NetRadioConnections.Clear();
+        foreach (var item in items) NetRadioConnections.Add(item);
+        NetRadiosStatus = $"Detected {items.Count} wireless radios & adapters ({items.Count(i => i.IsEnabled)} active).";
+    }
+
+    [RelayCommand]
+    private async Task SetNetWifiAsync(string? onOff)
+    {
+        bool enable = !string.Equals(onOff, "off", StringComparison.OrdinalIgnoreCase);
+        var r = await _netSysHub.SetRadioKindStateAsync("WiFi", enable, _cts.Token);
+        NetRadiosStatus = r.Message;
+        ShowPopup("Wi-Fi Radio", enable ? "ON" : "OFF", r.Message);
+        await ScanNetRadiosAsync();
+    }
+
+    [RelayCommand]
+    private async Task SetNetBluetoothAsync(string? onOff)
+    {
+        bool enable = !string.Equals(onOff, "off", StringComparison.OrdinalIgnoreCase);
+        var r = await _netSysHub.SetRadioKindStateAsync("Bluetooth", enable, _cts.Token);
+        NetRadiosStatus = r.Message;
+        ShowPopup("Bluetooth Radio", enable ? "ON" : "OFF", r.Message);
+        await ScanNetRadiosAsync();
+    }
+
+    [RelayCommand]
+    private async Task SetNetAllConnectionsAsync(string? onOff)
+    {
+        bool enable = !string.Equals(onOff, "off", StringComparison.OrdinalIgnoreCase);
+        var r = await _netSysHub.SetAllConnectionsStateAsync(enable, _cts.Token);
+        NetRadiosStatus = r.Message;
+        ShowPopup("All Connections", enable ? "RESTORED" : "ALL OFF", r.Message);
+        await ScanNetRadiosAsync();
     }
 
     public ObservableCollection<AdapterIpConfig> AdvisorAdapters { get; } = new();

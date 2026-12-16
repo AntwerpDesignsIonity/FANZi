@@ -210,10 +210,11 @@ public sealed class OmniV60Tests
         Assert.Contains("pullout-sidebar", html);
         Assert.Contains("rgbPerimeterSpin", html);
         Assert.Contains("folder-tab", html);
+        Assert.Contains("tabDropdown", html);
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.3.1\"", json);
+        Assert.Contains("\"version\":\"6.3.2\"", json);
 
         string awakeJson = await http.GetStringAsync(server.BaseUrl + "api/sys/power-awake");
         Assert.Contains("\"ok\":true", awakeJson);
@@ -318,5 +319,9 @@ public sealed class OmniV60Tests
         vm.JumpToCoreTabCommand.Execute("5");
         Assert.Equal(5, jumpedTab);
         Assert.False(vm.IsSidebarOpen); // Auto-tucks when unpinned
+
+        Assert.True(vm.QuickJumpOptions.Count >= 15);
+        vm.SelectedQuickJump = vm.QuickJumpOptions.First(o => o.Target == "tab:6");
+        Assert.Equal(6, jumpedTab);
     }
 }

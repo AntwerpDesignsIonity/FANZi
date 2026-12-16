@@ -273,4 +273,71 @@ public partial class OmniSuiteViewModel
 
     [RelayCommand]
     private void OpenWindowsDisplayPanel() => SystemControlHubService.OpenWindowsDisplaySettings();
+
+    // ── 5. TOP BAR TAB & FUNCTION QUICK-JUMP DROPDOWN ────────────────────────
+    public sealed record QuickJumpItem(string Label, string Target)
+    {
+        public override string ToString() => Label;
+    }
+
+    public IReadOnlyList<QuickJumpItem> QuickJumpOptions { get; } = new QuickJumpItem[]
+    {
+        new("▾ Jump to Tab / Function...", ""),
+        new("Sleep, Hibernate & Stay-Awake", "omni:sleep-clipboard"),
+        new("Native Clipboard & Live Viewer", "omni:sleep-clipboard"),
+        new("Wi-Fi, Bluetooth & All Connections", "omni:radios-display"),
+        new("Screen Resolution & Viewport Scale", "omni:radios-display"),
+        new("Network Diagnostics & Wireshark .PCAP", "omni:net-pcap"),
+        new("Phone Battery Lab & Shizuku", "omni:phone-lab"),
+        new("Phone & Local Terminal", "omni:phone-terminal"),
+        new("Files, Safe Vault & Quick Share", "omni:vault-files"),
+        new("BLE & IoT GATT Debugger", "omni:ble-gatt"),
+        new("Strict Focus Lockout", "omni:focus-lockout"),
+        new("Antivirus, Spyware & Proxy Fix", "omni:antivirus-proxy"),
+        new("── Core Tabs ──", ""),
+        new("Dashboard (HUD & Thermal AI)", "tab:0"),
+        new("Fans & Smart Curves", "tab:1"),
+        new("Sensors & Thermal Heatmap", "tab:2"),
+        new("RGB Lighting Studio", "tab:3"),
+        new("Tasks & Process Manager", "tab:4"),
+        new("Network & NetLimiter", "tab:5"),
+        new("Power & Hibernation", "tab:6"),
+        new("System Cleaner", "tab:7"),
+        new("Tools & Maintenance Hub", "tab:8"),
+        new("Thermal Benchmark", "tab:9"),
+        new("Alerts & Telemetry Logs", "tab:10"),
+        new("Settings & Cloud Sync", "tab:11"),
+        new("── Tools Studios ──", ""),
+        new("Format Master (USB / ISO)", "studio:format-master"),
+        new("Folder-Tree (TreeSize)", "studio:folder-tree"),
+        new("7-Zip Multi-Archive Studio", "studio:7zip"),
+        new("OS Diagnostics & Auto-Fix", "studio:os-diagnostics"),
+        new("BIOS, UEFI & TPM Deck", "studio:bios"),
+        new("USB Port Debugger", "studio:usb-debug"),
+        new("Safe Mode Boot Manager", "studio:safe-mode"),
+        new("Live Gaming HUD", "studio:gaming-hud"),
+    };
+
+    [ObservableProperty] private QuickJumpItem? _selectedQuickJump;
+
+    partial void OnSelectedQuickJumpChanged(QuickJumpItem? value)
+    {
+        if (value == null || string.IsNullOrEmpty(value.Target)) return;
+        string target = value.Target;
+        if (target.StartsWith("omni:", StringComparison.Ordinal))
+        {
+            SelectFolder(target["omni:".Length..]);
+        }
+        else if (target.StartsWith("tab:", StringComparison.Ordinal) && int.TryParse(target["tab:".Length..], out int tabIdx))
+        {
+            ActiveFolder = "";
+            NavigateCoreTabCallback?.Invoke(tabIdx);
+        }
+        else if (target.StartsWith("studio:", StringComparison.Ordinal))
+        {
+            ActiveFolder = "";
+            OpenStudioCallback?.Invoke(target["studio:".Length..]);
+        }
+        SelectedQuickJump = QuickJumpOptions[0];
+    }
 }
