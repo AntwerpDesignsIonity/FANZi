@@ -49,7 +49,7 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
 
     public IReadOnlyList<string> SidebarFilterOptions { get; } = new[]
     {
-        "All Sections", "Network & RF", "Mobile & Hardware", "Storage & Vault", "Security & OS"
+        "All Sections", "Network & RF", "Mobile & Hardware", "Storage & Vault", "Security & OS", "System & Display"
     };
 
     [ObservableProperty] private string _selectedSidebarFilter = "All Sections";
@@ -74,6 +74,7 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ShowMobileGroup));
         OnPropertyChanged(nameof(ShowStorageGroup));
         OnPropertyChanged(nameof(ShowSecurityGroup));
+        OnPropertyChanged(nameof(ShowSystemGroup));
     }
 
     partial void OnIsNetGroupExpandedChanged(bool value) => OnPropertyChanged(nameof(NetGroupChevron));
@@ -123,6 +124,7 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
                     {
                         var proxy = _net.GetProxyDnsStatus();
                         _sec.EnforceTick();
+                        _sysHub.PollClipboardSnapshot();
                         string lockLabel = _sec.IsLockoutActive ? "LOCKOUT ACTIVE" : "Unlocked";
                         string proxyLabel = proxy.SuspiciousProxyDetected ? "PROXY ALERT" : "Proxy Clean";
                         string adbLabel = _phone.IsAdbAvailable ? "ADB Ready" : "ADB Standby";
@@ -158,6 +160,8 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
         "ble-gatt" => "RELATION: Sensors & USB Debug  <->  BLE 5.x GATT  <->  IoT Hardware",
         "focus-lockout" => "RELATION: Alerts & Settings  <->  Process Enforcement  <->  Schedule",
         "antivirus-proxy" => "RELATION: Alerts & Network  <->  Threat Repo  <->  Proxy / Hosts Guard",
+        "sleep-clipboard" => "RELATION: Power & Tasks  <->  Stay-Awake Detector  <->  Native Clipboard",
+        "radios-display" => "RELATION: Network & Settings  <->  Wi-Fi/BT Radios  <->  Resolution & Scale",
         _ => "RELATION: Unified Core Workspace  <->  Automated Studio Engine"
     };
 
@@ -171,6 +175,8 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsBleGattFolder));
         OnPropertyChanged(nameof(IsFocusLockoutFolder));
         OnPropertyChanged(nameof(IsAntivirusFolder));
+        OnPropertyChanged(nameof(IsSleepClipboardFolder));
+        OnPropertyChanged(nameof(IsRadiosDisplayFolder));
         OnPropertyChanged(nameof(ActiveRelationBreadcrumb));
     }
 
@@ -780,6 +786,7 @@ public partial class OmniSuiteViewModel : ViewModelBase, IDisposable
         _disposed = true;
         try { _autoCts.Cancel(); } catch { }
         try { _autoCts.Dispose(); } catch { }
+        _sysHub.Dispose();
         _vault.Dispose();
     }
 }

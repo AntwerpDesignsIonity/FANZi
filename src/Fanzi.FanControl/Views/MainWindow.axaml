@@ -344,9 +344,14 @@
                     </Grid>
                 </Border>
 
-                <!-- ── TAB CONTROL + OMNI v6.0 3D FOLDER WORKSPACE OVERLAY ────── -->
-                <views:OmniSuiteView Grid.Row="2" DataContext="{Binding OmniVm}" IsVisible="{Binding IsOmniActive}" Margin="0,33,0,0" ZIndex="25"/>
-                <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
+                <!-- ── TAB CONTROL + OMNI v6.3 3D FOLDER WORKSPACE OVERLAY (With Live Viewport Scale) ────── -->
+                <LayoutTransformControl Grid.Row="2">
+                    <LayoutTransformControl.LayoutTransform>
+                        <ScaleTransform ScaleX="{Binding OmniVm.FanziViewportScale}" ScaleY="{Binding OmniVm.FanziViewportScale}"/>
+                    </LayoutTransformControl.LayoutTransform>
+                    <Panel>
+                        <views:OmniSuiteView DataContext="{Binding OmniVm}" IsVisible="{Binding IsOmniActive}" Margin="0,33,0,0" ZIndex="25"/>
+                        <TabControl SelectedIndex="{Binding SelectedTabIndex}">
 
                     <!-- ══ TAB: DASHBOARD ═══════════════════════════ -->
                     <TabItem Header="Dashboard"
@@ -1962,6 +1967,8 @@
                     </TabItem>
 
                 </TabControl>
+                    </Panel>
+                </LayoutTransformControl>
 
                 </Grid> <!-- End left content -->
 
@@ -2432,6 +2439,40 @@
                                             <TextBlock Grid.Column="0" Text="LOCK" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC6" VerticalAlignment="Center"/>
                                             <Slider Grid.Column="1" Minimum="5" Maximum="240" Value="{Binding OmniVm.LockoutDurationMinutes, Mode=TwoWay}" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Text="{Binding OmniVm.LockoutDurationLabel}" FontSize="10" FontWeight="Bold" Foreground="#C8DCF4" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- GROUP 5: SYSTEM, CLIPBOARD, RADIOS & DISPLAY (v6.3.0) -->
+                            <StackPanel Spacing="4" IsVisible="{Binding OmniVm.ShowSystemGroup}">
+                                <Button Command="{Binding OmniVm.ToggleSystemGroupCommand}" Classes="sidebar-group-hdr">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                        <Image Grid.Column="0" Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="— 05 · SYSTEM, CLIPBOARD &amp; DISPLAY" VerticalAlignment="Center" Foreground="#FFB23E"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding OmniVm.SystemGroupChevron}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <StackPanel Spacing="3" IsVisible="{Binding OmniVm.IsSystemGroupExpanded}" Margin="4,0,0,0">
+                                    <Button Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="sleep-clipboard" Classes="sidebar-nav-item" Classes.active="{Binding OmniVm.IsSleepClipboardFolder}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                            <Image Grid.Column="0" Source="/Assets/Icons/ionity-power.png" Width="13" Height="13"/>
+                                            <TextBlock Grid.Column="1" Text="Sleep · Stay-Awake · Clipboard" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="CLIP" FontSize="9" Foreground="#6A8DB8" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Button>
+                                    <Button Command="{Binding OmniVm.SelectFolderCommand}" CommandParameter="radios-display" Classes="sidebar-nav-item" Classes.active="{Binding OmniVm.IsRadiosDisplayFolder}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                            <Image Grid.Column="0" Source="/Assets/Icons/ionity-network.png" Width="13" Height="13"/>
+                                            <TextBlock Grid.Column="1" Text="Wi-Fi · BT · All · Resolution" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="DISP" FontSize="9" Foreground="#6A8DB8" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Button>
+                                    <Border Background="#091325" BorderBrush="#192F54" BorderThickness="1" CornerRadius="4" Padding="7,5">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
+                                            <TextBlock Grid.Column="0" Text="ZOOM" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC6" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" Minimum="0.80" Maximum="1.35" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding OmniVm.FanziViewportScale, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding OmniVm.FanziViewportScaleLabel}" FontSize="10" FontWeight="Bold" Foreground="#C8DCF4" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>

@@ -424,6 +424,216 @@
                     </Border>
                 </StackPanel>
 
+                <!-- ══════════ 8. SLEEP · HIBERNATE · STAY-AWAKE DETECTOR · NATIVE CLIPBOARD VIEWER ══════════ -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsSleepClipboardFolder}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                        <Image Grid.Column="0" Source="/Assets/Icons/ionity-power.png" Width="20" Height="20" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="SLEEP / HIBERNATE TIMERS · STAY-AWAKE DETECTOR · NATIVE CLIPBOARD VIEWER" FontSize="14" FontWeight="Black" Foreground="#EEF2FB"/>
+                            <TextBlock Text="RELATIONS: Linked to Power Tab, Task Manager Wake Blockers &amp; Automated Clipboard History" Classes="muted" FontSize="10.5"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Related: Power Tab" Command="{Binding JumpToCoreTabCommand}" CommandParameter="6" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                        <Button Grid.Column="3" Content="Close Workspace" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <!-- Left: Sleep/Hibernate AC+DC Timers, Countdown & Stay-Awake Detector -->
+                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="— 01 · SLEEP, HIBERNATE &amp; STAY-AWAKE ENGINE (0 = OFF / NEVER)" Classes="label-caps"/>
+                                <Grid ColumnDefinitions="*,68,68" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="5">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="TIMER TARGET" FontSize="9.5" FontWeight="Bold" Foreground="#84A2C4"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="AC (min)" FontSize="9.5" FontWeight="Bold" Foreground="#9FD8FF"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="DC (min)" FontSize="9.5" FontWeight="Bold" Foreground="#9FD8FF"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Display Off Timeout" FontSize="11" Foreground="#EEF2FB" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SleepDisplayAcMin, Mode=TwoWay}" FontSize="11"/>
+                                    <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding SleepDisplayDcMin, Mode=TwoWay}" FontSize="11"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="System Sleep Timeout" FontSize="11" Foreground="#EEF2FB" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SleepSystemAcMin, Mode=TwoWay}" FontSize="11"/>
+                                    <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding SleepSystemDcMin, Mode=TwoWay}" FontSize="11"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Hibernate Timeout" FontSize="11" Foreground="#EEF2FB" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding HibernateAcMin, Mode=TwoWay}" FontSize="11"/>
+                                    <TextBox Grid.Row="3" Grid.Column="2" Text="{Binding HibernateDcMin, Mode=TwoWay}" FontSize="11"/>
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Apply AC+DC Timers" Command="{Binding ApplyAllSleepTimersCommand}" Classes="primary" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                    <Button Content="Turn All Timers Off (Never)" Command="{Binding DisableAllSleepTimersCommand}" Classes="ghost" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                </WrapPanel>
+
+                                <Border Background="#0A0E18" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,7">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="FANZi STAY-AWAKE LOCK &amp; COUNTDOWN TIMER" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <CheckBox Content="Keep System Awake" IsChecked="{Binding FanziStayAwakeSystem, Mode=TwoWay}" FontSize="11"/>
+                                            <CheckBox Content="Keep Display Awake" IsChecked="{Binding FanziStayAwakeDisplay, Mode=TwoWay}" FontSize="11"/>
+                                            <Button Content="Apply Lock" Command="{Binding ApplyFanziStayAwakeCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                        </StackPanel>
+                                        <Grid ColumnDefinitions="105,*,Auto,Auto,Auto" ColumnSpacing="6">
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding ScheduledPowerActions}" SelectedItem="{Binding SelectedCountdownAction, Mode=TwoWay}" FontSize="10.5"/>
+                                            <Slider Grid.Column="1" Minimum="1" Maximum="240" Value="{Binding CountdownMinutes, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding CountdownMinutesLabel}" FontSize="10.5" FontWeight="Bold" Foreground="#EEF2FB" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3" Content="Start" Command="{Binding StartPowerCountdownCommand}" Classes="primary" Padding="8,3" FontSize="10.5"/>
+                                            <Button Grid.Column="4" Content="Cancel" Command="{Binding CancelPowerCountdownCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0" Text="{Binding OverrideProcessName, Mode=TwoWay}" Watermark="Process to allow sleep (e.g. chrome.exe)"/>
+                                    <Button Grid.Column="1" Content="Scan Stay-Awake Apps" Command="{Binding ScanStayAwakeProcessesCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="Add Override" Command="{Binding OverrideStayAwakeProcessCommand}" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBlock Text="{Binding SleepHubStatus}" FontSize="10.5" Foreground="#9FD8FF" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding StayAwakeBlockers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:StayAwakeBlockerEntry">
+                                            <Border Background="#0C1322" BorderBrush="#233C68" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="11.5" Foreground="#EEF2FB"/>
+                                                    <TextBlock Text="{Binding Detail}" FontSize="10.5" Foreground="#9BB8DC" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Native FANZi Clipboard & Live Viewer -->
+                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="— 02 · NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding ClipboardFormatBadge}" FontSize="10" Foreground="#9FD8FF"/></Border>
+                                    <Button Grid.Column="2" Content="Refresh Viewer" Command="{Binding RefreshClipboardViewerCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBox Text="{Binding ClipboardLivePreview}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" MaxHeight="140" FontFamily="Consolas" FontSize="11"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+                                    <TextBox Grid.Column="0" Text="{Binding ClipboardCustomInput, Mode=TwoWay}" Watermark="Type or paste custom snippet for FANZi Clipboard..."/>
+                                    <Button Grid.Column="1" Content="Copy" Command="{Binding SaveCustomClipCommand}" CommandParameter="copy" Classes="primary" Padding="8,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="Pin" Command="{Binding SaveCustomClipCommand}" CommandParameter="pin" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                    <Button Grid.Column="3" Content="Wipe All" Command="{Binding ClearAllClipboardCommand}" Classes="danger" Padding="8,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBlock Text="{Binding ClipboardStatusText}" FontSize="10.5" Foreground="#9FD8FF" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding ClipboardHistory}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:ClipboardHistoryEntry">
+                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding Preview}" FontSize="11" FontWeight="SemiBold" Foreground="#EEF2FB" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding CapturedAt}" FontSize="9.5" Foreground="#84A2C4"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="Copy" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).CopyClipBackCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="7,2" FontSize="10"/>
+                                                    <Button Grid.Column="2" Content="Pin" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).TogglePinClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="7,2" FontSize="10"/>
+                                                    <Button Grid.Column="3" Content="Del" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).DeleteClipEntryCommand}" CommandParameter="{Binding Id}" Classes="danger" Padding="7,2" FontSize="10"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ══════════ 9. WI-FI / BLUETOOTH / ALL CONNECTIONS + DISPLAY RESOLUTION & VIEWPORT SCALE ══════════ -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsRadiosDisplayFolder}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                        <Image Grid.Column="0" Source="/Assets/Icons/ionity-network.png" Width="20" Height="20" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="WI-FI · BLUETOOTH · ALL CONNECTIONS · SCREEN RESOLUTION &amp; VIEWPORT SCALING" FontSize="14" FontWeight="Black" Foreground="#EEF2FB"/>
+                            <TextBlock Text="RELATIONS: Master Wireless Radios, Network Adapters, Live Monitor Modes &amp; Windows DPI Scale" Classes="muted" FontSize="10.5"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="Related: Network Tab" Command="{Binding JumpToCoreTabCommand}" CommandParameter="5" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                        <Button Grid.Column="3" Content="Close Workspace" Command="{Binding SelectFolderCommand}" CommandParameter="" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <!-- Left: Master Radio & Adapter Switches -->
+                        <Border Grid.Column="0" Classes="card" CornerRadius="5" Padding="12,10">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="— 01 · WI-FI, BLUETOOTH &amp; ALL CONNECTIONS SWITCHBOARD" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Scan Connections" Command="{Binding ScanRadioConnectionsCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                </Grid>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Wi-Fi ON" Command="{Binding ToggleWifiRadioCommand}" CommandParameter="on" Classes="primary" Padding="9,4" Margin="0,0,5,5" FontSize="10.5"/>
+                                    <Button Content="Wi-Fi OFF" Command="{Binding ToggleWifiRadioCommand}" CommandParameter="off" Classes="ghost" Padding="9,4" Margin="0,0,8,5" FontSize="10.5"/>
+                                    <Button Content="Bluetooth ON" Command="{Binding ToggleBluetoothRadioCommand}" CommandParameter="on" Classes="primary" Padding="9,4" Margin="0,0,5,5" FontSize="10.5"/>
+                                    <Button Content="Bluetooth OFF" Command="{Binding ToggleBluetoothRadioCommand}" CommandParameter="off" Classes="ghost" Padding="9,4" Margin="0,0,8,5" FontSize="10.5"/>
+                                    <Button Content="ALL Connections OFF" Command="{Binding ToggleAllConnectionsCommand}" CommandParameter="off" Classes="danger" Padding="9,4" Margin="0,0,5,5" FontSize="10.5"/>
+                                    <Button Content="Restore ALL ON" Command="{Binding ToggleAllConnectionsCommand}" CommandParameter="on" Classes="ghost" Padding="9,4" Margin="0,0,5,5" FontSize="10.5"/>
+                                </WrapPanel>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                                    <TextBox Grid.Column="0" Text="{Binding SelectedAdapterName, Mode=TwoWay}" Watermark="Adapter name (e.g. Ethernet or Wi-Fi)"/>
+                                    <Button Grid.Column="1" Content="Enable" Command="{Binding ToggleSelectedAdapterCommand}" CommandParameter="on" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="Disable" Command="{Binding ToggleSelectedAdapterCommand}" CommandParameter="off" Classes="danger" Padding="8,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBlock Text="{Binding RadiosStatusText}" FontSize="10.5" Foreground="#9FD8FF" TextWrapping="Wrap"/>
+                                <ItemsControl ItemsSource="{Binding RadioConnections}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="svc:RadioConnectionEntry">
+                                            <Border Background="#0B1322" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="11" Foreground="#EEF2FB" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="#9FD8FF"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding State}" FontSize="10" FontWeight="Bold" Foreground="#2BE5A0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Screen Resolution Changer & Windows Viewport Scaling -->
+                        <Border Grid.Column="1" Classes="card" CornerRadius="5" Padding="12,10">
+                            <StackPanel Spacing="9">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="— 02 · SCREEN RESOLUTION &amp; VIEWPORT SCALING" Classes="label-caps" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Load Modes" Command="{Binding LoadDisplayModesCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="Win Display" Command="{Binding OpenWindowsDisplayPanelCommand}" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                </Grid>
+                                <TextBlock Text="{Binding CurrentDisplaySummary}" FontSize="11" Foreground="#9FD8FF" TextWrapping="Wrap"/>
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding SupportedDisplayModes}" SelectedItem="{Binding SelectedDisplayMode, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="svc:DisplayModeEntry">
+                                                <TextBlock Text="{Binding Label}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" Content="Apply Resolution" Command="{Binding ApplySelectedResolutionCommand}" Classes="primary" Padding="10,4" FontSize="11"/>
+                                </Grid>
+
+                                <Border Background="#0A0F1A" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="9,8">
+                                    <StackPanel Spacing="7">
+                                        <TextBlock Text="LIVE FANZi VIEWPORT SCALE (INSTANT ZOOM)" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                            <TextBlock Grid.Column="0" Text="VIEWPORT" FontSize="9.5" FontWeight="Bold" Foreground="#84A2C4" VerticalAlignment="Center"/>
+                                            <Slider Grid.Column="1" Minimum="0.80" Maximum="1.35" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding FanziViewportScale, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding FanziViewportScaleLabel}" FontSize="11" FontWeight="Bold" Foreground="#EEF2FB" Width="40" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3" Content="Reset 100%" Command="{Binding ResetViewportScaleCommand}" Classes="ghost" Padding="8,3" FontSize="10"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="#0A0F1A" BorderBrush="#1E355E" BorderThickness="1" CornerRadius="4" Padding="9,8">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="WINDOWS OS DISPLAY DPI SCALE (%)" FontSize="9.5" FontWeight="Black" Foreground="#FFB23E"/>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <ComboBox Grid.Column="0" ItemsSource="{Binding WindowsDpiPresets}" SelectedItem="{Binding SelectedWindowsDpi, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11"/>
+                                            <Button Grid.Column="1" Content="Apply Windows DPI %" Command="{Binding ApplyWindowsDpiScaleCommand}" Classes="primary" Padding="10,4" FontSize="10.5"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
             </StackPanel>
         </ScrollViewer>
     </Border>

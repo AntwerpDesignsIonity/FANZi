@@ -12,11 +12,13 @@ namespace Fanzi.FanControl.ViewModels;
 public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
 {
     private readonly PowerMonitorService _service = new();
+    private readonly SystemControlHubService _sysHub = new();
     private readonly System.Timers.Timer _timer;
     private readonly CancellationTokenSource _cts = new();
 
     public ObservableCollection<ComponentPower> Components { get; } = new();
     public ObservableCollection<DriveInfoStats> Drives { get; } = new();
+    public ObservableCollection<StayAwakeBlockerEntry> StayAwakeBlockers { get; } = new();
 
     [ObservableProperty] private string _totalSystemWatts = "—";
     [ObservableProperty] private string _totalComponentWatts = "—";
@@ -29,6 +31,9 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private int _displayTimeoutMin = 10;
     [ObservableProperty] private int _sleepTimeoutMin = 30;
     [ObservableProperty] private int _hibernateTimeoutMin = 0;
+    [ObservableProperty] private bool _fanziStayAwakeActive;
+    [ObservableProperty] private int _scheduledSleepMinutes = 30;
+    [ObservableProperty] private string _stayAwakeStatus = "Click 'Detect Stay-Awake Processes' to find apps or drivers preventing Sleep/Hibernate.";
     [ObservableProperty] private string _ecoStatus = "Pick a Power Saving mode, manage Hibernation, or tune sleep timers.";
 
     // Sleek Obsidian Studio Glass feedback popup
@@ -220,6 +225,39 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
         LastUpdated = $"Live · {DateTime.Now:HH:mm:ss}";
     }
 
+    [RelayCommand]
+    private void ToggleFanziStayAwake()
+    {
+        FanziStayAwakeActive = !FanziStayAwakeActive;
+        var r = _sysHub.SetFanziStayAwake(FanziStayAwakeActive, FanziStayAwakeActive);
+        StayAwakeStatus = r.Message;
+        ShowPopup("Stay-Awake Lock", FanziStayAwakeActive ? "ACTIVE" : "OFF", r.Message);
+    }
+
+    [RelayCommand]
+    private void ScheduleSleepCountdown(string? mode)
+    {
+        var r = _sysHub.SchedulePowerAction(mode ?? "Sleep", ScheduledSleepMinutes);
+        StayAwakeStatus = r.Message;
+        ShowPopup("Countdown Timer", $"{ScheduledSleepMinutes}m", r.Message);
+    }
+
+    [RelayCommand]
+    private void CancelSleepCountdown()
+    {
+        StayAwakeStatus = _sysHub.CancelScheduledPowerAction().Message;
+    }
+
+    [RelayCommand]
+    private async Task DetectStayAwakeProcessesAsync()
+    {
+        StayAwakeStatus = "Scanning powercfg /requests & active stay-awake processes...";
+        var found = await _sysHub.DetectStayAwakeProcessesAsync();
+        StayAwakeBlockers.Clear();
+        foreach (var b in found) StayAwakeBlockers.Add(b);
+        StayAwakeStatus = $"Detected {found.Count} stay-awake entry(s) at {DateTime.Now:HH:mm:ss}.";
+    }
+
     public void Dispose()
     {
         _popupCts?.Cancel();
@@ -229,6 +267,7 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
         _timer.Dispose();
         _cts.Cancel();
         _cts.Dispose();
+        _sysHub.Dispose();
         _service.Dispose();
     }
 }

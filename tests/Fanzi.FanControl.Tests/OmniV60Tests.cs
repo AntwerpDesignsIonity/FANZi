@@ -213,7 +213,73 @@ public sealed class OmniV60Tests
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.2.0\"", json);
+        Assert.Contains("\"version\":\"6.3.0\"", json);
+
+        string awakeJson = await http.GetStringAsync(server.BaseUrl + "api/sys/power-awake");
+        Assert.Contains("\"ok\":true", awakeJson);
+        string clipJson = await http.GetStringAsync(server.BaseUrl + "api/sys/clipboard");
+        Assert.Contains("\"ok\":true", clipJson);
+        string radioJson = await http.GetStringAsync(server.BaseUrl + "api/sys/radios");
+        Assert.Contains("\"ok\":true", radioJson);
+        string dispJson = await http.GetStringAsync(server.BaseUrl + "api/sys/display");
+        Assert.Contains("\"ok\":true", dispJson);
+    }
+
+    [Fact]
+    public void SystemControlHub_PowerCfgParser_ClipboardHistory_DisplayModes_AndViewportScale_Work()
+    {
+        const string samplePowerCfg = """
+            DISPLAY:
+            [PROCESS] \Device\HarddiskVolume3\Program Files\VideoLAN\VLC\vlc.exe
+            Playing video.
+
+            SYSTEM:
+            [PROCESS] \Device\HarddiskVolume3\Program Files\PowerToys\PowerToys.Awake.exe
+            Awake mode active.
+
+            AWAYMODE:
+            None.
+            """;
+        var parsed = SystemControlHubService.ParsePowerCfgRequests(samplePowerCfg);
+        Assert.Equal(2, parsed.Count);
+        Assert.Contains(parsed, p => p.Category == "DISPLAY" && p.Name == "vlc.exe");
+        Assert.Contains(parsed, p => p.Category == "SYSTEM" && p.Name == "PowerToys.Awake.exe");
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "fanzi_v63_clip_" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            using var hub = new SystemControlHubService(tempDir);
+            var s1 = hub.AddCustomClip("Ionity Clip Alpha", copyToSystem: false, pin: true);
+            Assert.Single(s1.History);
+            Assert.True(s1.History[0].IsPinned);
+
+            // Deduplicates consecutive identical clip
+            var s2 = hub.AddCustomClip("Ionity Clip Alpha", copyToSystem: false, pin: false);
+            Assert.Single(s2.History);
+
+            var s3 = hub.AddCustomClip("Ionity Clip Beta", copyToSystem: false, pin: false);
+            Assert.Equal(2, s3.History.Count);
+
+            hub.ClearSystemAndHistoryClipboard(clearHistory: true);
+            // Pinned entry survives clear
+            var afterClear = hub.PollClipboardSnapshot();
+            Assert.Contains(afterClear.History, h => h.IsPinned && h.FullText == "Ionity Clip Alpha");
+
+            var display = hub.GetDisplayOverview();
+            Assert.True(display.CurrentMode.Width >= 800);
+            Assert.True(display.CurrentMode.Height >= 600);
+            Assert.NotEmpty(display.SupportedModes);
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+
+        using var vm = new Fanzi.FanControl.ViewModels.OmniSuiteViewModel();
+        vm.FanziViewportScale = 2.5;
+        Assert.Equal(1.35, vm.FanziViewportScale);
+        vm.FanziViewportScale = 0.2;
+        Assert.Equal(0.80, vm.FanziViewportScale);
     }
 
     [Fact]

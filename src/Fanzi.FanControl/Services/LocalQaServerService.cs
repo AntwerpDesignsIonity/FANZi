@@ -25,6 +25,7 @@ public sealed class LocalQaServerService : IDisposable
     private readonly VaultFileShareService _vault = new();
     private readonly BleGattDebuggerService _ble = new();
     private readonly FocusLockoutAntivirusService _sec = new();
+    private readonly SystemControlHubService _sysHub = new();
 
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
@@ -70,6 +71,7 @@ public sealed class LocalQaServerService : IDisposable
     public void Dispose()
     {
         Stop();
+        _sysHub.Dispose();
         _vault.Dispose();
     }
 
@@ -328,6 +330,117 @@ public sealed class LocalQaServerService : IDisposable
                 var fx = _sec.QuarantineAndFixAll(scanNow.Findings);
                 return new { ok = true, fixedCount = fx.FixedCount, message = fx.Message };
 
+            // ── v6.3.0 SLEEP / HIBERNATE / STAY-AWAKE DETECTOR ──
+            case "/api/sys/power-awake":
+                return new
+                {
+                    ok = true,
+                    scheduled = _sysHub.GetScheduledPowerStatus(),
+                    hibernation = PowerMonitorService.GetHibernationState(),
+                    blockers = await _sysHub.DetectStayAwakeProcessesAsync(ct)
+                };
+            case "/api/sys/power-action":
+                string pAct = Str("action", "");
+                if (pAct == "set-timers")
+                {
+                    var r = _sysHub.SetPowerTimers(Int("displayAc", 10), Int("sleepAc", 30), Int("hibAc", 60),
+                                                   Int("displayDc", 5), Int("sleepDc", 15), Int("hibDc", 30));
+                    return new { ok = r.Ok, message = r.Message };
+                }
+                if (pAct == "disable-timers")
+                {
+                    var r = _sysHub.DisableAllSleepAndHibernateTimers();
+                    return new { ok = r.Ok, message = r.Message };
+                }
+                if (pAct == "stay-awake")
+                {
+                    var r = _sysHub.SetFanziStayAwake(Bool("system", true), Bool("display", true));
+                    return new { ok = r.Ok, message = r.Message, scheduled = _sysHub.GetScheduledPowerStatus() };
+                }
+                if (pAct == "countdown")
+                {
+                    var r = _sysHub.SchedulePowerAction(Str("mode", "Sleep"), Int("minutes", 30));
+                    return new { ok = r.Ok, message = r.Message, scheduled = r.Status };
+                }
+                if (pAct == "cancel-countdown")
+                {
+                    var r = _sysHub.CancelScheduledPowerAction();
+                    return new { ok = r.Ok, message = r.Message, scheduled = _sysHub.GetScheduledPowerStatus() };
+                }
+                if (pAct == "override")
+                {
+                    var r = _sysHub.AddPowerRequestOverride(Str("process", ""));
+                    return new { ok = r.Ok, message = r.Message };
+                }
+                return new { ok = false, message = "Unknown power action." };
+
+            // ── v6.3.0 NATIVE FANZi CLIPBOARD & LIVE VIEWER ──
+            case "/api/sys/clipboard":
+                if (method == "POST")
+                {
+                    string cAct = Str("action", "poll");
+                    if (cAct == "copy" || cAct == "pin")
+                        return new { ok = true, clipboard = _sysHub.AddCustomClip(Str("text", ""), true, cAct == "pin") };
+                    if (cAct == "restore")
+                    {
+                        var r = _sysHub.RestoreClipToWindows(Str("id", ""));
+                        return new { ok = r.Ok, message = r.Message, clipboard = _sysHub.PollClipboardSnapshot() };
+                    }
+                    if (cAct == "clear")
+                    {
+                        var r = _sysHub.ClearSystemAndHistoryClipboard(true);
+                        return new { ok = r.Ok, message = r.Message, clipboard = _sysHub.PollClipboardSnapshot() };
+                    }
+                }
+                return new { ok = true, clipboard = _sysHub.PollClipboardSnapshot() };
+
+            // ── v6.3.0 WI-FI / BLUETOOTH / ALL CONNECTIONS ──
+            case "/api/sys/radios":
+                if (method == "POST")
+                {
+                    string rKind = Str("kind", "");
+                    bool enable = Bool("enable", true);
+                    if (rKind == "wifi")
+                    {
+                        var r = await _sysHub.SetRadioKindStateAsync("WiFi", enable, ct);
+                        return new { ok = r.Ok, message = r.Message, connections = await _sysHub.GetConnectionStatesAsync(ct) };
+                    }
+                    if (rKind == "bluetooth")
+                    {
+                        var r = await _sysHub.SetRadioKindStateAsync("Bluetooth", enable, ct);
+                        return new { ok = r.Ok, message = r.Message, connections = await _sysHub.GetConnectionStatesAsync(ct) };
+                    }
+                    if (rKind == "all")
+                    {
+                        var r = await _sysHub.SetAllConnectionsStateAsync(enable, ct);
+                        return new { ok = r.Ok, message = r.Message, connections = await _sysHub.GetConnectionStatesAsync(ct) };
+                    }
+                    if (rKind == "adapter")
+                    {
+                        var r = await _sysHub.SetAdapterStateAsync(Str("name", ""), enable);
+                        return new { ok = r.Ok, message = r.Message, connections = await _sysHub.GetConnectionStatesAsync(ct) };
+                    }
+                }
+                return new { ok = true, connections = await _sysHub.GetConnectionStatesAsync(ct) };
+
+            // ── v6.3.0 SCREEN RESOLUTION & WINDOWS VIEWPORT SCALING ──
+            case "/api/sys/display":
+                if (method == "POST")
+                {
+                    string dAct = Str("action", "");
+                    if (dAct == "resolution")
+                    {
+                        var r = _sysHub.SetScreenResolution(Int("width", 1920), Int("height", 1080), Int("hz", 60));
+                        return new { ok = r.Ok, message = r.Message, display = _sysHub.GetDisplayOverview() };
+                    }
+                    if (dAct == "dpi")
+                    {
+                        var r = _sysHub.SetWindowsDpiScalePercent(Int("percent", 100));
+                        return new { ok = r.Ok, message = r.Message, display = _sysHub.GetDisplayOverview() };
+                    }
+                }
+                return new { ok = true, display = _sysHub.GetDisplayOverview() };
+
             default:
                 return new { ok = false, error = $"Unknown endpoint: {path}" };
         }
@@ -408,7 +521,7 @@ public sealed class LocalQaServerService : IDisposable
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>FANZi IO-nity v6.2.0 — Ionity Global (www.ionity.co.za) Native-AI Studio</title>
+<title>FANZi IO-nity v6.3.0 — Ionity Global (www.ionity.co.za) Native-AI Studio</title>
 <style>
 @property --rgb-angle{
   syntax:'<angle>';
@@ -539,8 +652,8 @@ body{
 .folder-deck{display:flex; align-items:flex-end; flex-wrap:wrap; gap:3px; padding:4px 4px 0}
 .folder-tab{
   position:relative; cursor:pointer; user-select:none; border:none; outline:none;
-  display:inline-flex; align-items:center; gap:6px;
-  padding:8px 11px 7px 10px; font-weight:700; font-size:11.2px; color:#88aed6;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:7px 8px 6px 8px; font-weight:700; font-size:10.5px; color:#88aed6;
   background:linear-gradient(180deg,#11203d 0%,#0a1429 100%);
   border-top:1.5px solid #254070; border-left:1px solid #203761; border-right:1px solid #1b3056;
   border-radius:4px 7px 0 0;
@@ -548,7 +661,7 @@ body{
 }
 .folder-tab:hover{color:#e8f2ff; transform:translateY(1px); border-top-color:#38bdf8}
 .folder-tab.active{
-  color:#ffffff; z-index:20; padding:10px 13px 9px 12px; transform:translateY(0);
+  color:#ffffff; z-index:20; padding:9px 10px 8px 9px; transform:translateY(0);
   background:linear-gradient(180deg,#1d3d73 0%,#0f2245 55%,#0b1730 100%);
   border-top:2.5px solid var(--cyan); border-left:1px solid #38bdf8; border-right:1px solid #a855f7;
   box-shadow:0 -5px 16px rgba(0,245,255,.24), inset 0 1px 0 rgba(255,255,255,.35);
@@ -611,7 +724,7 @@ pre.out{
           <svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M12 22V12"/><path d="M20 7l-8 5-8-5"/></svg>
         </div>
         <div>
-          <h1>FANZi IO-nity v6.2.0 — IONITY GLOBAL NATIVE-AI STUDIO</h1>
+          <h1>FANZi IO-nity v6.3.0 — IONITY GLOBAL NATIVE-AI STUDIO</h1>
           <small>AUTOMATED ECOSYSTEMS DESIGNS INTELLIGENCE ◆ AI-NATIVE, NOT AI-ATTACHED ◆ CENTURION, SOUTH AFRICA</small>
         </div>
       </div>
@@ -642,8 +755,11 @@ pre.out{
         <input type="range" id="autoCadenceSlider" min="5" max="120" value="20" style="width:74px" oninput="updateCadenceLabel()"/>
         <strong id="autoCadenceLbl" style="width:30px;color:#e8f2ff">20s</strong>
         <span style="margin-left:4px">EDGE RGB</span>
-        <input type="range" id="rgbSpeedSlider" min="0" max="10" step="1" value="6" style="width:74px" oninput="updateRgbSpeed(this.value)"/>
-        <strong id="rgbSpeedLbl" style="width:34px;color:#e8f2ff">4.0s</strong>
+        <input type="range" id="rgbSpeedSlider" min="0" max="10" step="1" value="6" style="width:66px" oninput="updateRgbSpeed(this.value)"/>
+        <strong id="rgbSpeedLbl" style="width:32px;color:#e8f2ff">4.0s</strong>
+        <span style="margin-left:4px">SCALE</span>
+        <input type="range" id="zoomSlider" min="80" max="135" step="5" value="100" style="width:66px" oninput="updateViewportScale(this.value)"/>
+        <strong id="zoomLbl" style="width:36px;color:#e8f2ff">100%</strong>
       </div>
     </div>
 
@@ -667,6 +783,7 @@ pre.out{
               <option value="mobile">Mobile &amp; Hardware</option>
               <option value="storage">Storage &amp; Vault</option>
               <option value="sec">Security &amp; OS</option>
+              <option value="sys">System, Clipboard &amp; Display</option>
             </select>
           </div>
         </div>
@@ -744,6 +861,18 @@ pre.out{
             </div>
           </div>
         </div>
+
+        <!-- GROUP 5: SYSTEM, CLIPBOARD, RADIOS & DISPLAY (v6.3.0) -->
+        <div class="sb-group sb-hide" data-group="sys">
+          <button class="sb-group-hdr" onclick="toggleGroup('grp-sys', this)">
+            <span style="display:flex;align-items:center;gap:6px;color:#FFB23E"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg> — 05 · SYSTEM &amp; DISPLAY</span>
+            <span>▾</span>
+          </button>
+          <div class="sb-items" id="grp-sys">
+            <button class="sb-item" data-tab="clip" onclick="openTab('clip')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>Sleep · Awake · Clipboard</span><span class="sb-badge">CLIP</span></button>
+            <button class="sb-item" data-tab="disp" onclick="openTab('disp')"><span class="lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg>Wi-Fi · BT · Res · Scale</span><span class="sb-badge">DISP</span></button>
+          </div>
+        </div>
       </aside>
 
       <!-- MAIN FOLDER WORKSPACE -->
@@ -757,6 +886,8 @@ pre.out{
           <button class="folder-tab" data-tab="ble" onclick="openTab('ble')"><svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 22 12 2 17.5 6.5 6.5 17.5"/></svg>BLE · GATT</button>
           <button class="folder-tab" data-tab="lock" onclick="openTab('lock')"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Focus Lockout</button>
           <button class="folder-tab" data-tab="av" onclick="openTab('av')"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Antivirus</button>
+          <button class="folder-tab" data-tab="clip" onclick="openTab('clip')"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><line x1="9" y1="8" x2="15" y2="8"/></svg>Sleep · Clip</button>
+          <button class="folder-tab" data-tab="disp" onclick="openTab('disp')"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14"/><line x1="8" y1="20" x2="16" y2="20"/></svg>Radios · Res</button>
         </div>
 
         <div class="folder-body">
@@ -771,7 +902,7 @@ pre.out{
               </div>
             </div>
             <div class="kpi-row">
-              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.2.0</div><div class="sub">Aligned to ionity.co.za</div></div>
+              <div class="kpi"><div class="lbl">BUILD VERSION</div><div class="val">v6.3.0</div><div class="sub">Aligned to ionity.co.za</div></div>
               <div class="kpi"><div class="lbl">ECOSYSTEM PORTAL</div><div class="val">ionity.co.za</div><div class="sub">Native-AI ◆ AIoT ◆ AEDi</div></div>
               <div class="kpi"><div class="lbl">ANDROID BRIDGE</div><div class="val" id="kpiAdb">Checking...</div><div class="sub">Zero-Root / No Jailbreak</div></div>
               <div class="kpi"><div class="lbl">THREAT ENGINE</div><div class="val" id="kpiDefs">...</div><div class="sub">Malware + Spyware + Proxy</div></div>
@@ -1015,6 +1146,87 @@ pre.out{
               <pre class="out" id="avOut">Scans SHA-256 malware signatures, spyware heuristics, startup persistence, hosts file &amp; proxy hijacks.</pre>
             </div>
           </section>
+
+          <!-- 9. SLEEP / HIBERNATE / STAY-AWAKE DETECTOR & NATIVE CLIPBOARD VIEWER -->
+          <section class="pane" id="pane-clip">
+            <div class="rel-strip">
+              <span>RELATIONS: POWER TIMERS &lt;-&gt; STAY-AWAKE DETECTOR &lt;-&gt; NATIVE FANZi CLIPBOARD VIEWER</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('disp')">Related: Radios &amp; Display</button></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <div class="eyebrow">— 01 · SLEEP, HIBERNATE &amp; STAY-AWAKE DETECTOR</div>
+                <h3>AC/DC Timers, Countdown &amp; Awake Process Scan</h3>
+                <div class="row">
+                  <button class="btn" onclick="apiCall('/api/sys/power-awake','GET',null,'sleepOut')">Detect Stay-Awake Processes</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'stay-awake',system:true,display:true},'sleepOut')">Engage Stay-Awake</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'stay-awake',system:false,display:false},'sleepOut')">Release Awake</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/power-action','POST',{action:'disable-timers'},'sleepOut')">Timers Off (Never)</button>
+                </div>
+                <div class="row">
+                  <select id="cdMode"><option value="Sleep">Sleep</option><option value="Hibernate">Hibernate</option><option value="DisplayOff">Display Off</option></select>
+                  <input type="text" id="cdMins" value="30" style="width:64px"/>
+                  <button class="btn" onclick="apiCall('/api/sys/power-action','POST',{action:'countdown',mode:val('cdMode'),minutes:+val('cdMins')},'sleepOut')">Start Countdown</button>
+                  <button class="btn danger" onclick="apiCall('/api/sys/power-action','POST',{action:'cancel-countdown'},'sleepOut')">Cancel</button>
+                </div>
+                <pre class="out" id="sleepOut">Scan powercfg /requests &amp; running stay-awake processes (OBS, VLC, PowerToys Awake, Teams, Steam) or schedule Sleep/Hibernate.</pre>
+              </div>
+              <div class="card">
+                <div class="eyebrow">— 02 · NATIVE FANZi CLIPBOARD &amp; VIEWER</div>
+                <h3>Live Clipboard Viewer, History &amp; Pinned Snippets</h3>
+                <div class="row">
+                  <input type="text" id="clipInput" style="flex:1" placeholder="Enter snippet to save to FANZi Clipboard &amp; Windows..."/>
+                  <button class="btn" onclick="apiCall('/api/sys/clipboard','POST',{action:'copy',text:val('clipInput')},'clipOut')">Copy</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/clipboard','POST',{action:'pin',text:val('clipInput')},'clipOut')">Pin</button>
+                </div>
+                <div class="row">
+                  <button class="btn" onclick="apiCall('/api/sys/clipboard','GET',null,'clipOut')">Refresh Live Clipboard</button>
+                  <button class="btn danger" onclick="apiCall('/api/sys/clipboard','POST',{action:'clear'},'clipOut')">Wipe Clipboard &amp; History</button>
+                </div>
+                <pre class="out" id="clipOut">Click "Refresh Live Clipboard" to view live Windows clipboard content &amp; FANZi history.</pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- 10. WI-FI / BLUETOOTH / ALL CONNECTIONS + DISPLAY RESOLUTION & VIEWPORT SCALING -->
+          <section class="pane" id="pane-disp">
+            <div class="rel-strip">
+              <span>RELATIONS: WIRELESS RADIOS (WI-FI / BLUETOOTH / ALL) &lt;-&gt; SCREEN RESOLUTION &lt;-&gt; WINDOWS VIEWPORT SCALE</span>
+              <div class="rel-chips"><button class="btn ghost" onclick="openTab('net')">Related: Network &amp; PCAP</button></div>
+            </div>
+            <div class="grid">
+              <div class="card">
+                <div class="eyebrow">— 01 · MASTER CONNECTION SWITCHBOARD</div>
+                <h3>Wi-Fi, Bluetooth, Ethernet &amp; All Connections</h3>
+                <div class="row">
+                  <button class="btn" onclick="apiCall('/api/sys/radios','GET',null,'radioOut')">Scan All Connections</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'wifi',enable:true},'radioOut')">Wi-Fi ON</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'wifi',enable:false},'radioOut')">Wi-Fi OFF</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'bluetooth',enable:true},'radioOut')">BT ON</button>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/radios','POST',{kind:'bluetooth',enable:false},'radioOut')">BT OFF</button>
+                </div>
+                <div class="row">
+                  <button class="btn danger" onclick="apiCall('/api/sys/radios','POST',{kind:'all',enable:false},'radioOut')">ALL Connections OFF</button>
+                  <button class="btn" onclick="apiCall('/api/sys/radios','POST',{kind:'all',enable:true},'radioOut')">Restore ALL ON</button>
+                </div>
+                <pre class="out" id="radioOut">Click "Scan All Connections" to inspect Wi-Fi, Bluetooth, and Ethernet adapters.</pre>
+              </div>
+              <div class="card">
+                <div class="eyebrow">— 02 · DISPLAY RESOLUTION &amp; VIEWPORT SCALING</div>
+                <h3>Native Resolutions, Refresh Rates &amp; Windows DPI %</h3>
+                <div class="row">
+                  <button class="btn" onclick="loadDisplayModes()">Load Supported Resolutions</button>
+                  <select id="resSelect" style="flex:1"><option value="">Click Load Supported Resolutions...</option></select>
+                  <button class="btn ghost" onclick="applySelectedRes()">Apply Res</button>
+                </div>
+                <div class="row">
+                  <select id="dpiSelect"><option value="100">Windows DPI: 100%</option><option value="125">125%</option><option value="150">150%</option><option value="175">175%</option><option value="200">200%</option></select>
+                  <button class="btn ghost" onclick="apiCall('/api/sys/display','POST',{action:'dpi',percent:+val('dpiSelect')},'dispOut')">Set Windows DPI %</button>
+                </div>
+                <pre class="out" id="dispOut">Click "Load Supported Resolutions" to view hardware display modes &amp; DPI scaling, or adjust the SCALE slider in the top bar.</pre>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </div>
@@ -1031,7 +1243,9 @@ const relMap = {
   vault: 'RELATION: SYSTEM CLEANER <-> AES-256 SAFE VAULT <-> OFFLINE QUICK SHARE',
   ble: 'RELATION: HARDWARE SENSORS <-> BLE 5.x GATT <-> ESP32 / RASPBERRY PI',
   lock: 'RELATION: TASK MANAGER <-> STRICT FOCUS LOCKOUT <-> SETTINGS GUARD',
-  av: 'RELATION: ALERTS <-> MALWARE/SPYWARE SCANNER <-> PROXY & HOSTS FIX'
+  av: 'RELATION: ALERTS <-> MALWARE/SPYWARE SCANNER <-> PROXY & HOSTS FIX',
+  clip: 'RELATION: POWER TIMERS <-> STAY-AWAKE DETECTOR <-> NATIVE CLIPBOARD VIEWER',
+  disp: 'RELATION: WI-FI / BLUETOOTH / ALL RADIOS <-> DISPLAY RESOLUTION & SCALE'
 };
 
 function openTab(tabKey) {
@@ -1093,6 +1307,38 @@ function updateRgbSpeed(v) {
   const secs = (11.5 - n * 1.0).toFixed(1);
   document.documentElement.style.setProperty('--rgb-duration', secs + 's');
   lbl.textContent = secs + 's';
+}
+
+function updateViewportScale(pct) {
+  document.getElementById('zoomLbl').textContent = pct + '%';
+  document.getElementById('appShell').style.zoom = (pct / 100).toFixed(2);
+}
+
+async function loadDisplayModes() {
+  const out = document.getElementById('dispOut');
+  out.textContent = 'Querying Win32 hardware display modes...';
+  try {
+    const r = await fetch('/api/sys/display');
+    const d = await r.json();
+    out.textContent = JSON.stringify(d, null, 2);
+    const sel = document.getElementById('resSelect');
+    sel.innerHTML = '';
+    (d.display?.supportedModes || []).forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.width + 'x' + m.height + '@' + m.refreshHz;
+      opt.textContent = m.label;
+      if (m.isCurrent) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+}
+
+async function applySelectedRes() {
+  const v = val('resSelect');
+  if (!v) return;
+  const [wh, hz] = v.split('@');
+  const [w, h] = wh.split('x');
+  await apiCall('/api/sys/display', 'POST', { action: 'resolution', width: +w, height: +h, hz: +hz }, 'dispOut');
 }
 
 function resetAutoTimer() {

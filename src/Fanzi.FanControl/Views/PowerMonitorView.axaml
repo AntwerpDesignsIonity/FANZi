@@ -99,13 +99,39 @@
                         </Grid>
                         <WrapPanel Orientation="Horizontal">
                             <Button Content="Apply Timers" Command="{Binding ApplyTimersCommand}" Classes="primary" Padding="11,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                            <Button Content="Keep Awake (Never)" Command="{Binding KeepAwakeTimersCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Turn All Timers Off" Command="{Binding KeepAwakeTimersCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
                             <Button Content="Block Wake Timers" Command="{Binding DisableWakeTimersCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"
                                     ToolTip.Tip="Stops Windows Update or scheduled tasks from waking your sleeping PC at night"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- ═══ v6.3.0 STAY-AWAKE DETECTOR & SCHEDULED SLEEP/HIBERNATE COUNTDOWN ═══ -->
+            <Border Classes="tile" Padding="14,12">
+                <StackPanel Spacing="9">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                        <TextBlock Grid.Column="0" Text="— STAY-AWAKE PROCESS DETECTOR &amp; SCHEDULED SLEEP/HIBERNATE COUNTDOWN" Classes="label-caps" VerticalAlignment="Center"/>
+                        <NumericUpDown Grid.Column="1" Value="{Binding ScheduledSleepMinutes, Mode=TwoWay}" Minimum="1" Maximum="480" Increment="5" Width="96" FormatString="0 'm'" FontSize="10.5"/>
+                        <Button Grid.Column="2" Content="Sleep In..." Command="{Binding ScheduleSleepCountdownCommand}" CommandParameter="Sleep" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                        <Button Grid.Column="3" Content="Hibernate In..." Command="{Binding ScheduleSleepCountdownCommand}" CommandParameter="Hibernate" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                        <Button Grid.Column="4" Content="Cancel" Command="{Binding CancelSleepCountdownCommand}" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="Detect Stay-Awake Processes" Command="{Binding DetectStayAwakeProcessesCommand}" Classes="primary" Padding="11,5" Margin="0,0,6,4" FontSize="11"/>
+                        <Button Content="Toggle FANZi Stay-Awake Lock" Command="{Binding ToggleFanziStayAwakeCommand}" Classes="ghost" Padding="11,5" Margin="0,0,6,4" FontSize="11"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding StayAwakeStatus}" Foreground="#9FD8FF" FontSize="11" TextWrapping="Wrap"/>
+                    <DataGrid ItemsSource="{Binding StayAwakeBlockers}" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              Background="#061018" Foreground="#C4D8F4" RowBackground="Transparent" BorderThickness="0" MaxHeight="160">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="125"/>
+                            <DataGridTextColumn Header="Process / Source" Binding="{Binding Name}" Width="180"/>
+                            <DataGridTextColumn Header="Reason / Stay-Awake Detail" Binding="{Binding Detail}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
 
             <TextBlock Text="PER-COMPONENT POWER" Classes="label-caps"/>
             <Border Classes="tile" Background="#061018" Padding="0">

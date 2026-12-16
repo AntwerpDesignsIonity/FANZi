@@ -214,6 +214,8 @@ public partial class MainWindowViewModel
         new CommandPaletteEntry("omni:ble-gatt", "Open BLE & IoT GATT Hardware Debugger", "v6.0 Omni", "Scan BLE adv packets & Read/Write ESP32/RPi GATT characteristics", "BLE"),
         new CommandPaletteEntry("omni:focus-lockout", "Open Strict Unbypassable Focus Lockout", "v6.0 Omni", "Timed/Scheduled/Zone app & phone lockouts with emergency override", "LOCK"),
         new CommandPaletteEntry("omni:antivirus-proxy", "Open Antivirus · Malware · Spyware & Instant Fix", "v6.0 Omni", "Threat-intel repo updater, system/file scanner, quarantine & proxy fix", "AV"),
+        new CommandPaletteEntry("omni:sleep-clipboard", "Open Sleep/Hibernate Timers · Stay-Awake Detector · Clipboard Viewer", "v6.3 System", "AC/DC sleep timers, Stay-Awake process detector, FANZi Clipboard & history", "CLIP"),
+        new CommandPaletteEntry("omni:radios-display", "Open Wi-Fi / Bluetooth / All Radios & Display Resolution / Scaling", "v6.3 Display", "Toggle Wi-Fi, Bluetooth, Ethernet/All connections, change resolution & viewport scale", "DISP"),
     };
 
     [ObservableProperty] private bool _showCommandPalette;
