@@ -3,6 +3,7 @@
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
              xmlns:tools="using:Fanzi.FanControl.Services.Tools"
              xmlns:svc="using:Fanzi.FanControl.Services"
+             xmlns:views="using:Fanzi.FanControl.Views"
              x:Class="Fanzi.FanControl.Views.ToolsView"
              x:DataType="vm:ToolsViewModel">
     <!-- v5.2.0 Tools & Maintenance Hub: Grouped Left Studio Rail | Active Studio | Live Console -->
@@ -50,6 +51,9 @@
 
                     <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
                     <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+
+                    <Button Content="📱 Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="primary" IsVisible="{Binding IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="📱 Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="ghost" IsVisible="{Binding !IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
                     <TextBlock Text="FIRMWARE &amp; BOOT" Classes="label-caps" FontSize="9" Foreground="#FBBF24" Margin="6,10,0,2"/>
                     <Button Content="⚙ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
@@ -1409,6 +1413,20 @@
                             </Grid>
                         </StackPanel>
                     </Border>
+                </StackPanel>
+
+                <!-- ═════ SECTION 15: OMNI MOBILE, VAULT, BLE & ANTIVIRUS HUB ═════ -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsOmniHubSection}">
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="🌐 Net &amp; PCAP" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="📱 Phone &amp; Shizuku" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="💻 Phone Terminal" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="🔒 Files &amp; Vault" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="📶 BLE &amp; GATT" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="⏳ Focus Lockout" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="🛡 Antivirus &amp; Proxy" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                    </WrapPanel>
+                    <views:OmniSuiteView DataContext="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm}"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

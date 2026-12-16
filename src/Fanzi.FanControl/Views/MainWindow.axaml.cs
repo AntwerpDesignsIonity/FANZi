@@ -51,20 +51,8 @@ public partial class MainWindow : Window
 
         DataContextChanged += (_, _) => AttachToasts(DataContext as MainWindowViewModel);
 
-        // Clicking ANY main TabItem header (even the already-selected Dashboard tab) always dismisses OmniSuiteView.
-        var mainTabs = this.FindControl<TabControl>("MainTabControl");
-        if (mainTabs is not null)
-            mainTabs.AddHandler(PointerPressedEvent, OnMainTabsPointerPressed, RoutingStrategies.Tunnel);
-
         // Bubbling handler: a focused control that uses the key itself (text box, curve editor) wins.
         KeyDown += OnWindowKeyDown;
-    }
-
-    private void OnMainTabsPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm || !vm.OmniVm.IsOmniActive) return;
-        if (e.Source is Visual v && v.FindAncestorOfType<TabItem>(includeSelf: true) is not null)
-            vm.OmniVm.ActiveFolder = "";
     }
 
     // ── Keyboard shortcuts (Ctrl+1…9 tabs, Ctrl+O overlay, F5 refresh, F1 help) ────
@@ -147,10 +135,8 @@ public partial class MainWindow : Window
             double rad = WindowState is WindowState.Maximized or WindowState.FullScreen ? 0 : 8;
             if (this.FindControl<Fanzi.FanControl.Controls.ThermalFrame>("ThermalFrame") is { } frame)
                 frame.FrameRadius = rad;
-            if (this.FindControl<Border>("NeonRgbFrameGlow") is { } glow)
-                glow.CornerRadius = new CornerRadius(rad);
-            if (this.FindControl<Border>("NeonRgbFrameLine") is { } line)
-                line.CornerRadius = new CornerRadius(rad);
+            if (this.FindControl<Fanzi.FanControl.Controls.NeonRgbEdgeFrame>("NeonRgbEdgeFrameControl") is { } rgbEdge)
+                rgbEdge.FrameRadius = rad;
         }
 
         if (e.Property == WindowStateProperty && DataContext is MainWindowViewModel vm)

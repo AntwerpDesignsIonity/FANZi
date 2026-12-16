@@ -52,7 +52,8 @@ public sealed partial class ToolsViewModel
         "11 · App Master & Startup",
         "12 · Security & Battery Health",
         "13 · Native Clipboard & Live Viewer",
-        "14 · Screen Resolution & Windows DPI Scale"
+        "14 · Screen Resolution & Windows DPI Scale",
+        "15 · Mobile, Safe Vault, BLE & Antivirus Hub"
     };
 
     private CancellationTokenSource? _suiteCts;
@@ -80,6 +81,7 @@ public sealed partial class ToolsViewModel
     public bool IsSecurityBenchSection => ToolsSectionIndex == 12;
     public bool IsClipboardSection => ToolsSectionIndex == 13;
     public bool IsResolutionSection => ToolsSectionIndex == 14;
+    public bool IsOmniHubSection => ToolsSectionIndex == 15;
 
     partial void OnToolsSectionIndexChanged(int value)
     {
@@ -98,6 +100,7 @@ public sealed partial class ToolsViewModel
         OnPropertyChanged(nameof(IsSecurityBenchSection));
         OnPropertyChanged(nameof(IsClipboardSection));
         OnPropertyChanged(nameof(IsResolutionSection));
+        OnPropertyChanged(nameof(IsOmniHubSection));
 
         if (value == 2 && FolderTreeDrives.Count == 0) InitFolderTreeDrives();
         if (value == 3) RefreshArchiveEnvironment();

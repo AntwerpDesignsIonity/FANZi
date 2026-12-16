@@ -30,6 +30,7 @@ sealed class Program
             int portIdx = Array.FindIndex(args, a => a.Equals("--port", StringComparison.OrdinalIgnoreCase));
             if (portIdx >= 0 && portIdx + 1 < args.Length && int.TryParse(args[portIdx + 1], out int parsedPort))
                 qaPort = parsedPort;
+            try { BuildAvaloniaApp().SetupWithoutStarting(); } catch { }
             LocalQaServerService.RunBlockingConsole(qaPort);
             return;
         }

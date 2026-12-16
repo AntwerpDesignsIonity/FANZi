@@ -258,7 +258,10 @@ public partial class MainWindowViewModel
 
         if (entry.Id.StartsWith("omni:", StringComparison.Ordinal))
         {
-            OmniVm.SelectFolder(entry.Id[5..]);
+            string f = entry.Id[5..];
+            if (f == "sleep-clipboard") { OpenLiveStudio("sleep-awake"); return; }
+            if (f == "radios-display") { OpenLiveStudio("radios"); return; }
+            OpenLiveStudio(f);
             return;
         }
         if (entry.Id.StartsWith("tab:", StringComparison.Ordinal) && int.TryParse(entry.Id[4..], out int tabIdx))
@@ -398,6 +401,37 @@ public partial class MainWindowViewModel
         OmniVm.ActiveFolder = "";
         switch (key.Trim().ToLowerInvariant())
         {
+            case "sleep-awake":
+                ShowPowerMonitorTab = true;
+                SelectedTabIndex = 6;
+                break;
+            case "clipboard":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("13");
+                break;
+            case "radios":
+                ShowNetworkManagerTab = true;
+                SelectedTabIndex = 5;
+                NetworkManagerVm.SelectNetworkSectionCommand.Execute("2");
+                break;
+            case "resolution":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("14");
+                break;
+            case "net-pcap":
+            case "phone-lab":
+            case "phone-terminal":
+            case "vault-files":
+            case "ble-gatt":
+            case "focus-lockout":
+            case "antivirus-proxy":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("15");
+                OmniVm.SelectFolder(key.Trim().ToLowerInvariant());
+                break;
             case "format-master":
                 ShowToolsTab = true;
                 SelectedTabIndex = 8;
