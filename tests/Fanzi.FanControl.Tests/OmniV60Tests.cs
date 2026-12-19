@@ -216,7 +216,7 @@ public sealed class OmniV60Tests
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
         Assert.Contains($"\"version\":\"{AppVersion.Display}\"", json);
-        Assert.Contains("\"version\":\"7.0.0\"", json);
+        Assert.Contains("\"version\":\"7.0.1\"", json);
 
         foreach (var ep in new[]
         {

@@ -1034,7 +1034,7 @@
         <Setter Property="FontSize" Value="9.8"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <!-- Tactile beveled folder-button tabs: all twelve stay on one row down to 1100 px and connect seamlessly into the folder below -->
-        <Setter Property="Padding" Value="2.5,5.5"/>
+        <Setter Property="Padding" Value="2,5.5"/>
         <Setter Property="Margin" Value="0,0,1,-1"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
@@ -1046,7 +1046,7 @@
         <Setter Property="HeaderTemplate">
             <DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                    <Image Classes="tab-icon-img" Width="11.5" Height="11.5" VerticalAlignment="Center"
+                    <Image Classes="tab-icon-img" Width="13" Height="13" VerticalAlignment="Center"
                            RenderOptions.BitmapInterpolationMode="HighQuality"
                            Source="{Binding $parent[TabItem].(controls:TabIcon.Image)}"
                            IsVisible="{Binding $parent[TabItem].(controls:TabIcon.Image), Converter={x:Static ObjectConverters.IsNotNull}}"/>

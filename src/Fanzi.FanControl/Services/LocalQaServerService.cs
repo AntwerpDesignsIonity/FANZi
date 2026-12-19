@@ -871,7 +871,7 @@ public sealed partial class LocalQaServerService : IDisposable
   --accent:#2563EB; --violet:#7C3AED; --cyan:#06B6D4; --sky:#38BDF8;
   --text:#F0F6FF; --sec:#A6C4E6; --muted:#7292B8; --dim:#507096;
   --green:#22C55E; --ai:#34D399; --amber:#FBBF24; --danger:#EF4444;
-  --rgb-duration:4s;
+  --rgb-duration:10.5s;
 }
 *{box-sizing:border-box}
 body{
@@ -1217,36 +1217,43 @@ input[type=text], input[type=number], input[type=password], select{
         <!-- ROW 0: 7-TILE HARDWARE HUD -->
         <section class="hud">
           <div class="hud-r1">
-            <div class="hud-tile">
-              <div class="hud-lbl">CPU TEMP</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-cpu.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-cpu.png" alt="" style="width:13px;height:13px"/>CPU TEMP</div>
               <div class="hud-val cool" id="hudCpuTemp">42°C</div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">GPU TEMP</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-gpu.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-gpu.png" alt="" style="width:13px;height:13px"/>GPU TEMP</div>
               <div class="hud-val ok" id="hudGpuTemp">38°C</div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">CPU LOAD</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-tasks.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-tasks.png" alt="" style="width:13px;height:13px"/>CPU LOAD</div>
               <div class="hud-val" id="hudCpuLoad">18%</div>
               <div class="hud-bar"><i id="barCpuLoad" style="width:18%"></i></div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">GPU LOAD</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-bench.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-bench.png" alt="" style="width:13px;height:13px"/>GPU LOAD</div>
               <div class="hud-val" id="hudGpuLoad">11%</div>
               <div class="hud-bar"><i id="barGpuLoad" style="width:11%"></i></div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">CPU FAN</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-fans.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-fans.png" alt="" style="width:13px;height:13px"/>CPU FAN</div>
               <div class="hud-val" id="hudCpuFan">1550 RPM</div>
               <div class="hud-sub" id="hudSysFan">SYS 1150 RPM</div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">RAM</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-sensors.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-sensors.png" alt="" style="width:13px;height:13px"/>RAM</div>
               <div class="hud-val" id="hudRam">—</div>
               <div class="hud-bar"><i id="barRam" style="width:50%"></i></div>
             </div>
-            <div class="hud-tile">
-              <div class="hud-lbl">HEALTH</div>
+            <div class="hud-tile" style="position:relative;overflow:hidden">
+              <img src="/assets/Icons/ionity-aedi.png" alt="" style="position:absolute;right:-6px;bottom:-8px;width:44px;height:44px;opacity:.15;pointer-events:none"/>
+              <div class="hud-lbl" style="display:flex;align-items:center;gap:5px"><img src="/assets/Icons/ionity-aedi.png" alt="" style="width:13px;height:13px"/>HEALTH</div>
               <div class="hud-val" id="hudHealth">96</div>
               <div class="hud-bar"><i id="barHealth" style="width:96%"></i></div>
             </div>

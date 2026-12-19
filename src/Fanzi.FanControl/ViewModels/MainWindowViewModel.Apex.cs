@@ -42,8 +42,8 @@ public partial class MainWindowViewModel
     public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "NeonRGB", "Thermal", "Platinum", "Off" };
 
     [ObservableProperty] private string _neonFrameStyle = "NeonRGB";
-    [ObservableProperty] private double _neonFrameGlowIntensity = 0.78;
-    [ObservableProperty] private double _neonFrameSpeed = 0.22;
+    [ObservableProperty] private double _neonFrameGlowIntensity = 0.72;
+    [ObservableProperty] private double _neonFrameSpeed = 0.09;
     [ObservableProperty] private bool _isThermalEmergencyActive;
     [ObservableProperty] private string _thermalEmergencyBannerText = "";
 
@@ -529,7 +529,7 @@ public partial class MainWindowViewModel
         try
         {
             NeonFrameStyle = string.IsNullOrWhiteSpace(loaded.NeonFrameStyle) ? "NeonRGB" : loaded.NeonFrameStyle;
-            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity <= 0 ? 0.68 : loaded.NeonFrameGlowIntensity, 0.0, 1.0);
+            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity < 0.55 ? 0.72 : loaded.NeonFrameGlowIntensity, 0.0, 1.0);
             OverlayGamingHudMode = loaded.OverlayGamingHudMode;
             AutoProfilesEnabled = loaded.AutoProfilesEnabled;
             ThermalWatchdogEnabled = loaded.ThermalWatchdogEnabled;

@@ -22,15 +22,15 @@ public sealed class NeonRgbEdgeFrame : Control
         AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(FrameRadius), 6);
 
     public static readonly StyledProperty<double> StrokeThicknessProperty =
-        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(StrokeThickness), 1.85);
+        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(StrokeThickness), 1.65);
 
     public static readonly StyledProperty<double> GlowIntensityProperty =
-        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(GlowIntensity), 0.78);
+        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(GlowIntensity), 0.72);
 
     public static readonly StyledProperty<double> LapsPerSecondProperty =
-        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(LapsPerSecond), 0.20);
+        AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(LapsPerSecond), 0.09);
 
-    public const double GlowWidth = 8.0;
+    public const double GlowWidth = 10.0;
     public const double MaxFps = 50.0;
     private const double SampleSpacing = 10.0;
 
@@ -104,7 +104,7 @@ public sealed class NeonRgbEdgeFrame : Control
         double d2 = CircularDist(normalizedPos, Frac(phase + 0.5));
         double crest = Math.Max(CometFalloff(d1), CometFalloff(d2));
         if (crest > 0.001)
-            baseCol = Lerp(baseCol, Colors.White, crest * 0.55);
+            baseCol = Lerp(baseCol, Colors.White, crest * 0.38);
 
         return baseCol;
     }
@@ -235,13 +235,13 @@ public sealed class NeonRgbEdgeFrame : Control
             var array = stops.ToArray();
             var start = new RelativePoint(0, 0.5, RelativeUnit.Relative);
             var end = new RelativePoint(1, 0.5, RelativeUnit.Relative);
-            _lineBrush[i, 0] = new ImmutableLinearGradientBrush(array, 0.96, startPoint: start, endPoint: end);
+            _lineBrush[i, 0] = new ImmutableLinearGradientBrush(array, 0.90, startPoint: start, endPoint: end);
             _lineBrush[i, 1] = new ImmutableLinearGradientBrush(array, 0.36 * glow, startPoint: start, endPoint: end);
             _lineBrush[i, 2] = new ImmutableLinearGradientBrush(array, 0.16 * glow, startPoint: start, endPoint: end);
         }
 
-        double[] widths = { _thickness, _thickness + 3, _thickness + GlowWidth };
-        double[] opacity = { 0.96, 0.36 * glow, 0.16 * glow };
+        double[] widths = { _thickness, _thickness + 3.5, _thickness + GlowWidth };
+        double[] opacity = { 0.90, 0.36 * glow, 0.16 * glow };
         for (int c = 0; c < 4; c++)
         {
             var col = SampleSpectrum(Frac((_arcStart[c] + _arcLength / 2) / _perimeter), _phase);
@@ -280,7 +280,7 @@ public sealed class NeonRgbEdgeFrame : Control
     }
 
     private bool ShouldAnimate =>
-        IsAnimated && !MotionPreferences.ReduceMotion && IsVisible && LapsPerSecond > 0.001
+        IsAnimated && IsVisible && LapsPerSecond > 0.001
         && _size.Width > 0 && _size.Height > 0
         && TopLevel.GetTopLevel(this) is { } top && top.IsVisible
         && _window?.WindowState != WindowState.Minimized;

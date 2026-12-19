@@ -190,56 +190,98 @@
                 <!-- ── 4.2 HUD: live metrics strip + profiles / AEDi / RGB status (replaces the v4 profiles + status bars) ── -->
                 <Border Grid.Row="0" x:Name="DashboardHud" Classes="hud" Padding="14,12">
                     <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-                        <!-- Row 1: live readings -->
+                        <!-- Row 1: live readings with bespoke IONITY custom icons & subtle faded watermarks -->
                         <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*,Auto" ColumnSpacing="8">
                             <Border x:Name="HudCpuTemp" Grid.Column="0" Classes="hud-tile" ToolTip.Tip="CPU package temperature">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="CPU TEMP" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding CpuPackageTemperature}" Classes="hud-value" Foreground="{Binding CpuGaugeTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-cpu.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.16" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-cpu.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="CPU TEMP" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CpuPackageTemperature}" Classes="hud-value" Foreground="{Binding CpuGaugeTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudGpuTemp" Grid.Column="1" Classes="hud-tile" ToolTip.Tip="GPU core temperature">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="GPU TEMP" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding GpuCoreTemperature}" Classes="hud-value" Foreground="{Binding GpuCoreTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-gpu.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.16" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-gpu.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="GPU TEMP" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding GpuCoreTemperature}" Classes="hud-value" Foreground="{Binding GpuCoreTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudCpuLoad" Grid.Column="2" Classes="hud-tile" ToolTip.Tip="Total CPU load">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="CPU LOAD" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding CpuTotalLoad}" Classes="hud-value" Foreground="#E8F0FF"/>
-                                    <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding CpuLoadValue}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-tasks.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.15" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-tasks.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="CPU LOAD" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CpuTotalLoad}" Classes="hud-value" Foreground="#E8F0FF"/>
+                                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding CpuLoadValue}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudGpuLoad" Grid.Column="3" Classes="hud-tile" ToolTip.Tip="GPU load">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="GPU LOAD" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding GpuLoad}" Classes="hud-value" Foreground="#E8F0FF"/>
-                                    <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding GpuLoadValue}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-bench.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.15" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-bench.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="GPU LOAD" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding GpuLoad}" Classes="hud-value" Foreground="#E8F0FF"/>
+                                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding GpuLoadValue}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudFan" Grid.Column="4" Classes="hud-tile" ToolTip.Tip="CPU cooling speed, and the average speed of the system fans underneath">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="CPU FAN" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding CpuFanSpeed}" Classes="hud-value" Foreground="#E8F0FF"/>
-                                    <TextBlock x:Name="HudSystemFans" FontSize="10" Foreground="#FBBF24" IsVisible="{Binding HasSystemFans}">
-                                        <Run Text="SYS "/><Run Text="{Binding SystemFansHud}"/>
-                                    </TextBlock>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-fans.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.16" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-fans.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="CPU FAN" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CpuFanSpeed}" Classes="hud-value" Foreground="#E8F0FF"/>
+                                        <TextBlock x:Name="HudSystemFans" FontSize="10" Foreground="#FBBF24" IsVisible="{Binding HasSystemFans}">
+                                            <Run Text="SYS "/><Run Text="{Binding SystemFansHud}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudRam" Grid.Column="5" Classes="hud-tile" ToolTip.Tip="Memory in use">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="RAM" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding RamUsageText}" Classes="hud-value" Foreground="#E8F0FF"/>
-                                    <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding RamUsedPercentValue}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-sensors.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.15" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-sensors.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="RAM" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding RamUsageText}" Classes="hud-value" Foreground="#E8F0FF"/>
+                                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding RamUsedPercentValue}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Border x:Name="HudHealth" Grid.Column="6" Classes="hud-tile" ToolTip.Tip="IO-nity system health score (100 = cool and calm)">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="HEALTH" Classes="hud-label"/>
-                                    <TextBlock Text="{Binding HealthScore}" Classes="hud-value" Foreground="#E8F0FF"/>
-                                    <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding HealthScoreValue}"/>
-                                </StackPanel>
+                                <Panel>
+                                    <Image Source="/Assets/Icons/ionity-aedi.png" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-10" Opacity="0.16" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    <StackPanel Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Image Source="/Assets/Icons/ionity-aedi.png" Width="13.5" Height="13.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                            <TextBlock Text="HEALTH" Classes="hud-label" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding HealthScore}" Classes="hud-value" Foreground="#E8F0FF"/>
+                                        <ProgressBar Classes="hud-bar" Minimum="0" Maximum="100" Value="{Binding HealthScoreValue}"/>
+                                    </StackPanel>
+                                </Panel>
                             </Border>
                             <Button Grid.Column="7" Content="⟳" Classes="primary hud-refresh" Command="{Binding RefreshCommand}"
                                     ToolTip.Tip="Read all sensors now (F5)" AutomationProperties.Name="Refresh sensors"/>
@@ -333,30 +375,78 @@
                                   ToolTip.Tip="Dropdown jump to any Core Tab, v5.2 Studio, or v6.x Module"/>
                         <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Content="Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                <Button Content="Folder-Tree" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                                <Button Content="7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
-                                <Button Content="Screenshots &amp; Screens" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F472B6"/>
-                                <Button Content="Network Advisor" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE"/>
-                                <Button Content="OS Diagnostics" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                                <Button Content="BIOS &amp; TPU" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24"/>
-                                <Button Content="USB Debug" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA"/>
-                                <Button Content="Safe Mode" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C"/>
-                                <Button Content="Auto-Profiles" Command="{Binding OpenLiveStudioCommand}" CommandParameter="auto-profiles" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC"/>
-                                <Button Content="Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                                <Button Content="Support &amp; BSOD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
-                                <Button Content="Live Tour" Command="{Binding OpenLiveStudioCommand}" CommandParameter="visual-tour" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FDE68A"/>
-                                <Button Content="Sleep &amp; Awake" Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
-                                <Button Content="Clipboard" Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                <Button Content="Wi-Fi &amp; BT" Command="{Binding OpenLiveStudioCommand}" CommandParameter="radios" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE"/>
-                                <Button Content="Resolution &amp; Scale" Command="{Binding OpenLiveStudioCommand}" CommandParameter="resolution" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
-                                <Button Content="DNS · .PCAP" Command="{Binding OpenLiveStudioCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8"/>
-                                <Button Content="Phone &amp; Shizuku" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC"/>
-                                <Button Content="Phone Terminal" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
-                                <Button Content="Safe Vault" Command="{Binding OpenLiveStudioCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA"/>
-                                <Button Content="BLE &amp; GATT" Command="{Binding OpenLiveStudioCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE"/>
-                                <Button Content="Focus Lockout" Command="{Binding OpenLiveStudioCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C"/>
-                                <Button Content="Antivirus" Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Format Master" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Folder-Tree" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="7-Zip" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F472B6">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-dashboard.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Screenshots &amp; Screens" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Network Advisor" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-aedi.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="OS Diagnostics" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cpu.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="BIOS &amp; TPU" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="USB Debug" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Safe Mode" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="auto-profiles" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-autopilot.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Auto-Profiles" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-bench.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Gaming HUD" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-settings.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Support &amp; BSOD" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="visual-tour" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FDE68A">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-aedi.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Live Tour" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Sleep &amp; Awake" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tasks.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Clipboard" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="radios" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Wi-Fi &amp; BT" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="resolution" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-gpu.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Resolution &amp; Scale" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="DNS · .PCAP" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Phone &amp; Shizuku" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tasks.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Phone Terminal" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="vault-files" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Safe Vault" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="BLE &amp; GATT" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-settings.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Focus Lockout" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
+                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Antivirus" VerticalAlignment="Center"/></StackPanel>
+                                </Button>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -2578,20 +2668,20 @@
                                IsAnimated="{Binding !ReduceMotion}"
                                FrameRadius="8" StrokeThickness="3"/>
 
-        <!-- ═══════════════ MOVING / CHASING THIN NEON RGB EDGE FRAME (50 FPS 4-EDGE DIRTY-RECT) ═══════════════ -->
-        <!-- Clipped cleanly at 4px inset so outermost 0..2px remain 100% pure ThermalFrame -->
-        <Panel Margin="4" ClipToBounds="True" IsHitTestVisible="False" ZIndex="311">
+        <!-- ═══════════════ LIGHT, SLOW-GLIDING NEON RGB PERIMETER EDGE FRAME (Always Animated When Active) ═══════════════ -->
+        <!-- Inset 3px so outermost 0..2px stays pure ThermalFrame while the soft Neon RGB light glides slowly around the window -->
+        <Panel Margin="3" ClipToBounds="True" IsHitTestVisible="False" ZIndex="311">
             <controls:NeonRgbEdgeFrame x:Name="NeonRgbEdgeFrameControl" Margin="0"
                                        IsVisible="{Binding ShowNeonRgbFrame}"
-                                       IsAnimated="{Binding !ReduceMotion}"
+                                       IsAnimated="True"
                                        GlowIntensity="{Binding EffectiveNeonGlowOpacity}"
                                        LapsPerSecond="{Binding NeonFrameSpeed}"
-                                       FrameRadius="6" StrokeThickness="1.75"/>
+                                       FrameRadius="7" StrokeThickness="1.65"/>
         </Panel>
-        <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="4" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
-                CornerRadius="6" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>
-        <Border x:Name="EmergencyRedFrameLine" ZIndex="312" Margin="4" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"
-                CornerRadius="6" BorderThickness="2.5" BorderBrush="#EF4444" Opacity="0.98"/>
+        <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
+                CornerRadius="7" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>
+        <Border x:Name="EmergencyRedFrameLine" ZIndex="312" Margin="3" IsHitTestVisible="False" IsVisible="{Binding IsThermalEmergencyActive}"
+                CornerRadius="7" BorderThickness="2.5" BorderBrush="#EF4444" Opacity="0.98"/>
     </Panel>
 
 </Window>
