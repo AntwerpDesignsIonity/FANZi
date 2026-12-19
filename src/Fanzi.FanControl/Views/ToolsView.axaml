@@ -14,56 +14,56 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="4">
                     <TextBlock Text="STORAGE &amp; USB" Classes="label-caps" FontSize="9" Foreground="#38BDF8" Margin="6,2,0,2"/>
-                    <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="💾 Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Format Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsFormatMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🌳 Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Folder-Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsFolderTreeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="📦 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ 7-Zip Studio" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsArchiveSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🔧 Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🔧 Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Drivers &amp; Disk" Command="{Binding SelectToolsSectionCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsSystemSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
                     <TextBlock Text="SCREEN &amp; APPS" Classes="label-caps" FontSize="9" Foreground="#F472B6" Margin="6,10,0,2"/>
-                    <Button Content="📋 Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="primary" IsVisible="{Binding IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="📋 Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="ghost" IsVisible="{Binding !IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="primary" IsVisible="{Binding IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Clipboard Viewer" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="ghost" IsVisible="{Binding !IsClipboardSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🖥 Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="primary" IsVisible="{Binding IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🖥 Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="ghost" IsVisible="{Binding !IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="primary" IsVisible="{Binding IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Resolution &amp; DPI" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="ghost" IsVisible="{Binding !IsResolutionSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="📸 Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="primary" IsVisible="{Binding IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Capture &amp; Screens" Command="{Binding SelectToolsSectionCommand}" CommandParameter="5" Classes="ghost" IsVisible="{Binding !IsCaptureDisplaySection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="primary" IsVisible="{Binding IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🚀 App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="ghost" IsVisible="{Binding !IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="primary" IsVisible="{Binding IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ App Master" Command="{Binding SelectToolsSectionCommand}" CommandParameter="11" Classes="ghost" IsVisible="{Binding !IsAppMasterSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
                     <TextBlock Text="DIAGNOSTICS &amp; SUPPORT" Classes="label-caps" FontSize="9" Foreground="#34D399" Margin="6,10,0,2"/>
-                    <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🩺 OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ OS Diagnostics" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsDiagnosticsSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="primary" IsVisible="{Binding IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="📋 Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" IsVisible="{Binding !IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="primary" IsVisible="{Binding IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Support Readout" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" IsVisible="{Binding !IsSupportReadoutSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="primary" IsVisible="{Binding IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="💥 BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" IsVisible="{Binding !IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="primary" IsVisible="{Binding IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ BSOD &amp; Crashes" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" IsVisible="{Binding !IsBsodSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🔒 Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="primary" IsVisible="{Binding IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Security &amp; Bench" Command="{Binding SelectToolsSectionCommand}" CommandParameter="12" Classes="ghost" IsVisible="{Binding !IsSecurityBenchSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="📱 Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="primary" IsVisible="{Binding IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="📱 Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="ghost" IsVisible="{Binding !IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="primary" IsVisible="{Binding IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Phone, Vault &amp; AV" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="ghost" IsVisible="{Binding !IsOmniHubSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
                     <TextBlock Text="FIRMWARE &amp; BOOT" Classes="label-caps" FontSize="9" Foreground="#FBBF24" Margin="6,10,0,2"/>
-                    <Button Content="⚙ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="⚙ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" IsVisible="{Binding IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ BIOS &amp; TPU" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="ghost" IsVisible="{Binding !IsBiosSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🔌 USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="primary" IsVisible="{Binding IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🔌 USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" IsVisible="{Binding !IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="primary" IsVisible="{Binding IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ USB Port Debug" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" IsVisible="{Binding !IsUsbDebugSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
 
-                    <Button Content="🚨 Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
-                    <Button Content="🚨 Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
+                    <Button Content="▸ Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="primary" IsVisible="{Binding IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11" FontWeight="Bold"/>
+                    <Button Content="▸ Safe Mode Boot" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" IsVisible="{Binding !IsSafeModeSection}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="9,6" FontSize="11"/>
                 </StackPanel>
             </ScrollViewer>
         </Border>
@@ -71,24 +71,29 @@
         <ScrollViewer Grid.Column="1" Classes="tab-scroll">
             <StackPanel Spacing="14">
 
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
-                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                        <StackPanel>
-                            <TextBlock Text="Tools &amp; Maintenance Hub" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
-                            <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Clipboard Viewer, Resolution &amp; DPI, Capture, OS Diagnostics, BIOS, USB &amp; Safe Mode"
-                                       Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <StackPanel>
+                                <TextBlock Text="Tools &amp; Maintenance Hub" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
+                                <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Clipboard Viewer, Resolution &amp; DPI, Capture, OS Diagnostics, BIOS, USB &amp; Safe Mode"
+                                           Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
-                    <ComboBox Grid.Column="1" Width="230" ItemsSource="{Binding ToolsSectionDropdownOptions}"
-                              SelectedIndex="{Binding ToolsSectionIndex, Mode=TwoWay}"
-                              FontSize="11" Padding="8,4" VerticalAlignment="Center"
-                              ToolTip.Tip="Dropdown jump to any Tools section"/>
-                    <Button Grid.Column="2" Content="🛟 Restore point" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
-                            Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
-                            ToolTip.Tip="Create a System Restore point before changing anything"/>
-                </Grid>
+                        <Button Grid.Column="1" Content="Restore point" Classes="ghost" Padding="10,5" VerticalAlignment="Center"
+                                Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
+                                ToolTip.Tip="Create a System Restore point before changing anything"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="SECTION" Classes="label-caps" FontSize="9.5" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding ToolsSectionDropdownOptions}"
+                                  SelectedIndex="{Binding ToolsSectionIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="9,4" VerticalAlignment="Center"
+                                  ToolTip.Tip="Dropdown jump to any Tools section"/>
+                    </Grid>
+                </StackPanel>
 
                 <Border Classes="tile" Background="#1C0D00" BorderBrush="#B45309" IsVisible="{Binding ShowAdminWarning}">
                     <TextBlock Text="⚠ FANZi is not running as Administrator — defrag, SFC, DISM, CHKDSK, S.M.A.R.T. and GPU scheduling need it. Restart FANZi with 'Run as administrator'."
@@ -122,10 +127,10 @@
                                        RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                 <TextBlock Text="DRIVER UPDATER &amp; KNOWN DRIVERS" Classes="label-caps" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="🔍 Scan Drivers" Command="{Binding ScanDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
+                            <Button Grid.Column="1" Content="Scan Drivers" Command="{Binding ScanDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
                                     Classes="ghost" Padding="12,6" FontWeight="Bold"
                                     ToolTip.Tip="Scans installed hardware, matches known vendors (NVIDIA, AMD, Intel, Realtek, NVMe, peripherals) and checks Microsoft Windows Update for driver updates"/>
-                            <Button Grid.Column="2" Content="⬇ Update All Drivers" Command="{Binding UpdateAllDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
+                            <Button Grid.Column="2" Content="Update All Drivers" Command="{Binding UpdateAllDriversCommand}" IsEnabled="{Binding !IsDriverBusy}"
                                     Classes="primary" Padding="12,6" FontWeight="Bold"
                                     ToolTip.Tip="Downloads and installs all available Microsoft-signed Windows Update driver updates and rescans Plug-and-Play hardware"/>
                         </Grid>
@@ -1418,13 +1423,13 @@
                 <!-- ═════ SECTION 15: OMNI MOBILE, VAULT, BLE & ANTIVIRUS HUB ═════ -->
                 <StackPanel Spacing="10" IsVisible="{Binding IsOmniHubSection}">
                     <WrapPanel Orientation="Horizontal">
-                        <Button Content="🌐 Net &amp; PCAP" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="📱 Phone &amp; Shizuku" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="💻 Phone Terminal" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="🔒 Files &amp; Vault" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="📶 BLE &amp; GATT" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="⏳ Focus Lockout" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
-                        <Button Content="🛡 Antivirus &amp; Proxy" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Net &amp; PCAP" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Phone &amp; Shizuku" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Phone Terminal" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Files &amp; Vault" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ BLE &amp; GATT" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Focus Lockout" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Antivirus &amp; Proxy" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
                     </WrapPanel>
                     <views:OmniSuiteView DataContext="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm}"/>
                 </StackPanel>

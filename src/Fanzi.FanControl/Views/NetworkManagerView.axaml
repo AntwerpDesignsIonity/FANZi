@@ -25,17 +25,17 @@
             <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="6,5">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <WrapPanel Grid.Column="0" Orientation="Horizontal">
-                        <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                        <Button Content="Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
                                 Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="⚡ Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                        <Button Content="Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
                                 Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
-                        <Button Content="🛡 Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                        <Button Content="Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
                                 Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="🛡 Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                        <Button Content="Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
                                 Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
-                        <Button Content="📡 Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                        <Button Content="Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
                                 Classes="primary" IsVisible="{Binding IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="📡 Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                        <Button Content="Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
                                 Classes="ghost" IsVisible="{Binding !IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
                     </WrapPanel>
                     <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding NetworkSectionOptions}"
@@ -76,9 +76,9 @@
                         <Border Grid.Column="1" CornerRadius="8" Background="#0D1E34" BorderBrush="{Binding SpeedTestGradeColor}" BorderThickness="1" Padding="9,3" VerticalAlignment="Center">
                             <TextBlock Text="{Binding SpeedTestGrade}" FontSize="10" FontWeight="Black" Foreground="{Binding SpeedTestGradeColor}"/>
                         </Border>
-                        <Button Grid.Column="2" Content="📡 Ping Google" Command="{Binding PingGoogleCommand}" IsEnabled="{Binding !IsSpeedTesting}"
+                        <Button Grid.Column="2" Content="Ping Google" Command="{Binding PingGoogleCommand}" IsEnabled="{Binding !IsSpeedTesting}"
                                 Classes="ghost" Padding="11,5" FontSize="11" FontWeight="Bold"/>
-                        <Button Grid.Column="3" Content="⚡ Run Speed Test" Command="{Binding RunSpeedTestCommand}" IsEnabled="{Binding !IsSpeedTesting}"
+                        <Button Grid.Column="3" Content="Run Speed Test" Command="{Binding RunSpeedTestCommand}" IsEnabled="{Binding !IsSpeedTesting}"
                                 Classes="primary" Padding="12,5" FontSize="11" FontWeight="Bold"/>
                     </Grid>
 

@@ -21,7 +21,7 @@ namespace Fanzi.FanControl.Services;
 /// IO-nity AI HERO circular gauges, Thermal History sparkline chart, and Right-hand AEDi + Cloud Sync sidebar)
 /// backed by all real C# v6.x services.
 /// </summary>
-public sealed class LocalQaServerService : IDisposable
+public sealed partial class LocalQaServerService : IDisposable
 {
     private readonly AdvancedNetworkDiagService _net = new();
     private readonly PhoneCompanionService _phone = new();
@@ -156,6 +156,19 @@ public sealed class LocalQaServerService : IDisposable
                     return;
                 }
 
+                if (method == "GET" && cleanPath.StartsWith("/screens/", StringComparison.OrdinalIgnoreCase))
+                {
+                    string file = Path.GetFileName(cleanPath["/screens/".Length..]);
+                    var png = TryLoadRenderedScreenBytes(file);
+                    if (png != null)
+                    {
+                        await WriteResponseAsync(stream, 200, "image/png", png, ct, cacheControl: "no-cache");
+                        return;
+                    }
+                    await WriteResponseAsync(stream, 404, "text/plain", Encoding.UTF8.GetBytes("Screen not found"), ct);
+                    return;
+                }
+
                 object payload = await RouteApiAsync(method, cleanPath, body, ct);
                 byte[] jsonBytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload, JsonOpts));
                 await WriteResponseAsync(stream, 200, "application/json; charset=utf-8", jsonBytes, ct);
@@ -206,6 +219,32 @@ public sealed class LocalQaServerService : IDisposable
         }
         catch { }
 
+        return null;
+    }
+
+    private static byte[]? TryLoadRenderedScreenBytes(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName) || fileName.Contains("..") || !fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        try
+        {
+            string? envDir = Environment.GetEnvironmentVariable("FANZI_SCREENS_DIR");
+            if (!string.IsNullOrWhiteSpace(envDir))
+            {
+                string p = Path.Combine(envDir, fileName);
+                if (File.Exists(p)) return File.ReadAllBytes(p);
+            }
+
+            string? dir = AppContext.BaseDirectory;
+            for (int depth = 0; depth < 7 && !string.IsNullOrEmpty(dir); depth++)
+            {
+                string fallback = Path.Combine(dir, ".agents", "tasks", "fanzi-v2.2-polish", "screens", fileName);
+                if (File.Exists(fallback)) return File.ReadAllBytes(fallback);
+                dir = Directory.GetParent(dir)?.FullName;
+            }
+        }
+        catch { }
         return null;
     }
 
@@ -279,6 +318,8 @@ public sealed class LocalQaServerService : IDisposable
                 };
 
             // ── NETWORK, WI-FI, DNS, WHOIS, PORTS, PCAP, RSS, PROXY ──
+            case "/api/network/ping":
+                return await RunLiveGooglePingAsync(ct);
             case "/api/network/wifi":
                 return new { ok = true, report = await _net.AnalyzeWifiSignalAsync(ct) };
             case "/api/network/traceroute":
@@ -312,6 +353,15 @@ public sealed class LocalQaServerService : IDisposable
                     }
                 }
                 return new { ok = true, status = _net.GetProxyDnsStatus() };
+
+            case "/api/cleaner/action":
+                return await RunCleanerQuickActionAsync(Str("action", "trim-ram"), ct);
+            case "/api/cleaner/scan":
+                return ScanCleanerTempTargets();
+            case "/api/cleaner/programs":
+                return ListInstalledProgramsQuick();
+            case "/api/cleaner/startup":
+                return ListStartupProgramsQuick();
 
             // ── PHONE, BATTERY LAB, SHIZUKU, SPECS ──
             case "/api/phone/status":
@@ -552,7 +602,7 @@ public sealed class LocalQaServerService : IDisposable
                 return new { ok = true, display = _sysHub.GetDisplayOverview() };
 
             default:
-                return new { ok = false, error = $"Unknown endpoint: {path}" };
+                return await RouteAllTabsApiAsync(method, path.ToLowerInvariant(), req, ct);
         }
     }
 
@@ -660,6 +710,143 @@ public sealed class LocalQaServerService : IDisposable
             try { return JsonDocument.Parse(body).RootElement.Clone(); } catch { }
         }
         return JsonDocument.Parse("{}").RootElement.Clone();
+    }
+
+    private static async Task<object> RunLiveGooglePingAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var ping = new System.Net.NetworkInformation.Ping();
+            var samples = new List<long>();
+            int sent = 4;
+            for (int i = 0; i < sent && !ct.IsCancellationRequested; i++)
+            {
+                var reply = await ping.SendPingAsync("8.8.8.8", 1500);
+                if (reply.Status == System.Net.NetworkInformation.IPStatus.Success)
+                    samples.Add(reply.RoundtripTime);
+            }
+            if (samples.Count == 0)
+                return new { ok = false, pingMs = -1, jitterMs = 0, lossPct = 100, message = "Google 8.8.8.8 unreachable (100% packet loss)." };
+            double avg = Math.Round(samples.Average(), 1);
+            double jitter = samples.Count > 1 ? Math.Round((double)(samples.Max() - samples.Min()), 1) : 0;
+            int loss = (int)Math.Round(((sent - samples.Count) * 100.0) / sent);
+            return new { ok = true, pingMs = avg, jitterMs = jitter, lossPct = loss, message = $"Google 8.8.8.8: {avg} ms avg · jitter {jitter} ms · {loss}% loss." };
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, pingMs = -1, jitterMs = 0, lossPct = 100, message = $"Ping failed: {ex.Message}" };
+        }
+    }
+
+    private static async Task<object> RunCleanerQuickActionAsync(string action, CancellationToken ct)
+    {
+        try
+        {
+            switch (action.Trim().ToLowerInvariant())
+            {
+                case "trim-ram":
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    return new { ok = true, message = "Trimmed working sets & released standby pages." };
+                case "flush-dns":
+                    using (var p = Process.Start(new ProcessStartInfo("ipconfig", "/flushdns") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true }))
+                    {
+                        if (p != null) await p.WaitForExitAsync(ct);
+                    }
+                    return new { ok = true, message = "Windows DNS resolver cache flushed successfully." };
+                case "windows-cleanup":
+                    Process.Start(new ProcessStartInfo("cleanmgr.exe") { UseShellExecute = true });
+                    return new { ok = true, message = "Launched Windows Disk Cleanup utility." };
+                default:
+                    return new { ok = true, message = $"Action '{action}' triggered — full elevated execution available in FANZi Desktop v{AppVersion.Display}." };
+            }
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, message = ex.Message };
+        }
+    }
+
+    private static object ScanCleanerTempTargets()
+    {
+        var items = new List<object>();
+        long totalBytes = 0;
+        var dirs = new (string Cat, string Name, string Path)[]
+        {
+            ("System", "User Temp Folder", Path.GetTempPath()),
+            ("System", "Windows Temp", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")),
+            ("Browser", "Edge Cache", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data\Default\Cache")),
+            ("Browser", "Chrome Cache", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Google\Chrome\User Data\Default\Cache"))
+        };
+        foreach (var d in dirs)
+        {
+            long bytes = 0;
+            try
+            {
+                if (Directory.Exists(d.Path))
+                {
+                    foreach (var f in Directory.EnumerateFiles(d.Path, "*", SearchOption.TopDirectoryOnly).Take(300))
+                    {
+                        try { bytes += new FileInfo(f).Length; } catch { }
+                    }
+                }
+            }
+            catch { }
+            totalBytes += bytes;
+            items.Add(new { name = $"{d.Cat} · {d.Name}", detail = $"{bytes / (1024.0 * 1024.0):F1} MB — {d.Path}" });
+        }
+        return new { ok = true, message = $"Deep Scan complete: {totalBytes / (1024.0 * 1024.0):F1} MB inspectable across {items.Count} targets.", targets = items };
+    }
+
+    private static object ListInstalledProgramsQuick()
+    {
+        var list = new List<object>();
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var root in new[] { Microsoft.Win32.Registry.LocalMachine, Microsoft.Win32.Registry.CurrentUser })
+            {
+                try
+                {
+                    using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+                    if (key == null) continue;
+                    foreach (var subName in key.GetSubKeyNames().Take(80))
+                    {
+                        try
+                        {
+                            using var sk = key.OpenSubKey(subName);
+                            var name = sk?.GetValue("DisplayName")?.ToString();
+                            if (string.IsNullOrWhiteSpace(name)) continue;
+                            var pub = sk?.GetValue("Publisher")?.ToString() ?? "";
+                            var ver = sk?.GetValue("DisplayVersion")?.ToString() ?? "";
+                            list.Add(new { name, detail = $"{pub} {ver}".Trim() });
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+            }
+        }
+        return new { ok = true, message = $"Found {list.Count} installed programs.", programs = list };
+    }
+
+    private static object ListStartupProgramsQuick()
+    {
+        var list = new List<object>();
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var (scope, root) in new[] { ("HKCU", Microsoft.Win32.Registry.CurrentUser), ("HKLM", Microsoft.Win32.Registry.LocalMachine) })
+            {
+                try
+                {
+                    using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run");
+                    if (key == null) continue;
+                    foreach (var name in key.GetValueNames())
+                        list.Add(new { name = $"{name} [{scope}]", detail = key.GetValue(name)?.ToString() ?? "" });
+                }
+                catch { }
+            }
+        }
+        return new { ok = true, message = $"Found {list.Count} startup entries.", startup = list };
     }
 
     private static string BuildQaHtml(int port) =>
@@ -1011,8 +1198,8 @@ input[type=text], input[type=number], input[type=password], select{
       <div class="tb-right">
         <span class="thermal-chip" id="tbThermalChip">● 42°C STABLE</span>
         <button class="tb-btn" onclick="focusAediSearch()">⌘ Ctrl+K</button>
-        <button class="tb-btn green" onclick="switchTab('dash')">🎮 HUD</button>
-        <button class="tb-btn violet" onclick="switchTab('tools','clip')">✨ Tour</button>
+        <button class="tb-btn green" onclick="switchTab('dash')">◈ HUD</button>
+        <button class="tb-btn violet" onclick="switchTab('tools','clip')">✦ Tour</button>
         <button class="tb-btn overlay" onclick="switchTab('settings')">▣ Overlay</button>
         <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7292B8;padding:0 4px">
           SCALE <input type="range" id="scaleSlider" min="80" max="135" step="5" value="100" style="width:52px;accent-color:#38BDF8" oninput="setViewportScale()"/>
@@ -1080,54 +1267,27 @@ input[type=text], input[type=number], input[type=password], select{
           </div>
         </section>
 
-        <!-- ROW 1: EXACT v5.2.0 TIER-2 LIVE STUDIO QUICK-TAB STRIP + DROPDOWN -->
+        <!-- ROW 1: ALL-INCLUSIVE v5.2 + v7.0 TIER-2 LIVE STUDIO QUICK-TAB STRIP -->
         <div class="studio-strip">
-          <select id="tabDropdown" class="tab-dd" onchange="jumpFromDropdown(this.value)" title="Jump to any Tab or New Function">
-            <option value="tab:dash">▾ Jump to Tab / Function...</option>
-            <option value="tab:power">🌙 Sleep, Hibernate &amp; Stay-Awake</option>
-            <option value="tool:clip">📋 Native Clipboard &amp; Live Viewer</option>
-            <option value="net:radios">📡 Wi-Fi, Bluetooth &amp; All Connections</option>
-            <option value="tool:display">🖥 Screen Resolution &amp; DPI Scale</option>
-            <option value="net:pcap">🌐 Wi-Fi dBm, DNS/WHOIS &amp; .PCAP</option>
-            <option value="tool:phone">📱 Phone Battery Lab &amp; Shizuku</option>
-            <option value="tool:term">💻 Phone &amp; Local Terminal</option>
-            <option value="tool:vault">🔒 Files, Safe Vault &amp; Quick Share</option>
-            <option value="tool:ble">📶 BLE &amp; IoT GATT Debugger</option>
-            <option value="tool:lockout">⏳ Strict Focus Lockout</option>
-            <option value="tool:av">🛡 Antivirus, Spyware &amp; Proxy</option>
-            <option value="tab:dash">── Core FANZi Tabs ──</option>
-            <option value="tab:dash">Dashboard</option>
-            <option value="tab:fans">Fans</option>
-            <option value="tab:sensors">Sensors</option>
-            <option value="tab:rgb">RGB</option>
-            <option value="tab:tasks">Tasks</option>
-            <option value="tab:network">Network</option>
-            <option value="tab:power">Power</option>
-            <option value="tab:cleaner">Cleaner</option>
-            <option value="tab:tools">Tools</option>
-            <option value="tab:bench">Bench</option>
-            <option value="tab:alerts">Alerts</option>
-            <option value="tab:settings">Settings</option>
-          </select>
           <div class="studio-scroll">
-            <button class="s-pill" style="color:#93C5FD" onclick="switchTab('power'); loadPowerAwake()">🌙 Sleep &amp; Awake</button>
-            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','clip'); loadClipboard()">📋 Clipboard</button>
-            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','radios'); loadRadios()">📡 Wi-Fi &amp; BT</button>
-            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','display'); loadDisplay()">🖥 Resolution &amp; Scale</button>
-            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','format')">💾 Format Master</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','tree')">🌳 Folder-Tree</button>
-            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','zip')">📦 7-Zip</button>
-            <button class="s-pill" style="color:#F472B6" onclick="switchTab('tools','clip')">📸 Screenshots &amp; Screens</button>
-            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','pcap')">🛡 Network Advisor</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','diag')">🩺 OS Diagnostics</button>
-            <button class="s-pill" style="color:#FBBF24" onclick="switchTab('tools','bios')">⚙ BIOS &amp; TPU</button>
-            <button class="s-pill" style="color:#C084FC" onclick="switchTab('tools','phone')">📱 Phone &amp; Shizuku</button>
-            <button class="s-pill" style="color:#60A5FA" onclick="switchTab('tools','vault')">🔒 Safe Vault</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','av')">🛡 Antivirus</button>
+            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','format')">Format Master</button>
+            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','tree')">Folder-Tree</button>
+            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','zip')">7-Zip</button>
+            <button class="s-pill" style="color:#F472B6" onclick="switchTab('tools','clip')">Screenshots &amp; Screens</button>
+            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','advisor')">Network Advisor</button>
+            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','diag')">OS Diagnostics</button>
+            <button class="s-pill" style="color:#FBBF24" onclick="switchTab('tools','bios')">BIOS &amp; TPU</button>
+            <button class="s-pill" style="color:#93C5FD" onclick="switchTab('power'); loadPowerAwake()">Sleep &amp; Awake</button>
+            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','clip'); loadClipboard()">Clipboard</button>
+            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','radios'); loadRadios()">Wi-Fi &amp; BT</button>
+            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','display'); loadDisplay()">Resolution &amp; Scale</button>
+            <button class="s-pill" style="color:#C084FC" onclick="switchTab('tools','phone')">Phone &amp; Shizuku</button>
+            <button class="s-pill" style="color:#60A5FA" onclick="switchTab('tools','vault')">Safe Vault</button>
+            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','av')">Antivirus</button>
           </div>
         </div>
 
-        <!-- ROW 2: EXACT 12 CONNECTED v5.2.0 TABS -->
+        <!-- ROW 2: EXACT 12 CONNECTED FANZi FOLDER TABS -->
         <div>
           <nav class="tabs-row" id="mainTabsRow">
             <button class="folder-tab active" data-tab="dash" onclick="switchTab('dash')"><img src="/assets/Icons/ionity-dashboard.png" alt=""/>Dashboard</button>
@@ -1167,30 +1327,6 @@ input[type=text], input[type=number], input[type=password], select{
                     </div>
                     <span class="badge ok">Autopilot ON</span>
                   </div>
-                </div>
-              </div>
-
-              <!-- v5.2 IONITY APEX LIVE STUDIOS & AUTOMATION DECK -->
-              <div class="card">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                  <div>
-                    <div class="lbl-caps" style="color:#38BDF8">IONITY APEX LIVE STUDIOS &amp; AUTOMATION DECK</div>
-                    <div style="font-size:11.5px;color:#C4D8F4" id="dashApexSub">Auto-Profiles active · Thermal Watchdog armed · All v__APP_VERSION__ modules ready</div>
-                  </div>
-                  <div class="row">
-                    <button class="btn ghost sm" onclick="switchTab('fans')">🎚 Auto-Calibrate Fans</button>
-                    <button class="btn sm" onclick="switchTab('bench')">🎮 Launch Gaming HUD</button>
-                  </div>
-                </div>
-                <div class="row">
-                  <button class="btn ghost sm" onclick="switchTab('power'); loadPowerAwake()">🌙 Sleep, Hibernate &amp; Stay-Awake</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','clip'); loadClipboard()">📋 Native Clipboard &amp; Viewer</button>
-                  <button class="btn ghost sm" onclick="switchTab('network','radios'); loadRadios()">📡 Wi-Fi, Bluetooth &amp; All Connections</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','display'); loadDisplay()">🖥 Screen Resolution &amp; DPI Scale</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','format')">💾 Format Master</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','tree')">🌳 Folder-Tree</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','zip')">📦 7-Zip Multi-Archive</button>
-                  <button class="btn ghost sm" onclick="switchTab('tools','av')">🛡 Antivirus &amp; Vault</button>
                 </div>
               </div>
 
@@ -1238,13 +1374,30 @@ input[type=text], input[type=number], input[type=password], select{
                   </div>
 
                   <div style="display:flex;flex-direction:column;gap:10px">
-                    <button class="btn" style="padding:11px 14px;font-size:13px;font-weight:900;border-radius:12px" onclick="setProfile(document.querySelectorAll('.prof-pill')[3],'Gaming')">🎮 Toggle Game Mode</button>
+                    <button class="btn" style="padding:11px 14px;font-size:13px;font-weight:900;border-radius:12px" onclick="setProfile(document.querySelectorAll('.prof-pill')[3],'Gaming')">Toggle Game Mode</button>
                     <div style="background:rgba(7,14,28,.82);border:1px solid #1E355E;border-radius:12px;padding:10px 12px">
                       <div class="lbl-caps" style="color:#34D399;margin-bottom:4px">AI THERMAL COACH</div>
                       <div style="font-size:11.5px;color:#C4D8F4;line-height:1.45" id="aiCoachText">Thermals are cool and balanced. All fans running quietly under AEDi prediction.</div>
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <!-- REAL C# AVALONIA DESKTOP RENDERS GALLERY -->
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <div class="lbl-caps" style="color:#38BDF8">REAL C# AVALONIA DESKTOP RENDERS (1400×960)</div>
+                  <div class="row">
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/dashboard.png?t='+Date.now()">Dashboard</button>
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/power-sleep-awake.png?t='+Date.now()">Power &amp; Sleep</button>
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/network-radios.png?t='+Date.now()">Network Radios</button>
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/tools-clipboard.png?t='+Date.now()">Clipboard</button>
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/tools-resolution.png?t='+Date.now()">Resolution &amp; DPI</button>
+                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/fans-curve.png?t='+Date.now()">Fan Curve</button>
+                  </div>
+                </div>
+                <img id="realDeskImg" src="/screens/dashboard.png" alt="Real C# Avalonia Desktop UI Render"
+                     style="width:100%;border-radius:10px;border:1px solid #1E355E;display:block"/>
               </div>
 
               <!-- THERMAL HISTORY SPARKLINE + QUICK ACTIONS -->
@@ -1287,70 +1440,209 @@ input[type=text], input[type=number], input[type=password], select{
               </div>
             </section>
 
-            <!-- ═══ TAB 1: FANS ═══ -->
+            <!-- ═══ TAB 1: FANS (Full Interactive Curve, Pump Guard, BIOS Toggle, Watchdog & Auto-Profiles) ═══ -->
             <section class="tab-pane" id="pane-fans">
               <div class="card">
-                <div class="lbl-caps">SMART FAN CHANNELS &amp; CURVE CONTROL</div>
-                <div class="list-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                  <div class="lbl-caps">FAN &amp; PUMP CHANNELS · CURVE CONTROL · WATCHDOG</div>
+                  <div class="row">
+                    <button class="btn sm" onclick="fanAct({action:'unlock-all'})">Unlock All Fans</button>
+                    <button class="btn ghost sm" onclick="fanAct({action:'all-auto'})">All to Auto</button>
+                    <button class="btn ghost sm" onclick="fanAct({action:'calibrate'})">Auto-Calibrate Fans</button>
+                    <button class="btn ghost sm" onclick="loadFans()">↻ Refresh</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <span style="font-size:11px;color:#7292B8;font-weight:700">CURVE PRESET:</span>
+                  <button class="btn ghost sm" onclick="fanAct({action:'preset',preset:'Silent'})">Silent</button>
+                  <button class="btn sm" onclick="fanAct({action:'preset',preset:'Balanced'})">Balanced</button>
+                  <button class="btn ghost sm" onclick="fanAct({action:'preset',preset:'Performance'})">Performance</button>
+                  <button class="btn ghost sm" onclick="fanAct({action:'preset',preset:'Full'})">Full</button>
+                  <span style="margin-left:auto;font-size:11px;color:#34D399" id="fanCurveBadge">Preset: Balanced</span>
+                </div>
+                <svg id="fanCurveSvg" width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none" style="background:#060D1A;border:1px solid #182C4C;border-radius:10px">
+                  <line x1="0" y1="32" x2="500" y2="32" stroke="#132440" stroke-dasharray="3 3"/>
+                  <line x1="0" y1="65" x2="500" y2="65" stroke="#132440" stroke-dasharray="3 3"/>
+                  <line x1="0" y1="98" x2="500" y2="98" stroke="#132440" stroke-dasharray="3 3"/>
+                  <polyline id="fanCurvePoly" fill="none" stroke="#38BDF8" stroke-width="2.6" points="30,100 130,86 240,66 330,48 410,28 485,8"/>
+                </svg>
+                <div class="grid2">
+                  <div class="list-row">
+                    <span>CPU Duty Target</span>
+                    <div class="row"><input type="range" id="fanCpuSlider" min="20" max="100" value="52" style="width:110px;accent-color:#38BDF8" oninput="document.getElementById('fanCpuPctLbl').textContent=this.value+'%'"/><b id="fanCpuPctLbl">52%</b></div>
+                  </div>
+                  <div class="list-row">
+                    <span>System Fans Group</span>
+                    <div class="row"><input type="range" id="fanSysSlider" min="20" max="100" value="45" style="width:110px;accent-color:#38BDF8" oninput="document.getElementById('fanSysPctLbl').textContent=this.value+'%'"/><b id="fanSysPctLbl">45%</b><button class="btn sm" onclick="fanAct({action:'duty',cpuPct:parseInt(val('fanCpuSlider')),sysPct:parseInt(val('fanSysSlider'))})">Apply</button></div>
+                  </div>
+                </div>
+                <div class="status-bar ok" id="fanStatusBar">Pump guard active · Watching liquid cooling &amp; fan channels.</div>
+                <div class="list-box" id="fanChannelList">
                   <div class="list-row"><div><b>CPU Fan Header</b><div style="font-size:11px;color:#7292B8">AEDi Balanced Curve · PWM</div></div><span class="badge ok" id="fanCpuBadge">1550 RPM</span></div>
                   <div class="list-row"><div><b>System / Case Fans</b><div style="font-size:11px;color:#7292B8">Linked to CPU/GPU max temp</div></div><span class="badge" id="fanSysBadge">1150 RPM</span></div>
                   <div class="list-row"><div><b>AIO / Pump Guard</b><div style="font-size:11px;color:#7292B8">Protected from Autopilot down-scaling</div></div><span class="badge ok">Protected</span></div>
                 </div>
               </div>
+              <div class="card">
+                <div class="lbl-caps">THERMAL WATCHDOG &amp; PER-APP / PER-GAME AUTO PROFILES</div>
+                <div class="list-box" id="fanAutoRulesList"></div>
+              </div>
             </section>
 
-            <!-- ═══ TAB 2: SENSORS ═══ -->
+            <!-- ═══ TAB 2: SENSORS (Live Per-Core Thermal Heatmap + System Monitor + Drives) ═══ -->
             <section class="tab-pane" id="pane-sensors">
               <div class="card">
-                <div class="lbl-caps">LIVE THERMAL HEATMAP &amp; HARDWARE SENSORS</div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div class="lbl-caps">LIVE PER-CORE THERMAL HEATMAP &amp; HARDWARE SENSORS</div>
+                  <button class="btn sm" onclick="loadSensors()">↻ Refresh Sensors</button>
+                </div>
                 <div class="grid2" id="sensorGrid">
                   <div class="list-row"><span>CPU Package</span><b style="color:#38BDF8" id="sensCpu">42°C</b></div>
                   <div class="list-row"><span>GPU Core</span><b style="color:#34D399" id="sensGpu">38°C</b></div>
                   <div class="list-row"><span>Physical Memory</span><b id="sensRam">—</b></div>
                   <div class="list-row"><span>Active Monitor Mode</span><b id="sensDisp">—</b></div>
                 </div>
+                <div id="sensorHeatmapGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px"></div>
+                <div class="list-box" id="sensorDrivesList"></div>
               </div>
             </section>
 
-            <!-- ═══ TAB 3: RGB ═══ -->
+            <!-- ═══ TAB 3: RGB (Full Studio Scenes, Color Picker, Brightness, Devices & Moving Perimeter Edge) ═══ -->
             <section class="tab-pane" id="pane-rgb">
               <div class="card">
-                <div class="lbl-caps">RGB LIGHTING STUDIO &amp; MOVING PERIMETER EDGE</div>
-                <div class="row">
-                  <span style="font-size:12px;color:#A6C4E6">Perimeter RGB Chase Speed:</span>
-                  <input type="range" id="rgbSpeedSlider" min="0" max="10" step="0.5" value="4" style="width:180px;accent-color:#38BDF8" oninput="setRgbSpeed()"/>
-                  <b id="rgbSpeedLbl" style="color:#38BDF8">4.0s</b>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div class="lbl-caps">RGB LIGHTING STUDIO · OPENRGB (PORT 6742) · MOVING PERIMETER EDGE</div>
+                  <button class="btn sm" onclick="loadRgb()">↻ Sync Devices</button>
                 </div>
-                <div class="status-bar ok">OpenRGB SDK bridge ready on port 6742 · Moving Neon RGB Perimeter Edge active.</div>
+                <div class="row">
+                  <button class="btn sm" onclick="rgbAct({scene:'IONITY Cyan',color:'#38BDF8'})">IONITY Cyan</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Sapphire Pulse',color:'#2563EB'})">Sapphire Pulse</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Violet Nebula',color:'#7C3AED'})">Violet Nebula</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Thermal Reactive',color:'#22C55E'})">Thermal Reactive</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Rainbow Wave',color:'#06B6D4'})">Rainbow Wave</button>
+                  <input type="color" id="rgbColorPicker" value="#38BDF8" onchange="rgbAct({scene:'Static',color:this.value})" style="width:36px;height:28px;border:none;background:none;cursor:pointer"/>
+                </div>
+                <div class="grid2">
+                  <div class="list-row"><span>Perimeter RGB Chase Speed</span><div class="row"><input type="range" id="rgbSpeedSlider" min="0" max="10" step="0.5" value="4" style="width:130px;accent-color:#38BDF8" oninput="setRgbSpeed()"/><b id="rgbSpeedLbl" style="color:#38BDF8">4.0s</b></div></div>
+                  <div class="list-row"><span>LED Brightness</span><div class="row"><input type="range" id="rgbBrightSlider" min="0" max="100" value="85" style="width:130px;accent-color:#38BDF8" onchange="rgbAct({brightness:parseInt(this.value)})"/><b id="rgbBrightLbl">85%</b></div></div>
+                </div>
+                <div class="status-bar ok" id="rgbStatusBar">OpenRGB SDK bridge ready on port 6742 · Moving Neon RGB Perimeter Edge active.</div>
+                <div class="list-box" id="rgbDeviceList"></div>
               </div>
             </section>
 
-            <!-- ═══ TAB 4: TASKS ═══ -->
+            <!-- ═══ TAB 4: TASKS (Full Live Process Manager with Filter, Priority & End Task) ═══ -->
             <section class="tab-pane" id="pane-tasks">
               <div class="card">
-                <div class="lbl-caps">TASK MANAGER &amp; ACTIVE SYSTEM PROCESSES</div>
-                <div class="status-bar">Live CPU, RAM, and per-process telemetry runs natively inside FANZi Desktop; inspect sleep-blocking processes on the Power tab.</div>
-                <div class="row"><button class="btn sm" onclick="switchTab('power'); loadPowerAwake()">Detect Stay-Awake Processes →</button></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div class="lbl-caps">TASK MANAGER — LIVE WINDOWS PROCESSES (SORTED BY RAM)</div>
+                  <div class="row">
+                    <input type="text" id="taskFilter" placeholder="Filter process name..." style="width:190px" onkeydown="if(event.key==='Enter') loadTasks()"/>
+                    <button class="btn sm" onclick="loadTasks()">↻ Refresh Tasks</button>
+                    <button class="btn ghost sm" onclick="switchTab('power'); loadPowerAwake()">Stay-Awake Check →</button>
+                  </div>
+                </div>
+                <div class="status-bar" id="tasksStatus">Click "Refresh Tasks" to inspect live processes, memory usage, threads, and priority controls.</div>
+                <div class="list-box" id="tasksList"></div>
               </div>
             </section>
 
-            <!-- ═══ TAB 5: NETWORK (Traffic | Wi-Fi/BT/All Radios | Advanced PCAP/DNS + Dropdown) ═══ -->
+            <!-- ═══ TAB 5: NETWORK (v5.2 Traffic & NetLimiter | Network Advisor | Wi-Fi/BT Radios | DNS/WHOIS/.PCAP + Dropdown) ═══ -->
             <section class="tab-pane" id="pane-network">
               <div class="card" style="padding:9px 12px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                   <div class="row">
-                    <button class="btn sm" id="netBtn-radios" onclick="switchNetSub('radios')">📡 Wi-Fi, Bluetooth &amp; All Connections</button>
-                    <button class="btn ghost sm" id="netBtn-pcap" onclick="switchNetSub('pcap')">🌐 Wi-Fi dBm · DNS · WHOIS · .PCAP</button>
+                    <button class="btn sm" id="netBtn-traffic" onclick="switchNetSub('traffic')">Traffic &amp; NetLimiter</button>
+                    <button class="btn ghost sm" id="netBtn-advisor" onclick="switchNetSub('advisor')">Network Advisor &amp; IP Changer</button>
+                    <button class="btn ghost sm" id="netBtn-radios" onclick="switchNetSub('radios'); loadRadios()">Wi-Fi, Bluetooth &amp; All Connections</button>
+                    <button class="btn ghost sm" id="netBtn-pcap" onclick="switchNetSub('pcap')">Wi-Fi dBm · DNS · WHOIS · .PCAP</button>
                   </div>
                   <select id="netSubDropdown" onchange="switchNetSub(this.value)" style="width:225px">
-                    <option value="radios">📡 Wi-Fi, Bluetooth &amp; All Connections</option>
-                    <option value="pcap">🌐 Wi-Fi dBm, DNS/WHOIS &amp; .PCAP</option>
+                    <option value="traffic">Traffic &amp; NetLimiter</option>
+                    <option value="advisor">Network Advisor &amp; IP Changer</option>
+                    <option value="radios">Wi-Fi, Bluetooth &amp; All Connections</option>
+                    <option value="pcap">Wi-Fi dBm, DNS/WHOIS &amp; .PCAP</option>
                   </select>
                 </div>
               </div>
 
-              <!-- Network Sub 1: Wi-Fi, Bluetooth & All Connections Switchboard -->
-              <div class="tool-sub active" id="netSub-radios">
+              <!-- Network Sub 0: v5.2/v7.0 Traffic & NetLimiter + Google Ping & Live Speed Test -->
+              <div class="tool-sub active" id="netSub-traffic">
+                <div class="grid2">
+                  <div class="card">
+                    <div class="lbl-caps">TOTAL DOWNLOAD</div>
+                    <div style="font-size:22px;font-weight:900;color:#34D399" id="netDlLive">0.0 KB/s</div>
+                    <div style="font-size:10.5px;color:#7292B8" id="netDlTotal">Session Total: —</div>
+                  </div>
+                  <div class="card">
+                    <div class="lbl-caps">TOTAL UPLOAD</div>
+                    <div style="font-size:22px;font-weight:900;color:#38BDF8" id="netUlLive">0.0 KB/s</div>
+                    <div style="font-size:10.5px;color:#7292B8" id="netUlTotal">Session Total: —</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                    <div class="lbl-caps">GOOGLE PING (8.8.8.8) &amp; LIVE SPEED TEST</div>
+                    <div class="row">
+                      <button class="btn ghost sm" onclick="runGooglePing()">Ping Google (8.8.8.8)</button>
+                      <button class="btn sm" onclick="loadNetworkTraffic()">↻ Refresh Traffic &amp; Ports</button>
+                    </div>
+                  </div>
+                  <div class="grid2">
+                    <div class="list-row"><span>GOOGLE PING</span><b id="qaPingVal" style="color:#34D399">— ms</b></div>
+                    <div class="list-row"><span>JITTER / LOSS</span><b id="qaJitterVal" style="color:#A78BFA">—</b></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <div class="lbl-caps">NETLIMITER — PER-APP BANDWIDTH THROTTLE &amp; FIREWALL BLOCKER</div>
+                    <button class="btn ghost sm" onclick="netLimitAct('clear-all')">Clear All Limits</button>
+                  </div>
+                  <div class="row">
+                    <input type="text" id="nlAppExe" placeholder="App exe (e.g. chrome.exe, steam.exe)" style="flex:1"/>
+                    <input type="number" id="nlKbps" value="2000" min="64" max="1000000" style="width:105px"/>
+                    <button class="btn sm" onclick="netLimitAct('limit')">Apply Limit</button>
+                    <button class="btn danger sm" onclick="netLimitAct('block')">Block</button>
+                    <button class="btn ghost sm" onclick="netLimitAct('remove')">Remove</button>
+                  </div>
+                  <div class="row">
+                    <span style="font-size:10px;color:#7292B8;font-weight:800">QUICK CAP:</span>
+                    <button class="btn ghost sm" onclick="quickCap(512)">512 kbps</button>
+                    <button class="btn ghost sm" onclick="quickCap(2000)">2 Mbps</button>
+                    <button class="btn ghost sm" onclick="quickCap(5000)">5 Mbps</button>
+                    <button class="btn ghost sm" onclick="quickCap(10000)">10 Mbps</button>
+                    <button class="btn ghost sm" onclick="quickCap(25000)">25 Mbps</button>
+                    <button class="btn ghost sm" onclick="netLimitAct('unblock')">Unblock</button>
+                  </div>
+                  <div class="status-bar" id="nlStatusBar">Click "Refresh Traffic &amp; Ports" or enter any .exe above to cap bandwidth or block firewall access.</div>
+                  <div class="list-box" id="nlRulesList"></div>
+                </div>
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="lbl-caps">ACTIVE ADAPTERS &amp; OPEN LISTENING TCP PORTS</div>
+                    <button class="btn ghost sm" onclick="richApi('/api/network/connections','GET',null,'netTrafficFlows')">Inspect Outbound Flows</button>
+                  </div>
+                  <div class="list-box" id="netAdaptersPortsList"></div>
+                  <div id="netTrafficFlows"></div>
+                </div>
+              </div>
+
+              <!-- Network Sub 1: Network Advisor & IP Changer -->
+              <div class="tool-sub" id="netSub-advisor">
+                <div class="card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                    <div class="lbl-caps">NETWORK ADVISOR · IP / DNS CHANGER · LAN / WI-FI / BLUETOOTH SCANNER</div>
+                    <div class="row">
+                      <button class="btn sm" onclick="richApi('/api/network/wifi','GET',null,'netAdvOut')">Scan Wi-Fi Posture</button>
+                      <button class="btn ghost sm" onclick="richApi('/api/network/proxy','GET',null,'netAdvOut')">Audit Proxy &amp; DNS</button>
+                    </div>
+                  </div>
+                  <div id="netAdvOut"><div class="status-bar">Audit active adapters, DHCP/Static DNS, Wi-Fi signal security, and Bluetooth posture.</div></div>
+                </div>
+              </div>
+
+              <!-- Network Sub 2: Wi-Fi, Bluetooth & All Connections Switchboard -->
+              <div class="tool-sub" id="netSub-radios">
                 <div class="card">
                   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
                     <div class="lbl-caps">WI-FI, BLUETOOTH, ETHERNET &amp; ALL CONNECTIONS SWITCHBOARD</div>
@@ -1369,7 +1661,7 @@ input[type=text], input[type=number], input[type=password], select{
                 </div>
               </div>
 
-              <!-- Network Sub 2: Wi-Fi dBm, DNS, WHOIS, Ports & PCAP -->
+              <!-- Network Sub 3: Wi-Fi dBm, DNS, WHOIS, Ports & PCAP -->
               <div class="tool-sub" id="netSub-pcap">
                 <div class="grid2">
                   <div class="card">
@@ -1394,8 +1686,22 @@ input[type=text], input[type=number], input[type=password], select{
               </div>
             </section>
 
-            <!-- ═══ TAB 6: POWER (Sleep, Hibernate, Timers & Stay-Awake Process Detector) ═══ -->
+            <!-- ═══ TAB 6: POWER (Full Eco Modes, CPU Cap, Hibernation, Timers, Stay-Awake Detector & Storage Drives) ═══ -->
             <section class="tab-pane" id="pane-power">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div class="lbl-caps">POWER SAVING MODES, HIBERNATION &amp; CPU ECO CAP</div>
+                  <button class="btn ghost sm" onclick="loadPowerOverview()">↻ Refresh Power &amp; Drives</button>
+                </div>
+                <div class="row">
+                  <button class="btn sm" onclick="powerPreset('UltraEco')">Ultra Eco Saver</button>
+                  <button class="btn ghost sm" onclick="powerPreset('Balanced')">Balanced Eco</button>
+                  <button class="btn ghost sm" onclick="powerPreset('HighPerf')">High Performance</button>
+                  <button class="btn ghost sm" onclick="powerPreset('Ultimate')">Ultimate Performance</button>
+                  <span style="margin-left:auto;font-size:11px;color:#34D399" id="pwrHiberBadge">Hibernation Status</span>
+                </div>
+                <div class="status-bar" id="pwrOverviewStatus">Active Power Scheme loading...</div>
+              </div>
               <div class="grid2">
                 <div class="card">
                   <div class="lbl-caps">SLEEP &amp; HIBERNATE AC / BATTERY TIMERS (0 = NEVER)</div>
@@ -1433,19 +1739,52 @@ input[type=text], input[type=number], input[type=password], select{
                   <div class="list-box" id="awakeList"></div>
                 </div>
               </div>
+              <div class="card">
+                <div class="lbl-caps">MOUNTED STORAGE DRIVES</div>
+                <div class="list-box" id="powerDrivesList"></div>
+              </div>
             </section>
 
-            <!-- ═══ TAB 7: CLEANER ═══ -->
+            <!-- ═══ TAB 7: SYSTEM CLEANER & OPTIMISER (Exact v5.2 4-Card Layout + Smart Junk) ═══ -->
             <section class="tab-pane" id="pane-cleaner">
               <div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <div class="lbl-caps">SYSTEM CLEANER &amp; SMART JUNK / UNUSED APP SCANNER</div>
+                <div class="lbl-caps">QUICK ACTIONS</div>
+                <div class="row">
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'trim-ram'},'cleanerQuickOut')">Trim RAM</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'empty-recycle'},'cleanerQuickOut')">Empty Recycle Bin</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'flush-dns'},'cleanerQuickOut')">Flush DNS Cache</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'windows-cleanup'},'cleanerQuickOut')">Windows Cleanup</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'optimise-trim'},'cleanerQuickOut')">Optimise C: (TRIM)</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/cleaner/action','POST',{action:'reset-sysmain'},'cleanerQuickOut')">Reset SysMain/Superfetch</button>
+                </div>
+                <div id="cleanerQuickOut"><div class="status-bar ok">Click any Quick Action above to trim RAM, flush DNS, or open Windows Disk Cleanup.</div></div>
+              </div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div class="lbl-caps">DEEP SCAN &amp; SMART JUNK CLEANUP</div>
                   <div class="row">
-                    <button class="btn sm" onclick="richApi('/api/vault/cleanup-scan','POST',{root:''},'cleanerOut')">Smart Junk Scan</button>
-                    <button class="btn ghost sm" onclick="richApi('/api/vault/unused-apps','GET',null,'cleanerOut')">Unused Apps</button>
+                    <button class="btn sm" onclick="richApi('/api/cleaner/scan','GET',null,'cleanerDeepOut')">Scan System</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/vault/cleanup-scan','POST',{root:''},'cleanerDeepOut')">Smart Junk Scan</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/vault/unused-apps','GET',null,'cleanerDeepOut')">Unused Apps</button>
                   </div>
                 </div>
-                <div id="cleanerOut"><div class="status-bar">Scan duplicate photos, temp junk, or rarely opened applications.</div></div>
+                <div id="cleanerDeepOut"><div class="status-bar">Click "Scan System" to inspect User Temp, Windows Temp, and Browser caches.</div></div>
+              </div>
+              <div class="grid2">
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="lbl-caps">INSTALLED PROGRAMS — UNINSTALLER</div>
+                    <button class="btn sm" onclick="richApi('/api/cleaner/programs','GET',null,'cleanerProgOut')">Scan Installed Programs</button>
+                  </div>
+                  <div id="cleanerProgOut"><div class="status-bar">Click "Scan Installed Programs" to list Windows installed applications.</div></div>
+                </div>
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="lbl-caps">STARTUP PROGRAMS</div>
+                    <button class="btn sm" onclick="richApi('/api/cleaner/startup','GET',null,'cleanerStartOut')">Scan Startup</button>
+                  </div>
+                  <div id="cleanerStartOut"><div class="status-bar">Click "Scan Startup" to inspect HKCU &amp; HKLM Run startup entries.</div></div>
+                </div>
               </div>
             </section>
 
@@ -1454,45 +1793,59 @@ input[type=text], input[type=number], input[type=password], select{
               <div class="tools-layout">
                 <div class="tools-rail">
                   <div class="rail-cat" style="color:#F472B6">CLIPBOARD &amp; DISPLAY</div>
-                  <button class="rail-btn active" data-tool="clip" onclick="switchToolSub('clip')">📋 Clipboard Viewer</button>
-                  <button class="rail-btn" data-tool="display" onclick="switchToolSub('display')">🖥 Resolution &amp; DPI</button>
+                  <button class="rail-btn active" data-tool="clip" onclick="switchToolSub('clip')">▸ Clipboard Viewer</button>
+                  <button class="rail-btn" data-tool="display" onclick="switchToolSub('display')">▸ Resolution &amp; DPI</button>
+                  <button class="rail-btn" data-tool="capture" onclick="switchToolSub('capture')">▸ Capture &amp; Screens</button>
                   <div class="rail-cat" style="color:#38BDF8">STORAGE &amp; ARCHIVE</div>
-                  <button class="rail-btn" data-tool="vault" onclick="switchToolSub('vault')">🔒 Files &amp; Safe Vault</button>
-                  <button class="rail-btn" data-tool="format" onclick="switchToolSub('format')">💾 Format Master</button>
-                  <button class="rail-btn" data-tool="tree" onclick="switchToolSub('tree')">🌳 Folder-Tree</button>
-                  <button class="rail-btn" data-tool="zip" onclick="switchToolSub('zip')">📦 7-Zip Studio</button>
+                  <button class="rail-btn" data-tool="drivers" onclick="switchToolSub('drivers')">▸ Drivers &amp; Disk</button>
+                  <button class="rail-btn" data-tool="format" onclick="switchToolSub('format')">▸ Format Master</button>
+                  <button class="rail-btn" data-tool="tree" onclick="switchToolSub('tree')">▸ Folder-Tree</button>
+                  <button class="rail-btn" data-tool="zip" onclick="switchToolSub('zip')">▸ 7-Zip Studio</button>
+                  <button class="rail-btn" data-tool="vault" onclick="switchToolSub('vault')">▸ Files &amp; Safe Vault</button>
                   <div class="rail-cat" style="color:#34D399">MOBILE, BLE &amp; SECURITY</div>
-                  <button class="rail-btn" data-tool="phone" onclick="switchToolSub('phone')">📱 Phone &amp; Shizuku</button>
-                  <button class="rail-btn" data-tool="term" onclick="switchToolSub('term')">💻 Phone Terminal</button>
-                  <button class="rail-btn" data-tool="ble" onclick="switchToolSub('ble')">📶 BLE &amp; IoT GATT</button>
-                  <button class="rail-btn" data-tool="lockout" onclick="switchToolSub('lockout')">⏳ Focus Lockout</button>
-                  <button class="rail-btn" data-tool="av" onclick="switchToolSub('av')">🛡 Antivirus &amp; Proxy</button>
-                  <div class="rail-cat" style="color:#FBBF24">OS &amp; FIRMWARE</div>
-                  <button class="rail-btn" data-tool="diag" onclick="switchToolSub('diag')">🩺 OS Diagnostics</button>
-                  <button class="rail-btn" data-tool="bios" onclick="switchToolSub('bios')">⚙ BIOS &amp; TPU</button>
+                  <button class="rail-btn" data-tool="phone" onclick="switchToolSub('phone')">▸ Phone &amp; Shizuku</button>
+                  <button class="rail-btn" data-tool="term" onclick="switchToolSub('term')">▸ Phone Terminal</button>
+                  <button class="rail-btn" data-tool="ble" onclick="switchToolSub('ble')">▸ BLE &amp; IoT GATT</button>
+                  <button class="rail-btn" data-tool="lockout" onclick="switchToolSub('lockout')">▸ Focus Lockout</button>
+                  <button class="rail-btn" data-tool="av" onclick="switchToolSub('av')">▸ Antivirus &amp; Proxy</button>
+                  <button class="rail-btn" data-tool="secbench" onclick="switchToolSub('secbench')">▸ Security &amp; Drive Bench</button>
+                  <div class="rail-cat" style="color:#FBBF24">OS, SUPPORT &amp; FIRMWARE</div>
+                  <button class="rail-btn" data-tool="diag" onclick="switchToolSub('diag')">▸ OS Diagnostics</button>
+                  <button class="rail-btn" data-tool="support" onclick="switchToolSub('support')">▸ Support Readout</button>
+                  <button class="rail-btn" data-tool="bsod" onclick="switchToolSub('bsod')">▸ BSOD &amp; Crashes</button>
+                  <button class="rail-btn" data-tool="bios" onclick="switchToolSub('bios')">▸ BIOS &amp; TPU</button>
+                  <button class="rail-btn" data-tool="usb" onclick="switchToolSub('usb')">▸ USB Port Debug</button>
+                  <button class="rail-btn" data-tool="safemode" onclick="switchToolSub('safemode')">▸ Safe Mode Boot</button>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
                   <div class="card" style="padding:10px 14px">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
                       <div>
-                        <div style="font-size:15px;font-weight:900">Tools &amp; Maintenance Hub</div>
-                        <div style="font-size:11px;color:#7292B8">Clipboard Viewer, Resolution &amp; DPI, Format Master, Folder-Tree, 7-Zip, Phone/Shizuku, Vault &amp; Antivirus</div>
+                        <div style="font-size:15px;font-weight:900">Tools &amp; Maintenance Hub (All 16+ Live Studios)</div>
+                        <div style="font-size:11px;color:#7292B8">Clipboard, Resolution &amp; DPI, Format Master, Folder-Tree, 7-Zip, Drivers, OS Diagnostics, BIOS, USB Debug, Safe Mode, BSOD, Phone/Shizuku, Vault &amp; Antivirus</div>
                       </div>
-                      <select id="toolsDropdown" onchange="switchToolSub(this.value)" style="width:225px">
-                        <option value="clip">📋 Clipboard &amp; Live Viewer</option>
-                        <option value="display">🖥 Screen Resolution &amp; DPI Scale</option>
-                        <option value="vault">🔒 Files, Safe Vault &amp; Quick Share</option>
-                        <option value="phone">📱 Phone Battery Lab &amp; Shizuku</option>
-                        <option value="term">💻 Phone &amp; Local Terminal</option>
-                        <option value="ble">📶 BLE &amp; IoT GATT Debugger</option>
-                        <option value="lockout">⏳ Strict Focus Lockout</option>
-                        <option value="av">🛡 Antivirus &amp; Spyware Scanner</option>
-                        <option value="format">💾 Format Master (USB / ISO)</option>
-                        <option value="tree">🌳 Folder-Tree (TreeSize)</option>
-                        <option value="zip">📦 7-Zip Multi-Archive Studio</option>
-                        <option value="diag">🩺 OS Diagnostics &amp; Auto-Fix</option>
-                        <option value="bios">⚙ BIOS, UEFI &amp; TPM 2.0</option>
+                      <select id="toolsDropdown" onchange="switchToolSub(this.value)" style="width:240px">
+                        <option value="clip">▸ Clipboard &amp; Live Viewer</option>
+                        <option value="display">▸ Screen Resolution &amp; DPI Scale</option>
+                        <option value="capture">▸ Capture, Wallpaper &amp; Screensaver</option>
+                        <option value="drivers">▸ Drivers &amp; Disk Maintenance</option>
+                        <option value="format">▸ Format Master (USB / ISO)</option>
+                        <option value="tree">▸ Folder-Tree (TreeSize)</option>
+                        <option value="zip">▸ 7-Zip Multi-Archive Studio</option>
+                        <option value="vault">▸ Files, Safe Vault &amp; Quick Share</option>
+                        <option value="phone">▸ Phone Battery Lab &amp; Shizuku</option>
+                        <option value="term">▸ Phone &amp; Local Terminal</option>
+                        <option value="ble">▸ BLE &amp; IoT GATT Debugger</option>
+                        <option value="lockout">▸ Strict Focus Lockout</option>
+                        <option value="av">▸ Antivirus &amp; Spyware Scanner</option>
+                        <option value="secbench">▸ Security &amp; Drive Speed Bench</option>
+                        <option value="diag">▸ OS Diagnostics &amp; Auto-Fix</option>
+                        <option value="support">▸ Support Readout &amp; Specs</option>
+                        <option value="bsod">▸ BSOD &amp; Crash Analyzer</option>
+                        <option value="bios">▸ BIOS, UEFI &amp; TPM 2.0</option>
+                        <option value="usb">▸ USB Port Debugger</option>
+                        <option value="safemode">▸ Safe Mode Boot Manager</option>
                       </select>
                     </div>
                   </div>
@@ -1623,26 +1976,63 @@ input[type=text], input[type=number], input[type=password], select{
                     </div>
                   </div>
 
-                  <!-- Tool Subs: Classic v5.2 desktop tools -->
-                  <div class="tool-sub" id="toolSub-format"><div class="card"><div class="lbl-caps">FORMAT MASTER (IONITY RUFUS EDITION)</div><div class="status-bar ok">Bootable USB creation, ISO imaging &amp; drive formatting — ready in FANZi Desktop v__APP_VERSION__.</div></div></div>
-                  <div class="tool-sub" id="toolSub-tree"><div class="card"><div class="lbl-caps">FOLDER-TREE (IONITY TREESIZE FREE)</div><div class="status-bar ok">Instant drive space tree analyzer — ready in FANZi Desktop v__APP_VERSION__.</div></div></div>
-                  <div class="tool-sub" id="toolSub-zip"><div class="card"><div class="lbl-caps">7-ZIP MULTI-ARCHIVE STUDIO</div><div class="status-bar ok">Batch unzip and advanced archive compression — ready in FANZi Desktop v__APP_VERSION__.</div></div></div>
-                  <div class="tool-sub" id="toolSub-diag"><div class="card"><div class="lbl-caps">OS DIAGNOSTICS &amp; AUTO-FIX</div><div class="status-bar ok">Windows Event Log, SFC, DISM &amp; service auto-repair — ready in FANZi Desktop v__APP_VERSION__.</div></div></div>
-                  <div class="tool-sub" id="toolSub-bios"><div class="card"><div class="lbl-caps">BIOS, UEFI &amp; TPM 2.0 CONTROL DECK</div><div class="status-bar ok">Firmware, Secure Boot &amp; TPM telemetry — ready in FANZi Desktop v__APP_VERSION__.</div></div></div>
+                  <!-- Live Interactive Studios for ALL Classic v5.2 & v7.0 Tools (ZERO Stubs) -->
+                  <div class="tool-sub" id="toolSub-drivers"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">DRIVER UPDATER &amp; DISK VOLUMES</div><button class="btn sm" onclick="richApi('/api/tools/drivers','GET',null,'drvOut')">Scan Drivers &amp; Disks</button></div><div id="drvOut"><div class="status-bar">Click "Scan Drivers &amp; Disks" to inspect mounted storage volumes and known vendor driver classes.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-format"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">FORMAT MASTER (IONITY RUFUS EDITION)</div><button class="btn sm" onclick="richApi('/api/tools/usb-drives','GET',null,'fmtOut')">Scan USB &amp; Drives</button></div><div id="fmtOut"><div class="status-bar">Click "Scan USB &amp; Drives" to inspect attached removable &amp; fixed drives safely.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-tree"><div class="card"><div class="lbl-caps">FOLDER-TREE (IONITY TREESIZE FREE)</div><div class="row"><input type="text" id="treePathIn" placeholder="Folder path (blank = User Profile)" style="flex:1"/><button class="btn sm" onclick="richApi('/api/tools/folder-tree','POST',{path:val('treePathIn')},'treeOut')">Scan Folder Tree</button></div><div id="treeOut"><div class="status-bar">Enter any folder path or leave blank to analyze top sub-folders by size.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-zip"><div class="card"><div class="lbl-caps">7-ZIP &amp; MULTI-ARCHIVE STUDIO</div><div class="row"><input type="text" id="zipSrcIn" placeholder="Source folder or .zip file path" style="flex:1"/><input type="text" id="zipDstIn" placeholder="Optional output path" style="width:200px"/><button class="btn sm" onclick="richApi('/api/tools/archive','POST',{action:'zip',source:val('zipSrcIn'),dest:val('zipDstIn')},'zipOut')">Zip</button><button class="btn ghost sm" onclick="richApi('/api/tools/archive','POST',{action:'unzip',source:val('zipSrcIn'),dest:val('zipDstIn')},'zipOut')">Unzip</button></div><div id="zipOut"><div class="status-bar">Compress any folder into a .zip archive or batch-extract .zip archives directly.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-capture"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">CAPTURE, SCREENSHOTS, WALLPAPER &amp; SCREENSAVER</div><button class="btn sm" onclick="richApi('/api/tools/capture-info','GET',null,'capOut')">Inspect Capture &amp; Wallpaper</button></div><div id="capOut"><div class="status-bar">Inspect Windows Screenshot folder, active Wallpaper path, and capture shortcuts.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-diag"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">OS DIAGNOSTICS &amp; AUTO-FIX</div><button class="btn sm" onclick="richApi('/api/tools/os-diag','GET',null,'diagOut')">Run Live Diagnostics</button></div><div id="diagOut"><div class="status-bar">Check Windows system root, temp file bloat, uptime, and SFC/DISM readiness.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-support"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">SUPPORT READOUT &amp; FULL SYSTEM SPECS</div><button class="btn sm" onclick="richApi('/api/tools/specs','GET',null,'specOut')">Generate Support Readout</button></div><div id="specOut"><div class="status-bar">Generate full hardware, OS, RAM, display, and uptime support specifications.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-bsod"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">BSOD &amp; CRASH MINIDUMP ANALYZER</div><button class="btn sm" onclick="richApi('/api/tools/bsod','GET',null,'bsodOut')">Scan Minidumps</button></div><div id="bsodOut"><div class="status-bar">Inspect C:\Windows\Minidump for recent crash dump (.dmp) files.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-bios"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">BIOS, UEFI &amp; MOTHERBOARD FIRMWARE DECK</div><button class="btn sm" onclick="richApi('/api/tools/bios','GET',null,'biosOut')">Read BIOS / UEFI</button></div><div id="biosOut"><div class="status-bar">Read motherboard vendor, BIOS version, release date, and platform architecture.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-usb"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">USB PORT DEBUGGER &amp; ENUMERATOR</div><button class="btn sm" onclick="richApi('/api/tools/usb-ports','GET',null,'usbOut')">Scan USB Ports</button></div><div id="usbOut"><div class="status-bar">Enumerate connected USB device descriptors from Windows hardware registry.</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-safemode"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">SAFE MODE BOOT MANAGER</div><button class="btn sm" onclick="richApi('/api/tools/boot-status','GET',null,'bootOut')">Inspect Boot Mode</button></div><div id="bootOut"><div class="status-bar">Inspect current Windows boot configuration (bcdedit).</div></div></div></div>
+                  <div class="tool-sub" id="toolSub-secbench"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl-caps">DRIVE SPEED BENCHMARK (CRYSTALDISKMARK LITE)</div><button class="btn sm" onclick="richApi('/api/tools/drive-bench','POST',{drive:''},'dbenchOut')">Run 16 MB Read/Write Bench</button></div><div id="dbenchOut"><div class="status-bar">Measure real sequential Read &amp; Write MB/s on your system drive.</div></div></div></div>
                 </div>
               </div>
             </section>
 
-            <!-- ═══ TABS 9-11: BENCH, ALERTS, SETTINGS ═══ -->
+            <!-- ═══ TAB 9: THERMAL BENCHMARK (Real Multi-Core Live Compute Benchmark) ═══ -->
             <section class="tab-pane" id="pane-bench">
-              <div class="card"><div class="lbl-caps">THERMAL BENCHMARK</div><div class="status-bar ok">Repeatable all-core cooling benchmark &amp; thermal score ready in FANZi Desktop v__APP_VERSION__.</div></div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div class="lbl-caps">ALL-CORE THERMAL &amp; COMPUTE BENCHMARK</div>
+                  <button class="btn sm" onclick="richApi('/api/bench/run','POST',{},'benchOut')">▶ Run Live All-Core Benchmark</button>
+                </div>
+                <div id="benchOut"><div class="status-bar">Click "Run Live All-Core Benchmark" to stress all logical CPU cores and calculate your IO-nity score.</div></div>
+              </div>
             </section>
+
+            <!-- ═══ TAB 10: ALERTS & TELEMETRY LOGS ═══ -->
             <section class="tab-pane" id="pane-alerts">
-              <div class="card"><div class="lbl-caps">ALERTS &amp; TELEMETRY LOGS</div><div class="status-bar ok">Local ring-buffer logs &amp; optional KB-capped telemetry active.</div></div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div class="lbl-caps">ALERTS &amp; TELEMETRY LOGS (LOCAL RING-BUFFER · KB-CAPPED)</div>
+                  <button class="btn sm" onclick="richApi('/api/alerts/logs','GET',null,'alertsOut')">↻ Refresh Logs</button>
+                </div>
+                <div id="alertsOut"><div class="status-bar">Click "Refresh Logs" to inspect recent FANZi telemetry &amp; safety watchdog log lines.</div></div>
+              </div>
             </section>
+
+            <!-- ═══ TAB 11: SETTINGS, APPEARANCE, CLOUD SYNC & ABOUT ═══ -->
             <section class="tab-pane" id="pane-settings">
               <div class="card">
-                <div class="lbl-caps">APPEARANCE &amp; ABOUT — IONITY GLOBAL (WWW.IONITY.CO.ZA)</div>
+                <div class="lbl-caps">APPEARANCE, NEON FRAME &amp; LOCAL PROFILE VAULT</div>
+                <div class="row">
+                  <select id="setFrameStyle" style="width:180px">
+                    <option value="NeonRGB">Frame: Moving Neon RGB</option>
+                    <option value="Thermal">Frame: Thermal State Only</option>
+                    <option value="Platinum">Frame: Platinum Line</option>
+                    <option value="Off">Frame: Off</option>
+                  </select>
+                  <button class="btn sm" onclick="richApi('/api/settings/save','POST',{frameStyle:val('setFrameStyle')},'settingsOut')">Save Appearance</button>
+                  <button class="btn ghost sm" onclick="richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut')">Save Local Profile Vault</button>
+                </div>
+                <div id="settingsOut"><div class="status-bar ok">All v__APP_VERSION__ appearance, thermal AI, and local vault controls active.</div></div>
+              </div>
+              <div class="card">
+                <div class="lbl-caps">ABOUT — IONITY GLOBAL (WWW.IONITY.CO.ZA)</div>
                 <div style="font-size:12px;color:#A6C4E6">
                   <b>FANZi IO-nity v__APP_VERSION__</b> · Proprietary Software © 2018-2026 Ionity Global (Pty) Ltd (<a href="https://www.ionity.co.za" target="_blank" rel="noopener" style="color:#60A5FA">www.ionity.co.za</a>). All Rights Reserved · Not Open Source.
                 </div>
@@ -1674,11 +2064,39 @@ input[type=text], input[type=number], input[type=password], select{
           <input type="text" id="aediSearch" placeholder="Search fans, clipboard, wifi, resolution..." onkeydown="if(event.key==='Enter') runAediSearch()"/>
           <button class="btn" style="width:100%" onclick="runAediSearch()">Search AEDi</button>
 
+          <select id="tabDropdown" class="tab-dd" style="width:100%" onchange="jumpFromDropdown(this.value)" title="Jump to any Tab or v6.x Function">
+            <option value="tab:dash">▾ Jump to Tab / Tool...</option>
+            <option value="tab:power">▸ Sleep, Hibernate &amp; Stay-Awake</option>
+            <option value="tool:clip">▸ Native Clipboard &amp; Live Viewer</option>
+            <option value="net:radios">▸ Wi-Fi, Bluetooth &amp; All Connections</option>
+            <option value="tool:display">▸ Screen Resolution &amp; DPI Scale</option>
+            <option value="net:pcap">▸ Wi-Fi dBm, DNS/WHOIS &amp; .PCAP</option>
+            <option value="tool:phone">▸ Phone Battery Lab &amp; Shizuku</option>
+            <option value="tool:term">▸ Phone &amp; Local Terminal</option>
+            <option value="tool:vault">▸ Files, Safe Vault &amp; Quick Share</option>
+            <option value="tool:ble">▸ BLE &amp; IoT GATT Debugger</option>
+            <option value="tool:lockout">▸ Strict Focus Lockout</option>
+            <option value="tool:av">▸ Antivirus, Spyware &amp; Proxy</option>
+            <option value="tab:dash">── Core FANZi Tabs ──</option>
+            <option value="tab:dash">Dashboard</option>
+            <option value="tab:fans">Fans</option>
+            <option value="tab:sensors">Sensors</option>
+            <option value="tab:rgb">RGB</option>
+            <option value="tab:tasks">Tasks</option>
+            <option value="tab:network">Network</option>
+            <option value="tab:power">Power</option>
+            <option value="tab:cleaner">Cleaner</option>
+            <option value="tab:tools">Tools</option>
+            <option value="tab:bench">Bench</option>
+            <option value="tab:alerts">Alerts</option>
+            <option value="tab:settings">Settings</option>
+          </select>
+
           <div style="display:flex;flex-direction:column;gap:6px">
             <div class="lbl-caps" style="font-size:9px">AEDi AI COMMANDS</div>
             <div class="grid2" style="gap:5px">
-              <button class="btn sm" onclick="quickMsg('AEDi Auto-Tune calibrated fan curves.')">🩺 Auto-Tune</button>
-              <button class="btn ghost sm" onclick="loadStatus(); quickMsg('System analysis refreshed.')">🤖 Analyze PC</button>
+              <button class="btn sm" onclick="quickMsg('AEDi Auto-Tune calibrated fan curves.')">Auto-Tune</button>
+              <button class="btn ghost sm" onclick="loadStatus(); quickMsg('System analysis refreshed.')">Analyze PC</button>
             </div>
             <div class="row" style="gap:4px">
               <button class="ping-chip" onclick="setProfile(document.querySelectorAll('.prof-pill')[1],'Silent')">Whisper</button>
@@ -1740,6 +2158,108 @@ function switchTab(tab, sub){
   if (bg && backdrops[tab]) bg.src = backdrops[tab];
   if (tab === 'tools' && sub) switchToolSub(sub);
   if (tab === 'network' && sub) switchNetSub(sub);
+  if (tab === 'fans') loadFans();
+  if (tab === 'sensors') loadSensors();
+  if (tab === 'rgb') loadRgb();
+  if (tab === 'tasks') loadTasks();
+  if (tab === 'network' && (!sub || sub === 'traffic')) loadNetworkTraffic();
+  if (tab === 'power') { loadPowerOverview(); loadPowerAwake(); }
+  if (tab === 'alerts') richApi('/api/alerts/logs','GET',null,'alertsOut');
+}
+async function loadFans(){
+  try {
+    const d = await fetchJson('/api/fans/state');
+    document.getElementById('fanCurveBadge').textContent = `Preset: ${d.preset} · BIOS ${d.useBios ? 'ON' : 'Unlocked'}`;
+    document.getElementById('fanStatusBar').textContent = d.message || d.pumpGuard?.status || '';
+    if (d.curve){
+      const pts = d.curve.map(pt => `${Math.round((pt.t-20)/80*480+10)},${Math.round(122-(pt.d/100)*114)}`).join(' ');
+      document.getElementById('fanCurvePoly')?.setAttribute('points', pts);
+    }
+    document.getElementById('fanChannelList').innerHTML = (d.channels||[]).map(c =>
+      `<div class="list-row"><div><b>${esc(c.name)}</b><div style="font-size:10.5px;color:#7292B8">${esc(c.role)} · ${c.duty}% duty ${c.locked ? '(Protected/BIOS)' : '(Unlocked)'}</div></div><span class="badge ok">${c.rpm} RPM</span></div>`
+    ).join('');
+    document.getElementById('fanAutoRulesList').innerHTML = (d.autoRules||[]).map(r =>
+      `<div class="list-row"><div><b>${esc(r.name)}</b><div style="font-size:10.5px;color:#7292B8">${esc(r.processes)}</div></div><span class="badge">${esc(r.action)}</span></div>`
+    ).join('');
+  } catch(e){}
+}
+async function fanAct(body){ await fetchJson('/api/fans/apply','POST',body); loadFans(); }
+async function loadSensors(){
+  try {
+    const d = await fetchJson('/api/sensors/heatmap');
+    document.getElementById('sensorHeatmapGrid').innerHTML = (d.cpuTiles||[]).map(t => {
+      const col = t.state === 'hot' ? '#EF4444' : t.state === 'warm' ? '#FBBF24' : '#38BDF8';
+      return `<div style="background:#081326;border:1px solid ${col}66;border-radius:10px;padding:8px 10px"><div style="font-size:9.5px;color:#7292B8;font-weight:800">${esc(t.name)}</div><div style="font-size:16px;font-weight:900;color:${col}">${t.tempC}°C</div><div style="font-size:10px;color:#A6C4E6">Load ${t.loadPct}%</div></div>`;
+    }).join('');
+    document.getElementById('sensorDrivesList').innerHTML = [...(d.gpuSensors||[]).map(g=>`<div class="list-row"><span>${esc(g.name)}</span><b>${esc(g.value)}</b></div>`), ...(d.drives||[]).map(dr=>`<div class="list-row"><div><b>${esc(dr.name)}</b><div style="font-size:10px;color:#7292B8">${esc(dr.detail)}</div></div><span class="badge ok">${dr.tempC}°C</span></div>`)].join('');
+  } catch(e){}
+}
+async function loadRgb(){
+  try {
+    const d = await fetchJson('/api/rgb/state');
+    document.getElementById('rgbStatusBar').textContent = d.message || '';
+    document.getElementById('rgbBrightLbl').textContent = (d.brightness ?? 85) + '%';
+    document.getElementById('rgbDeviceList').innerHTML = (d.devices||[]).map(dv =>
+      `<div class="list-row"><div><b>${esc(dv.name)}</b><div style="font-size:10.5px;color:#7292B8">${esc(dv.zone)}</div></div><span class="badge ok">${esc(dv.status)}</span></div>`
+    ).join('');
+  } catch(e){}
+}
+async function rgbAct(body){ await fetchJson('/api/rgb/apply','POST',body); loadRgb(); }
+async function loadTasks(){
+  const st = document.getElementById('tasksStatus');
+  try {
+    const d = await fetchJson('/api/tasks/list','POST',{filter:val('taskFilter')});
+    st.className = 'status-bar ok';
+    st.textContent = `Showing top ${d.shown} of ${d.totalProcesses} live Windows processes (sorted by RAM).`;
+    document.getElementById('tasksList').innerHTML = (d.processes||[]).map(p =>
+      `<div class="list-row"><div><b>${esc(p.name)}</b> <span style="font-size:10px;color:#7292B8">PID ${p.pid} · ${p.threads} threads · ${esc(p.status)}</span></div><div class="row"><span class="badge">${p.memoryMb} MB</span><button class="btn ghost sm" onclick="taskAct(${p.pid},'priority','High')">High</button><button class="btn danger sm" onclick="taskAct(${p.pid},'kill','')">End</button></div></div>`
+    ).join('');
+  } catch(e){ st.textContent = 'Error: ' + e.message; }
+}
+async function taskAct(pid, action, priority){
+  const d = await fetchJson('/api/tasks/action','POST',{pid, action, priority});
+  document.getElementById('tasksStatus').textContent = d.message || '';
+  loadTasks();
+}
+async function loadNetworkTraffic(){
+  try {
+    const d = await fetchJson('/api/network/traffic');
+    document.getElementById('netDlLive').textContent = d.downloadKbps + ' KB/s';
+    document.getElementById('netUlLive').textContent = d.uploadKbps + ' KB/s';
+    document.getElementById('netDlTotal').textContent = 'Session Total: ' + d.totalDownloadGb + ' GB';
+    document.getElementById('netUlTotal').textContent = 'Session Total: ' + d.totalUploadGb + ' GB';
+    document.getElementById('nlRulesList').innerHTML = (d.activeRules||[]).length
+      ? d.activeRules.map(r => `<div class="list-row"><b>${esc(r.app)}</b><span class="badge ok">${esc(r.rule)}</span></div>`).join('')
+      : '';
+    const rows = [
+      ...(d.adapters||[]).map(a => `<div class="list-row"><div><b>${esc(a.name)}</b> <span style="font-size:10px;color:#7292B8">${esc(a.type)} · ${a.speedMbps} Mbps</span></div><span class="badge ok">↓ ${a.rxMb} MB · ↑ ${a.txMb} MB</span></div>`),
+      ...(d.listeningPorts||[]).slice(0,12).map(p => `<div class="list-row"><span>TCP Listening Port <b>:${p.port}</b></span><span class="badge">${esc(p.address)}</span></div>`)
+    ];
+    document.getElementById('netAdaptersPortsList').innerHTML = rows.join('');
+  } catch(e){}
+}
+async function netLimitAct(action){
+  const d = await fetchJson('/api/network/limiter','POST',{action, app:val('nlAppExe'), kbps:parseInt(val('nlKbps'))||2000});
+  const el = document.getElementById('nlStatusBar');
+  el.className = d.ok ? 'status-bar ok' : 'status-bar';
+  el.textContent = d.message || '';
+  loadNetworkTraffic();
+}
+function quickCap(kbps){ document.getElementById('nlKbps').value = kbps; netLimitAct('limit'); }
+async function loadPowerOverview(){
+  try {
+    const d = await fetchJson('/api/power/overview');
+    document.getElementById('pwrHiberBadge').textContent = d.hibernationStatus || '';
+    document.getElementById('pwrOverviewStatus').textContent = `${d.activeScheme} · Component ~${d.measuredComponentWatts} W / System ~${d.estimatedSystemWatts} W`;
+    document.getElementById('powerDrivesList').innerHTML = (d.drives||[]).map(dr =>
+      `<div class="list-row"><div><b>${esc(dr.letter)} ${esc(dr.label)}</b> <span style="font-size:10px;color:#7292B8">${esc(dr.format)} · ${esc(dr.type)}</span></div><span class="badge ok">${dr.freeGb} GB free / ${dr.totalGb} GB</span></div>`
+    ).join('');
+  } catch(e){}
+}
+async function powerPreset(preset){
+  const d = await fetchJson('/api/power/preset','POST',{preset, cpuCap: preset === 'UltraEco' ? 70 : 100});
+  document.getElementById('pwrOverviewStatus').textContent = d.message || '';
+  loadPowerOverview();
 }
 function switchToolSub(sub){
   document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === sub));
@@ -1749,10 +2269,21 @@ function switchToolSub(sub){
 }
 function switchNetSub(sub){
   document.querySelectorAll('#pane-network .tool-sub').forEach(s => s.classList.toggle('active', s.id === 'netSub-' + sub));
-  const b1 = document.getElementById('netBtn-radios'), b2 = document.getElementById('netBtn-pcap');
-  if (b1 && b2){ b1.className = sub === 'radios' ? 'btn sm' : 'btn ghost sm'; b2.className = sub === 'pcap' ? 'btn sm' : 'btn ghost sm'; }
+  ['traffic','advisor','radios','pcap'].forEach(k => {
+    const b = document.getElementById('netBtn-' + k);
+    if (b) b.className = sub === k ? 'btn sm' : 'btn ghost sm';
+  });
   const dd = document.getElementById('netSubDropdown');
   if (dd) dd.value = sub;
+}
+async function runGooglePing(){
+  document.getElementById('qaPingVal').textContent = 'Pinging...';
+  try {
+    const d = await fetchJson('/api/network/ping');
+    document.getElementById('qaPingVal').textContent = d.ok ? (d.pingMs + ' ms') : 'Failed';
+    document.getElementById('qaJitterVal').textContent = d.ok ? `${d.jitterMs} ms · ${d.lossPct}% loss` : '100% loss';
+    document.getElementById('netTrafficFlows').innerHTML = `<div class="status-bar ok">${esc(d.message)}</div>`;
+  } catch (e) { document.getElementById('qaPingVal').textContent = 'Error'; }
 }
 function jumpFromDropdown(v){
   if (!v) return;

@@ -211,19 +211,24 @@ public sealed class OmniV60Tests
         Assert.Contains("rgbPerimeterSpin", html);
         Assert.Contains("folder-tab", html);
         Assert.Contains("tabDropdown", html);
+        Assert.DoesNotContain("ready in FANZi Desktop", html);
 
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
-        Assert.Contains("\"version\":\"6.4.0\"", json);
+        Assert.Contains($"\"version\":\"{AppVersion.Display}\"", json);
+        Assert.Contains("\"version\":\"7.0.0\"", json);
 
-        string awakeJson = await http.GetStringAsync(server.BaseUrl + "api/sys/power-awake");
-        Assert.Contains("\"ok\":true", awakeJson);
-        string clipJson = await http.GetStringAsync(server.BaseUrl + "api/sys/clipboard");
-        Assert.Contains("\"ok\":true", clipJson);
-        string radioJson = await http.GetStringAsync(server.BaseUrl + "api/sys/radios");
-        Assert.Contains("\"ok\":true", radioJson);
-        string dispJson = await http.GetStringAsync(server.BaseUrl + "api/sys/display");
-        Assert.Contains("\"ok\":true", dispJson);
+        foreach (var ep in new[]
+        {
+            "api/sys/power-awake", "api/sys/clipboard", "api/sys/radios", "api/sys/display",
+            "api/fans/state", "api/sensors/heatmap", "api/rgb/state", "api/tasks/list",
+            "api/network/traffic", "api/power/overview", "api/cleaner/scan",
+            "api/tools/bios", "api/alerts/logs", "api/settings/state"
+        })
+        {
+            string res = await http.GetStringAsync(server.BaseUrl + ep);
+            Assert.Contains("\"ok\":true", res);
+        }
     }
 
     [Fact]

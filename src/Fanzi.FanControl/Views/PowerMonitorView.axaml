@@ -45,11 +45,11 @@
                 <StackPanel Spacing="10">
                     <TextBlock Text="POWER SAVING MODES &amp; CPU ECO CAP" Classes="label-caps" FontSize="11"/>
                     <WrapPanel Orientation="Horizontal">
-                        <Button Content="🌿 Ultra Eco Saver" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="UltraEco" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"
+                        <Button Content="Ultra Eco Saver" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="UltraEco" Classes="primary" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"
                                 ToolTip.Tip="Power Saver plan + 70% CPU cap + 5m display / 15m sleep / 45m hibernate"/>
-                        <Button Content="⚖ Balanced Eco" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Balanced" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
-                        <Button Content="⚡ High Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="HighPerf" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
-                        <Button Content="🚀 Ultimate Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Ultimate" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                        <Button Content="Balanced Eco" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Balanced" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                        <Button Content="High Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="HighPerf" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
+                        <Button Content="Ultimate Performance" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Ultimate" Classes="ghost" Padding="12,6" Margin="0,0,8,6" FontWeight="Bold"/>
                     </WrapPanel>
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                         <TextBlock Grid.Column="0" Text="CPU Max Power Cap:" Foreground="#98B8DC" FontSize="12" VerticalAlignment="Center"/>
@@ -77,10 +77,10 @@
                         </WrapPanel>
                         <TextBlock Text="INSTANT ACTIONS" Classes="label-caps" FontSize="9.5" Margin="0,2,0,0"/>
                         <WrapPanel Orientation="Horizontal">
-                            <Button Content="🌙 Sleep Now" Command="{Binding SleepNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
-                            <Button Content="❄ Hibernate Now" Command="{Binding HibernateNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
-                            <Button Content="🖥 Display Off" Command="{Binding DisplayOffNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
-                            <Button Content="🔒 Lock PC" Command="{Binding LockPcNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Sleep Now" Command="{Binding SleepNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Hibernate Now" Command="{Binding HibernateNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Display Off" Command="{Binding DisplayOffNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
+                            <Button Content="Lock PC" Command="{Binding LockPcNowCommand}" Classes="ghost" Padding="10,5" Margin="0,0,6,6" FontSize="11"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

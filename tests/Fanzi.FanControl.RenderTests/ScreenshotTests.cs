@@ -264,6 +264,72 @@ public sealed class ScreenshotTests
         }
     }
 
+    /// <summary>
+    /// Renders all v6.x features integrated cleanly on their native tabs &amp; dropdowns
+    /// (Power Sleep/Hibernate + Stay-Awake Detector, Network Wi-Fi/BT/All Connections,
+    /// Tools Clipboard Viewer, Screen Resolution &amp; DPI, and Phone/Vault/BLE/AV Hub).
+    /// </summary>
+    [RenderFact]
+    public void MainWindow_V6FeaturesOnTabs_RenderCleanly()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        using var scope = CreateScope(SampleState.Normal);
+        var window = new MainWindow { DataContext = scope.Vm, Width = 1400, Height = 960 };
+        window.Show();
+        try
+        {
+            // Power tab (Sleep, Hibernate, AC Timers + Stay-Awake Process Detector)
+            scope.Vm.SelectedTabIndex = 6;
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "power-sleep-awake.png", 1400, 960);
+
+            var powerScroll = window.GetVisualDescendants().OfType<PowerMonitorView>().Single()
+                .GetVisualDescendants().OfType<ScrollViewer>().First();
+            powerScroll.Offset = new Vector(0, 520);
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "power-stay-awake-detector.png", 1400, 960);
+            powerScroll.Offset = new Vector(0, 0);
+
+            // Network tab Section 0 (Traffic & NetLimiter + Google Ping & Live Speed Test — exact v5.2 parity)
+            scope.Vm.SelectedTabIndex = 5;
+            scope.Vm.NetworkManagerVm.SelectNetworkSectionCommand.Execute("0");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "network-netlimiter.png", 1400, 960);
+
+            // Network tab Section 2 (Wi-Fi, Bluetooth & All Connections Switchboard + Dropdown)
+            scope.Vm.NetworkManagerVm.SelectNetworkSectionCommand.Execute("2");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "network-radios.png", 1400, 960);
+
+            // System Cleaner & Optimiser tab (Quick Actions, Deep Scan, Uninstaller, Startup — exact v5.2 parity)
+            scope.Vm.SelectedTabIndex = 7;
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "cleaner.png", 1400, 960);
+
+            // Tools tab Section 13 (Native FANZi Clipboard & Live Viewer + Top Dropdown + Left Rail)
+            scope.Vm.SelectedTabIndex = MainWindowViewModel.ToolsTabIndex;
+            scope.Vm.ToolsVm.SelectToolsSectionCommand.Execute("13");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "tools-clipboard.png", 1400, 960);
+
+            // Tools tab Section 14 (Screen Resolution & Windows DPI / Viewport Scale)
+            scope.Vm.ToolsVm.SelectToolsSectionCommand.Execute("14");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "tools-resolution.png", 1400, 960);
+
+            // Tools tab Section 15 (Phone/Shizuku, Phone Terminal, Safe Vault, BLE GATT, Focus Lockout & Antivirus)
+            scope.Vm.ToolsVm.SelectToolsSectionCommand.Execute("15");
+            scope.Vm.OmniVm.SelectFolderCommand.Execute("phone-lab");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "tools-omni-hub.png", 1400, 960);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [RenderFact]
     public void MainWindow_HotState_RendersDashboard()
     {
