@@ -185,10 +185,10 @@
         <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
         <Panel IsVisible="{Binding !IsLoading}" Margin="0,56,0,0">
             <!-- 4.6: the side-bar column sizes to its content: 280 px open, a 44 px rail when minimised -->
-            <Grid ColumnDefinitions="*,Auto" Margin="20,10,20,18" ColumnSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" Margin="30,10,20,18" ColumnSpacing="12">
 
                 <!-- ═══ LEFT: Main Content ═══ -->
-                <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+                <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="8">
 
                 <!-- ── 4.2 HUD: live metrics strip + profiles / AEDi / RGB status (replaces the v4 profiles + status bars) ── -->
                 <Border Grid.Row="0" x:Name="DashboardHud" Classes="hud" Padding="14,12">
@@ -360,112 +360,18 @@
                     </Grid>
                 </Border>
 
-                <!-- ── v7.0 ALL-INCLUSIVE TIER-2 STUDIO QUICK-TAB BAR + PULLOUT DRAWER + DROPDOWN (Every v5.2 + v6.x Module) ── -->
-                <Border Grid.Row="1" Background="#CC060E1D" BorderBrush="#24406E" BorderThickness="1" CornerRadius="11" Padding="6,4">
-                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
-                        <Button Grid.Column="0" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="9,3.5" CornerRadius="8"
-                                ToolTip.Tip="Pull out the stacked 5-Group IONITY Studios &amp; Omni Modules Sidebar">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <Image Source="/Assets/Icons/ionity-tools.png" Width="12" Height="12" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                <TextBlock Text="Studios ▸" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <ComboBox Grid.Column="1" Width="184"
-                                  ItemsSource="{Binding OmniVm.QuickJumpOptions}"
-                                  SelectedItem="{Binding OmniVm.SelectedQuickJump, Mode=TwoWay}"
-                                  PlaceholderText="▾ Jump to Tab / Tool..."
-                                  FontSize="10.5" Padding="8,3" VerticalAlignment="Center"
-                                  ToolTip.Tip="Dropdown jump to any Core Tab, v5.2 Studio, or v6.x Module"/>
-                        <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Format Master" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Folder-Tree" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tools.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="7-Zip" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F472B6">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-dashboard.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Screenshots &amp; Screens" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Network Advisor" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-aedi.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="OS Diagnostics" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cpu.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="BIOS &amp; TPU" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="USB Debug" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Safe Mode" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="auto-profiles" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-autopilot.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Auto-Profiles" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-bench.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Gaming HUD" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-settings.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Support &amp; Tune-Up" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bsod" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#F87171">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="BSOD Analyzer" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="app-master" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tasks.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="App Master" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="security-bench" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-bench.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Security &amp; Bench" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="visual-tour" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FDE68A">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-aedi.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Live Tour" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Sleep &amp; Awake" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tasks.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Clipboard" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="radios" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Wi-Fi &amp; BT" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="resolution" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-gpu.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Resolution &amp; Scale" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-network.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="DNS · .PCAP" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-power.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Phone &amp; Shizuku" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-tasks.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Phone Terminal" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="vault-files" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#60A5FA">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Safe Vault" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#22D3EE">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="BLE &amp; GATT" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#FB923C">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-settings.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Focus Lockout" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                                <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="8,3.5" FontSize="10.5" FontWeight="Bold" Foreground="#34D399">
-                                    <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13" Height="13" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Antivirus" VerticalAlignment="Center"/></StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-
-                <!-- ── TAB CONTROL (With Live Viewport Scaling) ───────────────────────────────── -->
-                <LayoutTransformControl Grid.Row="2">
+                <!-- ── TAB CONTROL (With Live Viewport Scaling + Right-Aligned Tools Pullout Trigger Next to Tabs) ── -->
+                <Panel Grid.Row="1">
+                    <Button Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" ZIndex="15"
+                            Padding="9,3.5" CornerRadius="8"
+                            ToolTip.Tip="Pull out the Left-Side IONITY Studios &amp; Tools Drawer (all 27 Studios with Custom Icons, Dropdowns &amp; Slidebars)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Image Source="/Assets/Icons/ionity-tools.png" Width="12.5" Height="12.5" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="Studios ▸" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                <LayoutTransformControl>
                     <LayoutTransformControl.LayoutTransform>
                         <ScaleTransform ScaleX="{Binding OmniVm.FanziViewportScale}" ScaleY="{Binding OmniVm.FanziViewportScale}"/>
                     </LayoutTransformControl.LayoutTransform>
@@ -2125,6 +2031,7 @@
 
                 </TabControl>
                 </LayoutTransformControl>
+                </Panel>
 
                 </Grid> <!-- End left content -->
 
@@ -2358,25 +2265,62 @@
 
             </Grid>
 
-            <!-- ── v6.1/v7.0 LEFT PULLOUT SIDEBAR HANDLE & STACKED 5-GROUP ACCORDION DRAWER ── -->
-            <Button IsVisible="{Binding !OmniVm.IsSidebarOpen}" Command="{Binding OmniVm.ToggleSidebarCommand}"
-                    ZIndex="48" HorizontalAlignment="Left" VerticalAlignment="Center" Width="20" Height="110"
-                    Padding="0" CornerRadius="0,6,6,0" Background="#E60A1529" BorderBrush="#2A4A80" BorderThickness="0,1,1.5,1"
-                    ToolTip.Tip="Pull out the 5-Group IONITY Studio &amp; Omni Modules Sidebar">
-                <StackPanel Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Image Source="/Assets/Icons/ionity-tools.png" Width="12" Height="12" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                    <TextBlock Text="▸" FontSize="11" FontWeight="Black" Foreground="#9BB8DC" HorizontalAlignment="Center"/>
+            <!-- ── LEFT-SIDE STUDIO ICON RAIL + STACKED 5-GROUP PULLOUT DRAWER (All 27 Studios Moved to the Side with Custom Icons) ── -->
+            <Border x:Name="LeftStudioRail" IsVisible="{Binding !OmniVm.IsSidebarOpen}"
+                    ZIndex="48" HorizontalAlignment="Left" VerticalAlignment="Center" Width="26"
+                    Margin="2,10,0,18" Padding="2,6" CornerRadius="0,10,10,0"
+                    Background="#EE071122" BorderBrush="#284B82" BorderThickness="0,1,1.5,1"
+                    BoxShadow="2 0 18 0 #77000000">
+                <StackPanel Spacing="4" HorizontalAlignment="Center">
+                    <Button Command="{Binding OmniVm.ToggleSidebarCommand}" Padding="0" Width="22" Height="24"
+                            Background="{StaticResource AccentGradient}" CornerRadius="6"
+                            ToolTip.Tip="Pull out the 5-Group IONITY Studios &amp; Tools Sidebar (All 27 Studios)">
+                        <TextBlock Text="▸" FontSize="12" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Format Master (USB / ISO)">
+                        <Image Source="/Assets/Icons/ionity-tools.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Folder-Tree &amp; 7-Zip Studio">
+                        <Image Source="/Assets/Icons/ionity-cleaner.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Network Advisor, Wi-Fi/BT &amp; DNS/.PCAP">
+                        <Image Source="/Assets/Icons/ionity-network.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="OS Diagnostics &amp; Auto-Fix">
+                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="BIOS, UEFI &amp; TPM 2.0">
+                        <Image Source="/Assets/Icons/ionity-cpu.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="USB Port Debugger &amp; BLE GATT">
+                        <Image Source="/Assets/Icons/ionity-sensors.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Sleep, Stay-Awake &amp; Phone Battery Lab">
+                        <Image Source="/Assets/Icons/ionity-power.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Clipboard Viewer &amp; App Master">
+                        <Image Source="/Assets/Icons/ionity-tasks.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Screenshots, Screens &amp; Resolution/DPI">
+                        <Image Source="/Assets/Icons/ionity-gpu.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Antivirus, Focus Lockout, Safe Mode &amp; BSOD">
+                        <Image Source="/Assets/Icons/ionity-alerts.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Gaming HUD, Auto-Profiles &amp; Drive Bench">
+                        <Image Source="/Assets/Icons/ionity-bench.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
                 </StackPanel>
-            </Button>
+            </Border>
 
             <Border IsVisible="{Binding OmniVm.IsSidebarOpen}" ZIndex="49" HorizontalAlignment="Left" VerticalAlignment="Stretch"
-                    Width="304" Margin="4,8,0,16" Classes="pullout-drawer" Padding="10,10">
+                    Width="316" Margin="4,8,0,16" Classes="pullout-drawer" Padding="10,10">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-tools.png" Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="— IONITY.CO.ZA // STUDIO DECK" FontSize="10.5" FontWeight="Black" LetterSpacing="1.1" Foreground="#EEF2FB"/>
-                            <TextBlock Text="All v4.7–v7.1 Modules · Relations · Automated" FontSize="9.5" Foreground="#FFB23E"/>
+                            <TextBlock Text="All 27 Studios · Relations · Automated" FontSize="9.5" Foreground="#FFB23E"/>
                         </StackPanel>
                         <CheckBox Grid.Column="2" Content="Pin" IsChecked="{Binding OmniVm.IsSidebarPinned, Mode=TwoWay}" FontSize="10" VerticalAlignment="Center"/>
                         <Button Grid.Column="3" Content="◂" Command="{Binding OmniVm.CloseSidebarCommand}" Classes="ghost" Padding="7,3" FontSize="11"/>
@@ -2384,6 +2328,11 @@
 
                     <Border Grid.Row="1" Background="#0A1426" BorderBrush="#1C3359" BorderThickness="1" CornerRadius="6" Padding="8,7">
                         <StackPanel Spacing="6">
+                            <ComboBox ItemsSource="{Binding OmniVm.QuickJumpOptions}"
+                                      SelectedItem="{Binding OmniVm.SelectedQuickJump, Mode=TwoWay}"
+                                      PlaceholderText="▾ Jump to Tab / Tool..."
+                                      HorizontalAlignment="Stretch" FontSize="10.5" Padding="8,3"
+                                      ToolTip.Tip="Instant dropdown jump to any Core Tab or Studio"/>
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
                                 <TextBlock Grid.Column="0" Text="FILTER" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC6" VerticalAlignment="Center"/>
                                 <ComboBox Grid.Column="1" ItemsSource="{Binding OmniVm.SidebarFilterOptions}" SelectedItem="{Binding OmniVm.SelectedSidebarFilter, Mode=TwoWay}"
@@ -2607,8 +2556,22 @@
                                     <Button Command="{Binding OmniVm.OpenRelatedStudioCommand}" CommandParameter="gaming-hud" Classes="sidebar-nav-item">
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
                                             <Image Grid.Column="0" Source="/Assets/Icons/ionity-bench.png" Width="13" Height="13"/>
-                                            <TextBlock Grid.Column="1" Text="Live Gaming HUD &amp; Auto-Profiles" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Live Gaming HUD" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="2" Text="HUD" FontSize="9" Foreground="#6A8DB8" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Button>
+                                    <Button Command="{Binding OmniVm.OpenRelatedStudioCommand}" CommandParameter="auto-profiles" Classes="sidebar-nav-item">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                            <Image Grid.Column="0" Source="/Assets/Icons/ionity-autopilot.png" Width="13" Height="13"/>
+                                            <TextBlock Grid.Column="1" Text="Per-App Auto-Profiles" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="AUTO" FontSize="9" Foreground="#6A8DB8" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Button>
+                                    <Button Command="{Binding OmniVm.OpenRelatedStudioCommand}" CommandParameter="visual-tour" Classes="sidebar-nav-item">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                            <Image Grid.Column="0" Source="/Assets/Icons/ionity-aedi.png" Width="13" Height="13"/>
+                                            <TextBlock Grid.Column="1" Text="Built-in Live Visual Tour" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="TOUR" FontSize="9" Foreground="#6A8DB8" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
                                     <Border Background="#091325" BorderBrush="#192F54" BorderThickness="1" CornerRadius="5" Padding="7,5">

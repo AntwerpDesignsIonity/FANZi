@@ -1274,29 +1274,56 @@ input[type=text], input[type=number], input[type=password], select{
           </div>
         </section>
 
-        <!-- ROW 1: ALL-INCLUSIVE v5.2 + v7.0 TIER-2 LIVE STUDIO QUICK-TAB STRIP -->
-        <div class="studio-strip">
-          <div class="studio-scroll">
-            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','format')">Format Master</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','tree')">Folder-Tree</button>
-            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','zip')">7-Zip</button>
-            <button class="s-pill" style="color:#F472B6" onclick="switchTab('tools','clip')">Screenshots &amp; Screens</button>
-            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','advisor')">Network Advisor</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','diag')">OS Diagnostics</button>
-            <button class="s-pill" style="color:#FBBF24" onclick="switchTab('tools','bios')">BIOS &amp; TPU</button>
-            <button class="s-pill" style="color:#93C5FD" onclick="switchTab('power'); loadPowerAwake()">Sleep &amp; Awake</button>
-            <button class="s-pill" style="color:#38BDF8" onclick="switchTab('tools','clip'); loadClipboard()">Clipboard</button>
-            <button class="s-pill" style="color:#22D3EE" onclick="switchTab('network','radios'); loadRadios()">Wi-Fi &amp; BT</button>
-            <button class="s-pill" style="color:#A78BFA" onclick="switchTab('tools','display'); loadDisplay()">Resolution &amp; Scale</button>
-            <button class="s-pill" style="color:#C084FC" onclick="switchTab('tools','phone')">Phone &amp; Shizuku</button>
-            <button class="s-pill" style="color:#60A5FA" onclick="switchTab('tools','vault')">Safe Vault</button>
-            <button class="s-pill" style="color:#34D399" onclick="switchTab('tools','av')">Antivirus</button>
-          </div>
+        <!-- LEFT-SIDE STUDIO ICON RAIL + SLIDE-OUT STUDIO PULLOUT DRAWER (All Studios Moved to the Side with Custom Icons) -->
+        <div id="leftStudioRail" style="position:fixed;left:4px;top:50%;transform:translateY(-50%);z-index:120;background:rgba(7,17,34,.95);border:1px solid #284B82;border-radius:0 10px 10px 0;padding:6px 3px;display:flex;flex-direction:column;gap:5px;box-shadow:2px 0 18px rgba(0,0,0,.6)">
+          <button class="btn sm" style="padding:3px 6px;font-size:11px" onclick="document.getElementById('leftPulloutDrawer').style.display='flex'" title="Pull out All Studios &amp; Tools Sidebar">▸</button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','format')" title="Format Master"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','tree')" title="Folder-Tree"><img src="/assets/Icons/ionity-cleaner.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('network','advisor')" title="Network Advisor"><img src="/assets/Icons/ionity-network.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','diag')" title="OS Diagnostics"><img src="/assets/Icons/ionity-aedi.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','bios')" title="BIOS &amp; TPU"><img src="/assets/Icons/ionity-cpu.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('power'); loadPowerAwake()" title="Sleep &amp; Awake"><img src="/assets/Icons/ionity-power.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','clip'); loadClipboard()" title="Clipboard Viewer"><img src="/assets/Icons/ionity-tasks.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','display'); loadDisplay()" title="Resolution &amp; Scale"><img src="/assets/Icons/ionity-gpu.png" style="width:14px;height:14px"/></button>
+          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','av')" title="Antivirus &amp; Security"><img src="/assets/Icons/ionity-alerts.png" style="width:14px;height:14px"/></button>
         </div>
 
-        <!-- ROW 2: EXACT 12 CONNECTED FANZi FOLDER TABS -->
+        <aside id="leftPulloutDrawer" style="display:none;position:fixed;left:6px;top:64px;bottom:14px;width:308px;z-index:130;background:linear-gradient(180deg,#081224,#050B18);border:1.5px solid #2C5290;border-radius:12px;padding:12px;flex-direction:column;gap:8px;overflow-y:auto;box-shadow:8px 0 32px rgba(0,0,0,.78)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="display:flex;align-items:center;gap:7px">
+              <img src="/assets/Icons/ionity-tools.png" style="width:16px;height:16px" alt=""/>
+              <div>
+                <div style="font-size:11px;font-weight:900;color:#EEF2FB">— IONITY.CO.ZA // STUDIO DECK</div>
+                <div style="font-size:9.5px;color:#FFB23E">All Studios Moved to Side · Custom Icons</div>
+              </div>
+            </div>
+            <button class="btn ghost sm" onclick="document.getElementById('leftPulloutDrawer').style.display='none'">◂</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','format');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/>Format Master (USB / ISO)</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','tree');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-cleaner.png" style="width:14px;height:14px"/>Folder-Tree (TreeSize)</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','zip');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/>7-Zip Multi-Archive Studio</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','capture');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-dashboard.png" style="width:14px;height:14px"/>Screenshots &amp; Screens</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('network','advisor');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-network.png" style="width:14px;height:14px"/>Network Advisor &amp; IP Changer</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','diag');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-aedi.png" style="width:14px;height:14px"/>OS Diagnostics &amp; Auto-Fix</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','bios');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-cpu.png" style="width:14px;height:14px"/>BIOS, UEFI &amp; TPM 2.0</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','usb');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-sensors.png" style="width:14px;height:14px"/>USB Port Debugger</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','safemode');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-alerts.png" style="width:14px;height:14px"/>Safe Mode Boot Manager</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','support');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-settings.png" style="width:14px;height:14px"/>Support Readout &amp; BSOD</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('power');loadPowerAwake();document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-power.png" style="width:14px;height:14px"/>Sleep &amp; Stay-Awake</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','clip');loadClipboard();document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-tasks.png" style="width:14px;height:14px"/>Clipboard &amp; Live Viewer</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('network','radios');loadRadios();document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-network.png" style="width:14px;height:14px"/>Wi-Fi, Bluetooth &amp; Radios</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','display');loadDisplay();document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-gpu.png" style="width:14px;height:14px"/>Resolution &amp; DPI Scale</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','phone');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-power.png" style="width:14px;height:14px"/>Phone Battery Lab &amp; Shizuku</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','vault');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-cleaner.png" style="width:14px;height:14px"/>Files · Safe Vault · Share</button>
+            <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','av');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-alerts.png" style="width:14px;height:14px"/>Antivirus &amp; Proxy Guard</button>
+          </div>
+        </aside>
+
+        <!-- ROW 1: EXACT 12 CONNECTED FANZi FOLDER TABS + STUDIOS PULLOUT TRIGGER NEXT TO TOOLS -->
         <div>
-          <nav class="tabs-row" id="mainTabsRow">
+          <div style="display:flex;align-items:center;gap:6px">
+          <nav class="tabs-row" id="mainTabsRow" style="flex:1">
             <button class="folder-tab active" data-tab="dash" onclick="switchTab('dash')"><img src="/assets/Icons/ionity-dashboard.png" alt=""/>Dashboard</button>
             <button class="folder-tab" data-tab="fans" onclick="switchTab('fans')"><img src="/assets/Icons/ionity-fans.png" alt=""/>Fans</button>
             <button class="folder-tab" data-tab="sensors" onclick="switchTab('sensors')"><img src="/assets/Icons/ionity-sensors.png" alt=""/>Sensors</button>
@@ -1310,6 +1337,8 @@ input[type=text], input[type=number], input[type=password], select{
             <button class="folder-tab" data-tab="alerts" onclick="switchTab('alerts')"><img src="/assets/Icons/ionity-alerts.png" alt=""/>Alerts</button>
             <button class="folder-tab" data-tab="settings" onclick="switchTab('settings')"><img src="/assets/Icons/ionity-settings.png" alt=""/>Settings</button>
           </nav>
+          <button class="btn sm" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap" onclick="document.getElementById('leftPulloutDrawer').style.display='flex'"><img src="/assets/Icons/ionity-tools.png" style="width:13px;height:13px"/>Studios ▸</button>
+          </div>
 
           <div class="tab-host">
             <img class="tab-bg" id="activeBackdrop" src="/assets/Backdrops/backdrop-dashboard.png" alt=""/>

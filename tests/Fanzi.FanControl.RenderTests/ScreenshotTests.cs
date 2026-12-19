@@ -323,6 +323,14 @@ public sealed class ScreenshotTests
             scope.Vm.OmniVm.SelectFolderCommand.Execute("phone-lab");
             Dispatcher.UIThread.RunJobs();
             Capture(window, "tools-omni-hub.png", 1400, 960);
+
+            // Capture Left-Side Studio Pullout Drawer open with all 27 custom-icon Studios, Dropdowns & Slidebars
+            scope.Vm.SelectedTabIndex = 0;
+            scope.Vm.OmniVm.IsSidebarOpen = true;
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "dashboard-pullout-open.png", 1400, 960);
+            scope.Vm.OmniVm.IsSidebarOpen = false;
+            Dispatcher.UIThread.RunJobs();
         }
         finally
         {

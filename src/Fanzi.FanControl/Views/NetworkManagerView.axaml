@@ -25,18 +25,30 @@
             <Border Background="#07101F" BorderBrush="#1A2C4A" BorderThickness="1" CornerRadius="11" Padding="6,5">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <WrapPanel Grid.Column="0" Orientation="Horizontal">
-                        <Button Content="Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
-                                Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="Traffic &amp; NetLimiter" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
-                                Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
-                        <Button Content="Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
-                                Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="Network Advisor &amp; IP Changer" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
-                                Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
-                        <Button Content="Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
-                                Classes="primary" IsVisible="{Binding IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5"/>
-                        <Button Content="Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
-                                Classes="ghost" IsVisible="{Binding !IsRadiosSection}" Padding="13,6" Margin="0,0,6,2" FontSize="11.5"/>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                                Classes="primary" IsVisible="{Binding IsTrafficSection}" Padding="12,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-network.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Traffic &amp; NetLimiter" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0"
+                                Classes="ghost" IsVisible="{Binding !IsTrafficSection}" Padding="12,6" Margin="0,0,6,2" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-network.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Traffic &amp; NetLimiter" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                                Classes="primary" IsVisible="{Binding IsAdvisorSection}" Padding="12,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Network Advisor &amp; IP Changer" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1"
+                                Classes="ghost" IsVisible="{Binding !IsAdvisorSection}" Padding="12,6" Margin="0,0,6,2" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-alerts.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Network Advisor &amp; IP Changer" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                                Classes="primary" IsVisible="{Binding IsRadiosSection}" Padding="12,6" Margin="0,0,6,2" FontWeight="Bold" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Wi-Fi, Bluetooth &amp; All Connections" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
+                        <Button Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2"
+                                Classes="ghost" IsVisible="{Binding !IsRadiosSection}" Padding="12,6" Margin="0,0,6,2" FontSize="11.5">
+                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-sensors.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/><TextBlock Text="Wi-Fi, Bluetooth &amp; All Connections" VerticalAlignment="Center"/></StackPanel>
+                        </Button>
                     </WrapPanel>
                     <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding NetworkSectionOptions}"
                               SelectedIndex="{Binding NetworkSectionIndex, Mode=TwoWay}"
