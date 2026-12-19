@@ -311,11 +311,19 @@ public partial class OmniSuiteViewModel
         new("Format Master (USB / ISO)", "studio:format-master"),
         new("Folder-Tree (TreeSize)", "studio:folder-tree"),
         new("7-Zip Multi-Archive Studio", "studio:7zip"),
+        new("Screenshots, Wallpaper & Screensaver", "studio:screenshots"),
+        new("Network Advisor & IP Changer", "studio:network-advisor"),
         new("OS Diagnostics & Auto-Fix", "studio:os-diagnostics"),
         new("BIOS, UEFI & TPM Deck", "studio:bios"),
         new("USB Port Debugger", "studio:usb-debug"),
         new("Safe Mode Boot Manager", "studio:safe-mode"),
+        new("Support Readout & Full PC Tune-Up", "studio:support-hub"),
+        new("BSOD & Crash Analyzer", "studio:bsod"),
+        new("App Master (Startup & Uninstaller)", "studio:app-master"),
+        new("Security, Defender & Drive Bench", "studio:security-bench"),
+        new("Per-App Auto Profiles", "studio:auto-profiles"),
         new("Live Gaming HUD", "studio:gaming-hud"),
+        new("Built-in Live Visual Tour", "studio:visual-tour"),
     };
 
     [ObservableProperty] private QuickJumpItem? _selectedQuickJump;

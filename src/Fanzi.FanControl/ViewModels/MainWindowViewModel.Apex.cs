@@ -427,6 +427,8 @@ public partial class MainWindowViewModel
             case "ble-gatt":
             case "focus-lockout":
             case "antivirus-proxy":
+            case "sleep-clipboard":
+            case "radios-display":
                 ShowToolsTab = true;
                 SelectedTabIndex = 8;
                 ToolsVm.SelectToolsSectionCommand.Execute("15");

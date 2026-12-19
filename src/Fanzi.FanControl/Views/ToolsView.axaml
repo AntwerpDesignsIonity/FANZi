@@ -1420,7 +1420,7 @@
                     </Border>
                 </StackPanel>
 
-                <!-- ═════ SECTION 15: OMNI MOBILE, VAULT, BLE & ANTIVIRUS HUB ═════ -->
+                <!-- ═════ SECTION 15: OMNI MOBILE, VAULT, BLE & ANTIVIRUS HUB (ALL 9 WORKSPACES) ═════ -->
                 <StackPanel Spacing="10" IsVisible="{Binding IsOmniHubSection}">
                     <WrapPanel Orientation="Horizontal">
                         <Button Content="▸ Net &amp; PCAP" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
@@ -1430,6 +1430,8 @@
                         <Button Content="▸ BLE &amp; GATT" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
                         <Button Content="▸ Focus Lockout" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
                         <Button Content="▸ Antivirus &amp; Proxy" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Sleep &amp; Clipboard Hub" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="sleep-clipboard" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
+                        <Button Content="▸ Radios &amp; Display Hub" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm.SelectFolderCommand}" CommandParameter="radios-display" Classes="ghost" Padding="9,5" Margin="0,0,5,5" FontSize="11"/>
                     </WrapPanel>
                     <views:OmniSuiteView DataContext="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OmniVm}"/>
                 </StackPanel>

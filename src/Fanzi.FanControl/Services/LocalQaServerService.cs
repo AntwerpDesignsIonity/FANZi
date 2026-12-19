@@ -2039,9 +2039,17 @@ input[type=text], input[type=number], input[type=password], select{
                 <div id="settingsOut"><div class="status-bar ok">All v__APP_VERSION__ appearance, thermal AI, and local vault controls active.</div></div>
               </div>
               <div class="card">
-                <div class="lbl-caps">ABOUT — IONITY GLOBAL (WWW.IONITY.CO.ZA)</div>
-                <div style="font-size:12px;color:#A6C4E6">
-                  <b>FANZi IO-nity v__APP_VERSION__</b> · Proprietary Software © 2018-2026 Ionity Global (Pty) Ltd (<a href="https://www.ionity.co.za" target="_blank" rel="noopener" style="color:#60A5FA">www.ionity.co.za</a>). All Rights Reserved · Not Open Source.
+                <div class="lbl-caps">ABOUT — IONITY GLOBAL (PTY) LTD · NATIVE-AI ECOSYSTEM</div>
+                <div style="font-size:12px;color:#A6C4E6;display:flex;flex-direction:column;gap:6px">
+                  <div><b>FANZi IO-nity v__APP_VERSION__</b> · Automated Ecosystems Designs Intelligence · AI-native, not AI-attached.</div>
+                  <div>© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd · Centurion, South Africa</div>
+                  <div style="color:#9FD8FF;font-weight:600">Johan Wilhelm van Antwerp · Portal: www.ionity.co.za ◆ Email: ai@ionity.today ◆ WhatsApp: +27 646 999 877</div>
+                  <div>Proprietary Software · All Rights Reserved · Not Open Source · Policy 986 AED</div>
+                  <div class="row" style="margin-top:4px">
+                    <a class="btn sm" href="https://www.ionity.co.za" target="_blank" rel="noopener" style="text-decoration:none">www.ionity.co.za ↗</a>
+                    <a class="btn ghost sm" href="https://www.ionity.co.za/software.html#fanzi" target="_blank" rel="noopener" style="text-decoration:none">Software Stack (FANZi &amp; ProGramerly) ↗</a>
+                    <a class="btn ghost sm" href="https://www.ionity.co.za/#node" target="_blank" rel="noopener" style="text-decoration:none">AEDi Edge Node ↗</a>
+                  </div>
                 </div>
               </div>
             </section>

@@ -31,8 +31,12 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private int _displayTimeoutMin = 10;
     [ObservableProperty] private int _sleepTimeoutMin = 30;
     [ObservableProperty] private int _hibernateTimeoutMin = 0;
+    [ObservableProperty] private int _displayDcTimeoutMin = 5;
+    [ObservableProperty] private int _sleepDcTimeoutMin = 15;
+    [ObservableProperty] private int _hibernateDcTimeoutMin = 30;
     [ObservableProperty] private bool _fanziStayAwakeActive;
     [ObservableProperty] private int _scheduledSleepMinutes = 30;
+    [ObservableProperty] private string _overrideProcessName = "";
     [ObservableProperty] private string _stayAwakeStatus = "Click 'Detect Stay-Awake Processes' to find apps or drivers preventing Sleep/Hibernate.";
     [ObservableProperty] private string _ecoStatus = "Pick a Power Saving mode, manage Hibernation, or tune sleep timers.";
 
@@ -146,11 +150,15 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
 
     private void ApplyTimers()
     {
-        bool ok = PowerMonitorService.SetSleepTimersAc(DisplayTimeoutMin, SleepTimeoutMin, HibernateTimeoutMin);
+        bool okAc = PowerMonitorService.SetSleepTimersAc(DisplayTimeoutMin, SleepTimeoutMin, HibernateTimeoutMin);
+        var hubRes = _sysHub.SetPowerTimers(
+            DisplayTimeoutMin, SleepTimeoutMin, HibernateTimeoutMin,
+            DisplayDcTimeoutMin, SleepDcTimeoutMin, HibernateDcTimeoutMin);
+        bool ok = okAc || hubRes.Ok;
         EcoStatus = ok
-            ? $"Timers updated: Display {DisplayTimeoutMin}m · Sleep {SleepTimeoutMin}m · Hibernate {HibernateTimeoutMin}m (0 = Never)."
+            ? $"Timers updated — AC: {DisplayTimeoutMin}/{SleepTimeoutMin}/{HibernateTimeoutMin}m · Battery (DC): {DisplayDcTimeoutMin}/{SleepDcTimeoutMin}/{HibernateDcTimeoutMin}m (0 = Never)."
             : "Could not update sleep timers.";
-        ShowPopup("Sleep Timers", ok ? "Applied" : "Error", EcoStatus);
+        ShowPopup("AC + DC Timers", ok ? "Applied" : "Error", EcoStatus);
     }
 
     private void KeepAwakeTimers()
@@ -158,6 +166,10 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
         DisplayTimeoutMin = 0;
         SleepTimeoutMin = 0;
         HibernateTimeoutMin = 0;
+        DisplayDcTimeoutMin = 0;
+        SleepDcTimeoutMin = 0;
+        HibernateDcTimeoutMin = 0;
+        _ = _sysHub.DisableAllSleepAndHibernateTimers();
         ApplyTimers();
     }
 
@@ -256,6 +268,14 @@ public sealed partial class PowerMonitorViewModel : ViewModelBase, IDisposable
         StayAwakeBlockers.Clear();
         foreach (var b in found) StayAwakeBlockers.Add(b);
         StayAwakeStatus = $"Detected {found.Count} stay-awake entry(s) at {DateTime.Now:HH:mm:ss}.";
+    }
+
+    [RelayCommand]
+    private void AddStayAwakeOverride()
+    {
+        var r = _sysHub.AddPowerRequestOverride(OverrideProcessName);
+        StayAwakeStatus = r.Message;
+        ShowPopup("Power Override", r.Ok ? "Applied" : "Info", r.Message);
     }
 
     public void Dispose()
