@@ -16,6 +16,12 @@
   <img alt="Version" src="https://img.shields.io/badge/version-4.6.0-green"/>
 </p>
 
+<p align="center">
+  <a href="https://get.microsoft.com/installer/download/9mw490nddhh6?referrer=appbadge" target="_self">
+    <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get FANZi IO-nity from the Microsoft Store"/>
+  </a>
+</p>
+
 ---
 
 ## Table of Contents
