@@ -216,7 +216,7 @@ public sealed class OmniV60Tests
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
         Assert.Contains($"\"version\":\"{AppVersion.Display}\"", json);
-        Assert.Contains("\"version\":\"7.1.1\"", json);
+        Assert.Contains("\"version\":\"7.3.0\"", json);
 
         foreach (var ep in new[]
         {
@@ -328,5 +328,29 @@ public sealed class OmniV60Tests
         Assert.True(vm.QuickJumpOptions.Count >= 15);
         vm.SelectedQuickJump = vm.QuickJumpOptions.First(o => o.Target == "tab:6");
         Assert.Equal(6, jumpedTab);
+    }
+
+    [Fact]
+    public void CpuMotherboardCooling_AndSafetyGuard_EnforceFloorAndCeilings_AndUniversalRgbPacksArgb()
+    {
+        Assert.Equal("Motherboard VRM / MOS (#3)", CpuMotherboardCoolingService.FormatSuperIoBoardZoneLabel("Temperature #3"));
+
+        var svc = new CpuMotherboardCoolingService();
+        var cfg = new SafetyGuardConfig(Enabled: true, MinFanFloorPercent: 25, CpuCeilingC: 92, BoardCeilingC: 82, LinkBoardToVrmTemp: true);
+
+        // Normal idle: enforces 25% anti-stall floor even if 10% requested
+        var idle = svc.EvaluateSafetyGuard(42, 46, 38, 2400, true, requestedCpuDutyPct: 10, requestedBoardDutyPct: 15, cfg);
+        Assert.False(idle.EmergencyOverride);
+        Assert.Equal(25, idle.RecommendedCpuDutyPercent);
+        Assert.True(idle.RecommendedBoardDutyPercent >= 25);
+
+        // VRM breach (>= 82 °C): triggers 100% emergency override
+        var vrmHot = svc.EvaluateSafetyGuard(68, 84, 55, 2400, true, 50, 50, cfg);
+        Assert.True(vrmHot.EmergencyOverride);
+        Assert.Equal(100, vrmHot.RecommendedBoardDutyPercent);
+
+        // Universal Global RGB ARGB packing
+        int dword = Fanzi.FanControl.Services.Rgb.UniversalRgbGlobalService.ToDynamicLightingArgbDword(new Fanzi.FanControl.Models.RgbColor(56, 189, 248), 1.0);
+        Assert.Equal(unchecked((int)0xFF38BDF8u), dword);
     }
 }

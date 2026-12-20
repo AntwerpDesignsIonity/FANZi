@@ -292,6 +292,43 @@
         <!-- Install progress -->
         <TextBlock IsVisible="{Binding IsInstallingOpenRgb}" Text="{Binding InstallProgress}" FontSize="11" Foreground="#FB923C" Margin="4,0"/>
 
+        <!-- ══ v7.3 UNIVERSAL ANY-BOARD GLOBAL RGB MASTER BAR ═══════════════ -->
+        <Border x:Name="UniversalGlobalRgbCard" Classes="rgb-card" Padding="16,13" BorderBrush="#6638BDF8" BorderThickness="1.5">
+            <StackPanel Spacing="9">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="avares://Fanzi.FanControl/Assets/Icons/ionity-rgb.png" Width="18" Height="18" VerticalAlignment="Center"/>
+                            <TextBlock Text="UNIVERSAL ANY-BOARD GLOBAL RGB CONTROL" FontSize="12.5" FontWeight="Black" LetterSpacing="1.2" Foreground="#7DD3FC" VerticalAlignment="Center"/>
+                            <Border Background="#1238BDF8" BorderBrush="#4438BDF8" BorderThickness="1" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding DetectedBoardLabel}" FontSize="10" FontWeight="SemiBold" Foreground="#BAE6FD" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding GlobalBoardStatusText}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Content="Global Sync All Boards &amp; OS" IsChecked="{Binding GlobalAnyBoardSyncEnabled}"
+                              FontSize="11" Foreground="#CBD5E1" VerticalAlignment="Center"
+                              ToolTip.Tip="Syncs OpenRGB (SMBus/I2C/ARGB/RAM/GPU) + Windows 11 Dynamic Lighting + FANZi Neon Frame together"/>
+                    <Button Grid.Column="2" x:Name="GlobalAnyBoardTakeoverBtn" Classes="rgb-solid"
+                            Content="⚡ Unlock &amp; Sync Any Board" Command="{Binding GlobalAnyBoardTakeoverCommand}"
+                            Padding="14,7" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center"
+                            ToolTip.Tip="Unlocks all SMBus/USB board detectors, releases vendor RGB hijackers (GCC, Aura, Mystic Light, Polychrome, SignalRGB), and applies your colour globally"/>
+                </Grid>
+
+                <!-- 1-Click Global Swatches for instant Any-Board broadcast -->
+                <WrapPanel Orientation="Horizontal" ItemHeight="30">
+                    <TextBlock Text="INSTANT GLOBAL COLOUR:" FontSize="10" FontWeight="Black" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="IONITY Cyan" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#38BDF8" Classes="ghost" Background="#1A38BDF8" BorderBrush="#38BDF8" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#E0F2FE" Margin="0,0,6,0"/>
+                    <Button Content="Electric Blue" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#2563EB" Classes="ghost" Background="#1A2563EB" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#DBEAFE" Margin="0,0,6,0"/>
+                    <Button Content="Cyber Violet" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#8B5CF6" Classes="ghost" Background="#1A8B5CF6" BorderBrush="#A78BFA" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#EDE9FE" Margin="0,0,6,0"/>
+                    <Button Content="Emerald Mint" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#10B981" Classes="ghost" Background="#1A10B981" BorderBrush="#34D399" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#D1FAE5" Margin="0,0,6,0"/>
+                    <Button Content="Solar Amber" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#F59E0B" Classes="ghost" Background="#1AF59E0B" BorderBrush="#FBBF24" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#FEF3C7" Margin="0,0,6,0"/>
+                    <Button Content="Crimson Pulse" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#EF4444" Classes="ghost" Background="#1AEF4444" BorderBrush="#F87171" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#FEE2E2" Margin="0,0,6,0"/>
+                    <Button Content="Pure Ice White" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#F8FAFC" Classes="ghost" Background="#1AF8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#FFFFFF" Margin="0,0,6,0"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
         <!-- ══ HERO ═════════════════════════════════════════════════════════ -->
         <Border Classes="rgb-card" Padding="18,16">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">

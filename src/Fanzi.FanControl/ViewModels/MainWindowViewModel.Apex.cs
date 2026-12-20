@@ -32,8 +32,10 @@ public partial class MainWindowViewModel
 {
     private readonly AppAutoProfileService _autoProfiles = new();
     private readonly ThermalSafetyWatchdogService _watchdog = new();
+    private readonly CpuMotherboardCoolingService _boardCooling = new();
     private DateTime _lastAutoProfileScanUtc = DateTime.MinValue;
     private string? _lastActiveAutoRuleId;
+    private double? _lastAppliedBoardGuardDuty;
 
     // ══════════════════════════════════════════════════════════════════════════
     // 1. NEON RGB FRAME STYLE & GLOW CONTROLS + EMERGENCY OVERRIDE
@@ -372,7 +374,7 @@ public partial class MainWindowViewModel
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 5. PER-APP / PER-GAME AUTO PROFILES
+    // 5. PER-APP / PER-GAME AUTO PROFILES + USER-FRIENDLY SMART CAROUSEL
     // ══════════════════════════════════════════════════════════════════════════
 
     public ObservableCollection<AppAutoProfileRule> AutoProfileRules { get; } = new();
@@ -380,6 +382,46 @@ public partial class MainWindowViewModel
     [ObservableProperty] private string _activeAutoProfileText = "Watching for games & heavy apps (idle → Whisper/Eco)";
     [ObservableProperty] private string _newAutoRuleName = "";
     [ObservableProperty] private string _newAutoRuleProcesses = "";
+    [ObservableProperty] private int _smartCarouselIndex;
+
+    public bool IsCarouselSlide0 => SmartCarouselIndex == 0;
+    public bool IsCarouselSlide1 => SmartCarouselIndex == 1;
+    public bool IsCarouselSlide2 => SmartCarouselIndex == 2;
+    public bool IsCarouselSlide3 => SmartCarouselIndex == 3;
+    public bool IsCarouselSlide4 => SmartCarouselIndex == 4;
+    public string SmartCarouselCounterText => $"{SmartCarouselIndex + 1} / 5";
+    public string SmartCarouselSubtitle => SmartCarouselIndex switch
+    {
+        0 => "Everyday 1-click actions: quiet fans, boost gaming FPS, calibrate cooling, or free up RAM & junk.",
+        1 => "Test internet speed & ping, cap heavy apps, switch IP/DNS in 1 click, or toggle Wi-Fi & Bluetooth.",
+        2 => "See what's eating disk space, format USB/ISOs, zip archives, view clipboard history, or scale display.",
+        3 => "Auto-diagnose & repair Windows errors, update hardware drivers, scan threats, or check crash dumps.",
+        _ => "Set sleep & stay-awake timers, inspect Android battery & Shizuku, lock files in Safe Vault, or check BIOS."
+    };
+
+    partial void OnSmartCarouselIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsCarouselSlide0));
+        OnPropertyChanged(nameof(IsCarouselSlide1));
+        OnPropertyChanged(nameof(IsCarouselSlide2));
+        OnPropertyChanged(nameof(IsCarouselSlide3));
+        OnPropertyChanged(nameof(IsCarouselSlide4));
+        OnPropertyChanged(nameof(SmartCarouselCounterText));
+        OnPropertyChanged(nameof(SmartCarouselSubtitle));
+    }
+
+    [RelayCommand]
+    private void NextCarouselSlide() => SmartCarouselIndex = (SmartCarouselIndex + 1) % 5;
+
+    [RelayCommand]
+    private void PrevCarouselSlide() => SmartCarouselIndex = (SmartCarouselIndex + 4) % 5;
+
+    [RelayCommand]
+    private void SelectCarouselSlide(string? indexStr)
+    {
+        if (int.TryParse(indexStr, out int idx))
+            SmartCarouselIndex = Math.Clamp(idx, 0, 4);
+    }
 
     partial void OnAutoProfilesEnabledChanged(bool value)
     {
@@ -401,6 +443,30 @@ public partial class MainWindowViewModel
         OmniVm.ActiveFolder = "";
         switch (key.Trim().ToLowerInvariant())
         {
+            case "whisper":
+                AediQuickModeCommand.Execute("Whisper");
+                break;
+            case "maxcool":
+                AediQuickModeCommand.Execute("MaxCool");
+                break;
+            case "calibrate":
+                SelectedTabIndex = 1;
+                _ = RunAcousticFanCalibrationAsync();
+                break;
+            case "cleaner":
+                ShowSystemCleanerTab = true;
+                SelectedTabIndex = 7;
+                break;
+            case "netlimiter":
+                ShowNetworkManagerTab = true;
+                SelectedTabIndex = 5;
+                NetworkManagerVm.SelectNetworkSectionCommand.Execute("0");
+                break;
+            case "drivers":
+                ShowToolsTab = true;
+                SelectedTabIndex = 8;
+                ToolsVm.SelectToolsSectionCommand.Execute("0");
+                break;
             case "sleep-awake":
                 ShowPowerMonitorTab = true;
                 SelectedTabIndex = 6;
@@ -536,6 +602,23 @@ public partial class MainWindowViewModel
             AutoProfilesEnabled = loaded.AutoProfilesEnabled;
             ThermalWatchdogEnabled = loaded.ThermalWatchdogEnabled;
             ThermalEmergencyCeilingC = Math.Clamp(loaded.ThermalEmergencyCeilingC, 75, 105);
+            SafetyGuardEnabled = loaded.SafetyGuardEnabled;
+            MinFanFloorPercent = Math.Clamp(loaded.MinFanFloorPercent, 15, 60);
+            BoardSafetyCeilingC = Math.Clamp(loaded.BoardSafetyCeilingC, 65, 100);
+            MotherboardCoolingDutyPercent = Math.Clamp(loaded.MotherboardCoolingDutyPercent, 20, 100);
+            LinkBoardFansToVrmTemp = loaded.LinkBoardFansToVrmTemp;
+            CpuCoolingBoostMode = string.IsNullOrWhiteSpace(loaded.CpuCoolingBoostMode) ? "Balanced" : loaded.CpuCoolingBoostMode;
+            ActiveCoolingPolicy = loaded.ActiveCoolingPolicy;
+            RgbControl.GlobalAnyBoardSyncEnabled = loaded.GlobalRgbAnyBoardSync;
+            RgbControl.PersistGlobalAnyBoardSync = sync =>
+            {
+                _appSettings.GlobalRgbAnyBoardSync = sync;
+                _ = SaveSettingsAsync();
+            };
+            RgbControl.OnGlobalNeonColorSync = hex =>
+            {
+                if (NeonFrameStyle == "Off") NeonFrameStyle = "NeonRGB";
+            };
         }
         finally { _suppressProfileSync = false; }
 
@@ -566,33 +649,89 @@ public partial class MainWindowViewModel
         if (rule is not null) AutoProfileRules.Remove(rule);
     }
 
-    private void TickAutoProfilesAndWatchdog()
+    private void TickAutoProfilesAndWatchdog(HardwareSnapshot? snapshot = null)
     {
         UpdateGamingHudMetrics();
 
-        // 1. Evaluate Thermal & Pump-Stall Safety Watchdog every tick
-        if (ThermalWatchdogEnabled)
+        // 0. Extract live Motherboard VRM / Chipset / System temperatures & run Multi-Layer Safety Guard
+        var (boardMaxC, boardZone, boardCount) = CpuMotherboardCoolingService.ExtractMotherboardThermalSummary(
+            snapshot?.SystemReadings);
+        MotherboardMaxTempValue = boardMaxC;
+        MotherboardMaxTempText = boardMaxC.HasValue ? $"{boardMaxC.Value:F1}°C" : "--";
+        MotherboardZoneSummaryText = boardCount > 0
+            ? $"{boardZone} ({boardCount} board zone{(boardCount == 1 ? "" : "s")})"
+            : "Board EC / ACPI Active Cooling ready";
+
+        var pump = FanChannels.FirstOrDefault(c => c.IsPump);
+        double? pumpRpm = snapshot?.CoolingLoop?.PumpRpm ?? (pump is not null ? ParseRpmFromLabel(pump.SpeedLabel) : null);
+        bool hasPump = pump is not null || snapshot?.CoolingLoop?.PumpRpm is not null;
+
+        var guardEval = _boardCooling.EvaluateSafetyGuard(
+            CpuGaugeTempValue > 0 ? CpuGaugeTempValue : null,
+            boardMaxC,
+            GpuCoreTempValue > 0 ? GpuCoreTempValue : null,
+            pumpRpm,
+            hasPump,
+            CpuFanDesiredPercent > 0 ? CpuFanDesiredPercent : 50,
+            MotherboardCoolingDutyPercent,
+            new SafetyGuardConfig(
+                SafetyGuardEnabled,
+                MinFanFloorPercent,
+                ThermalEmergencyCeilingC,
+                BoardSafetyCeilingC,
+                LinkBoardFansToVrmTemp));
+
+        SafetyGuardBadgeText = guardEval.Badge;
+        SafetyGuardDetailText = guardEval.Reason;
+
+        // Enforce Anti-Stall Minimum Spin Floor & VRM-linked board duty on unlocked channels
+        if (SafetyGuardEnabled && !UseBiosFanControl)
         {
-            var pump = FanChannels.FirstOrDefault(c => c.IsPump);
-            double? pumpRpm = pump is not null ? ParseRpmFromLabel(pump.SpeedLabel) : null;
+            if (guardEval.EmergencyOverride)
+            {
+                foreach (var ch in FanChannels.Where(c => c.CanControl && !c.IsPump))
+                    ch.DesiredPercent = 100;
+            }
+            else
+            {
+                foreach (var ch in FanChannels.Where(c => c.CanControl && !c.IsPump))
+                {
+                    if (ch.DesiredPercent < guardEval.EnforcedMinDutyPercent)
+                        ch.DesiredPercent = guardEval.EnforcedMinDutyPercent;
+                }
+                if (LinkBoardFansToVrmTemp && (_lastAppliedBoardGuardDuty is null || Math.Abs(guardEval.RecommendedBoardDutyPercent - _lastAppliedBoardGuardDuty.Value) >= 2.0))
+                {
+                    _lastAppliedBoardGuardDuty = guardEval.RecommendedBoardDutyPercent;
+                    SystemFansPercent = guardEval.RecommendedBoardDutyPercent;
+                }
+            }
+        }
+
+        // 1. Evaluate Thermal & Pump-Stall Safety Watchdog every tick
+        if (ThermalWatchdogEnabled || SafetyGuardEnabled)
+        {
             var eval = _watchdog.Evaluate(
                 CpuGaugeTempValue > 0 ? CpuGaugeTempValue : null,
                 GpuCoreTempValue > 0 ? GpuCoreTempValue : null,
                 pumpRpm,
-                pump is not null,
+                hasPump,
                 ThermalEmergencyCeilingC,
                 watchPumpStall: true);
 
-            if (eval.IsEmergency)
+            bool anyEmergency = eval.IsEmergency || guardEval.EmergencyOverride;
+            string emergencyReason = guardEval.EmergencyOverride ? guardEval.Reason : eval.Reason;
+
+            if (anyEmergency)
             {
                 if (!IsThermalEmergencyActive)
                 {
                     IsThermalEmergencyActive = true;
-                    ThermalEmergencyBannerText = eval.Reason;
+                    ThermalEmergencyBannerText = emergencyReason;
                     UseBiosFanControl = false;
                     foreach (var ch in FanChannels.Where(c => c.CanControl))
                         ch.DesiredPercent = 100;
-                    AppLog.Warn("[Watchdog] " + eval.Reason);
+                    _ = ApplyAllFansAsync();
+                    AppLog.Warn("[SafetyGuard] " + emergencyReason);
                 }
             }
             else if (IsThermalEmergencyActive)
@@ -600,7 +739,7 @@ public partial class MainWindowViewModel
                 IsThermalEmergencyActive = false;
                 ThermalEmergencyBannerText = "";
             }
-            WatchdogStatusText = eval.Reason;
+            WatchdogStatusText = guardEval.Reason;
         }
 
         // 2. Evaluate Per-App / Per-Game Auto Profiles every 3 seconds
@@ -662,9 +801,178 @@ public partial class MainWindowViewModel
     private void ResetThermalEmergency()
     {
         _watchdog.ResetLatch();
+        _boardCooling.ResetLatch();
         IsThermalEmergencyActive = false;
         ThermalEmergencyBannerText = "";
-        WatchdogStatusText = "Emergency override cleared — Thermal Watchdog remains armed.";
+        WatchdogStatusText = "Emergency override cleared — Multi-Layer Safety Guard remains armed.";
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 6B. CPU + MOTHERBOARD (VRM / CHIPSET) COOLING & MULTI-LAYER SAFETY GUARD
+    // ══════════════════════════════════════════════════════════════════════════
+
+    public IReadOnlyList<string> CoolingBoostModes => CpuMotherboardCoolingService.BoostModes;
+
+    [ObservableProperty] private double? _motherboardMaxTempValue;
+    [ObservableProperty] private string _motherboardMaxTempText = "--";
+    [ObservableProperty] private string _motherboardZoneSummaryText = "Motherboard VRM / Chipset zones";
+    [ObservableProperty] private bool _safetyGuardEnabled = true;
+    [ObservableProperty] private double _minFanFloorPercent = 25.0;
+    [ObservableProperty] private double _boardSafetyCeilingC = 82.0;
+    [ObservableProperty] private double _motherboardCoolingDutyPercent = 55.0;
+    [ObservableProperty] private bool _linkBoardFansToVrmTemp = true;
+    [ObservableProperty] private string _cpuCoolingBoostMode = "Balanced";
+    [ObservableProperty] private bool _activeCoolingPolicy = true;
+    [ObservableProperty] private string _safetyGuardBadgeText = "GUARD ARMED";
+    [ObservableProperty] private string _safetyGuardDetailText = "Multi-Layer Safety Guard armed · Min spin floor 25% · CPU 95 °C · Board/VRM 82 °C · Pump Guard ON";
+    [ObservableProperty] private string _boardCoolingActionStatus = "CPU & Motherboard cooling ready — unlock headers or pick a silicon cooling mode below.";
+
+    public string MinFanFloorLabel => $"{MinFanFloorPercent:F0}%";
+    public string BoardSafetyCeilingLabel => $"{BoardSafetyCeilingC:F0}°C";
+    public string CpuSafetyCeilingLabel => $"{ThermalEmergencyCeilingC:F0}°C";
+    public string MotherboardCoolingDutyLabel => $"{MotherboardCoolingDutyPercent:F0}%";
+
+    partial void OnSafetyGuardEnabledChanged(bool value)
+    {
+        if (!value) _boardCooling.ResetLatch();
+        if (_suppressProfileSync) return;
+        _appSettings.SafetyGuardEnabled = value;
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnMinFanFloorPercentChanged(double value)
+    {
+        OnPropertyChanged(nameof(MinFanFloorLabel));
+        if (_suppressProfileSync) return;
+        _appSettings.MinFanFloorPercent = Math.Clamp(value, 15, 60);
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnBoardSafetyCeilingCChanged(double value)
+    {
+        OnPropertyChanged(nameof(BoardSafetyCeilingLabel));
+        if (_suppressProfileSync) return;
+        _appSettings.BoardSafetyCeilingC = Math.Clamp(value, 65, 100);
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnMotherboardCoolingDutyPercentChanged(double value)
+    {
+        OnPropertyChanged(nameof(MotherboardCoolingDutyLabel));
+        if (_suppressProfileSync) return;
+        _appSettings.MotherboardCoolingDutyPercent = Math.Clamp(value, 20, 100);
+        SystemFansPercent = Math.Clamp(value, 20, 100);
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnLinkBoardFansToVrmTempChanged(bool value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.LinkBoardFansToVrmTemp = value;
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnActiveCoolingPolicyChanged(bool value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.ActiveCoolingPolicy = value;
+        _ = SaveSettingsAsync();
+        _ = SafeExecuteAsync(async () =>
+        {
+            BoardCoolingActionStatus = await _boardCooling.ApplyActiveCoolingPolicyAsync(value, _disposeTokenSource.Token);
+        }, "Apply ACPI cooling policy");
+    }
+
+    partial void OnCpuCoolingBoostModeChanged(string value)
+    {
+        if (_suppressProfileSync || string.IsNullOrWhiteSpace(value)) return;
+        _appSettings.CpuCoolingBoostMode = value;
+        _ = SaveSettingsAsync();
+        _ = SafeExecuteAsync(async () =>
+        {
+            BoardCoolingActionStatus = await _boardCooling.ApplyCpuThermalBoostModeAsync(value, _disposeTokenSource.Token);
+        }, "Apply CPU thermal boost mode");
+    }
+
+    [RelayCommand]
+    private async Task SetCoolingBoostModeAsync(string? mode)
+    {
+        if (string.IsNullOrWhiteSpace(mode)) return;
+        CpuCoolingBoostMode = mode;
+        BoardCoolingActionStatus = await _boardCooling.ApplyCpuThermalBoostModeAsync(mode, _disposeTokenSource.Token);
+        AediWelcome = BoardCoolingActionStatus;
+    }
+
+    [RelayCommand]
+    private async Task UnlockAllCoolingAndOemAsync()
+    {
+        string oemMsg = CpuMotherboardCoolingService.ReleaseOemFanLocks(stopLockers: true);
+        UseBiosFanControl = false;
+        ActiveCoolingPolicy = true;
+        await _boardCooling.ApplyActiveCoolingPolicyAsync(true, _disposeTokenSource.Token);
+        double floor = SafetyGuardEnabled ? Math.Clamp(MinFanFloorPercent, 15, 60) : 20;
+        foreach (var ch in FanChannels.Where(c => !c.IsPump))
+        {
+            if (ch.DesiredPercent < floor) ch.DesiredPercent = Math.Max(floor, MotherboardCoolingDutyPercent);
+        }
+        await RefreshAsync();
+        BoardCoolingActionStatus = $"✓ {oemMsg} Active fan-first cooling enabled.";
+        AediWelcome = BoardCoolingActionStatus;
+    }
+
+    [RelayCommand]
+    private async Task ApplyCpuAndBoardCoolingAsync()
+    {
+        UseBiosFanControl = false;
+        double floor = SafetyGuardEnabled ? Math.Clamp(MinFanFloorPercent, 15, 60) : 15;
+        double cpuDuty = Math.Clamp(Math.Max(CpuFanDesiredPercent, floor), floor, 100);
+        double boardDuty = CpuMotherboardCoolingService.ComputeDualSensorBoardDuty(
+            MotherboardCoolingDutyPercent, CpuGaugeTempValue, MotherboardMaxTempValue, floor, LinkBoardFansToVrmTemp);
+
+        SetCpuFanDesiredPercent(cpuDuty);
+        SystemFansPercent = boardDuty;
+
+        foreach (var ch in FanChannels.Where(c => !c.IsPump))
+        {
+            bool isCpu = ch.Id == _cpuFanChannelId || ch.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase);
+            ch.DesiredPercent = isCpu ? cpuDuty : boardDuty;
+        }
+
+        if (CpuFanCanControl && !string.IsNullOrWhiteSpace(_cpuFanChannelId))
+            await _hardwareMonitorService.SetFanControlAsync(_cpuFanChannelId, cpuDuty, _disposeTokenSource.Token);
+
+        await ApplyAllFansAsync();
+        await _boardCooling.ApplyActiveCoolingPolicyAsync(ActiveCoolingPolicy, _disposeTokenSource.Token);
+        BoardCoolingActionStatus = $"✓ Applied CPU {cpuDuty:F0}% + Motherboard/VRM {boardDuty:F0}% (Min spin floor {floor:F0}%).";
+        AediWelcome = BoardCoolingActionStatus;
+    }
+
+    [RelayCommand]
+    private async Task CoolCpuAndBoardNowAsync()
+    {
+        UseBiosFanControl = false;
+        SetCpuFanDesiredPercent(85);
+        MotherboardCoolingDutyPercent = 80;
+        CpuCoolingBoostMode = "Efficient";
+        await _boardCooling.ApplyCpuThermalBoostModeAsync("Efficient", _disposeTokenSource.Token);
+        await ApplyCpuAndBoardCoolingAsync();
+        BoardCoolingActionStatus = "🧊 Rapid Cool active: CPU 85%, Motherboard/VRM 80%, Efficient Turbo + Active ACPI Fan Policy!";
+        AediWelcome = BoardCoolingActionStatus;
+    }
+
+    [RelayCommand]
+    private async Task MaxBlastAllCoolingAsync()
+    {
+        UseBiosFanControl = false;
+        AutopilotEnabled = false;
+        AiAutoFanEnabled = false;
+        SetCpuFanDesiredPercent(100);
+        MotherboardCoolingDutyPercent = 100;
+        foreach (var ch in FanChannels.Where(c => !c.IsPump))
+            ch.DesiredPercent = 100;
+        await ApplyAllFansAsync();
+        BoardCoolingActionStatus = "⚡ 100% MAX BLAST active on all CPU & Motherboard channels (AIO Pumps safely protected).";
+        AediWelcome = BoardCoolingActionStatus;
     }
 
     [RelayCommand]

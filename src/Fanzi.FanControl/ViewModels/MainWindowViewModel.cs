@@ -1905,7 +1905,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             RunPollStep("Cooling guard", () => UpdateCoolingGuard(snapshot));
             LastUpdated = $"Updated {snapshot.Timestamp.LocalDateTime:HH:mm:ss}";
             TickTelemetryLogs();
-            RunPollStep("Apex Watchdog & AutoProfiles", TickAutoProfilesAndWatchdog);
+            RunPollStep("Apex Watchdog & AutoProfiles", () => TickAutoProfilesAndWatchdog(snapshot));
             StatusMessage = snapshot.StatusMessage;
 
             // Each consumer is isolated: one failing (e.g. a duplicate channel) must not stop the

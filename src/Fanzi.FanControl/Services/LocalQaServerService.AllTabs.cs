@@ -19,23 +19,27 @@ namespace Fanzi.FanControl.Services;
 public sealed partial class LocalQaServerService
 {
     private readonly object _qaStateLock = new();
+    private readonly SettingsService _realSettingsSvc = new();
+    private readonly CpuMotherboardCoolingService _qaBoardCooling = new();
     private string _fanCurvePreset = "Balanced";
-    private bool _fanUseBios = true;
+    private bool _fanUseBios = false;
     private bool _fanAutoProfiles = true;
     private bool _fanWatchdogArmed = true;
-    private int _fanEmergencyCeilingC = 92;
-    private int _fanCpuDutyPct = 52;
-    private int _fanSysDutyPct = 45;
+    private int _fanEmergencyCeilingC = 95;
+    private int _fanBoardCeilingC = 82;
+    private int _fanMinFloorPct = 25;
+    private int _fanCpuDutyPct = 55;
+    private int _fanSysDutyPct = 55;
+    private string _fanBoostMode = "Balanced";
+    private bool _fanActivePolicy = true;
     private string _rgbScene = "IONITY Cyan";
     private string _rgbColorHex = "#38BDF8";
-    private int _rgbBrightness = 85;
+    private int _rgbBrightness = 90;
     private int _rgbSpeed = 60;
     private bool _rgbTakeover = true;
+    private bool _rgbGlobalAnyBoard = true;
     private string _settingsFrameStyle = "NeonRGB";
     private int _settingsGlowPct = 78;
-    private bool _settingsAiAutoFan = true;
-    private bool _settingsAiAnomaly = true;
-    private bool _settingsTelemetryOptIn = false;
 
     private long _lastNicRxBytes;
     private long _lastNicTxBytes;
@@ -51,40 +55,77 @@ public sealed partial class LocalQaServerService
 
         switch (lowerPath)
         {
-            // ── TAB 1: FANS ──────────────────────────────────────────────────
+            // ── TAB 1: FANS + CPU & MOTHERBOARD COOLING + SAFETY GUARD ───────
             case "/api/fans/state":
-                return BuildFansState("Live fan channels, curve & watchdog loaded.");
+                return BuildFansState("Live CPU & Motherboard cooling channels, curve & Multi-Layer Safety Guard loaded.");
             case "/api/fans/apply":
-                lock (_qaStateLock)
+            {
+                string action = Str("action", "preset").ToLowerInvariant();
+                string statusNote = $"Applied fan control action '{action}' at {DateTime.Now:HH:mm:ss}.";
+                if (action == "boost-mode")
                 {
-                    string action = Str("action", "preset").ToLowerInvariant();
-                    if (action == "preset") _fanCurvePreset = Str("preset", "Balanced");
-                    else if (action == "unlock-all") _fanUseBios = false;
-                    else if (action == "all-auto") { _fanUseBios = true; _fanCurvePreset = "Balanced"; }
-                    else if (action == "bios") _fanUseBios = Bool("enabled", true);
-                    else if (action == "duty")
-                    {
-                        _fanCpuDutyPct = Math.Clamp(Int("cpuPct", _fanCpuDutyPct), 20, 100);
-                        _fanSysDutyPct = Math.Clamp(Int("sysPct", _fanSysDutyPct), 20, 100);
-                    }
-                    else if (action == "watchdog")
-                    {
-                        _fanWatchdogArmed = Bool("armed", _fanWatchdogArmed);
-                        _fanEmergencyCeilingC = Math.Clamp(Int("ceilingC", _fanEmergencyCeilingC), 75, 105);
-                    }
-                    else if (action == "auto-profiles") _fanAutoProfiles = Bool("enabled", _fanAutoProfiles);
-                    else if (action == "calibrate") _fanCurvePreset = "Calibrated";
+                    string mode = Str("mode", "Balanced");
+                    lock (_qaStateLock) { _fanBoostMode = mode; }
+                    statusNote = await _qaBoardCooling.ApplyCpuThermalBoostModeAsync(mode, ct);
                 }
-                return BuildFansState($"Applied fan control action '{Str("action", "update")}' at {DateTime.Now:HH:mm:ss}.");
+                else if (action == "unlock-all")
+                {
+                    string oem = CpuMotherboardCoolingService.ReleaseOemFanLocks(stopLockers: true);
+                    await _qaBoardCooling.ApplyActiveCoolingPolicyAsync(true, ct);
+                    lock (_qaStateLock) { _fanUseBios = false; _fanActivePolicy = true; }
+                    statusNote = $"✓ {oem} Active ACPI cooling enabled.";
+                }
+                else if (action == "cool-now")
+                {
+                    await _qaBoardCooling.ApplyCpuThermalBoostModeAsync("Efficient", ct);
+                    lock (_qaStateLock) { _fanUseBios = false; _fanCpuDutyPct = 85; _fanSysDutyPct = 80; _fanBoostMode = "Efficient"; }
+                    statusNote = "🧊 Rapid Cool active: CPU 85%, Motherboard/VRM 80%, Efficient Turbo + Active ACPI Fan Policy!";
+                }
+                else if (action == "max-blast")
+                {
+                    lock (_qaStateLock) { _fanUseBios = false; _fanCpuDutyPct = 100; _fanSysDutyPct = 100; _fanCurvePreset = "Full"; }
+                    statusNote = "⚡ 100% MAX BLAST active on all CPU & Motherboard channels (AIO Pumps protected)!";
+                }
+                else
+                {
+                    lock (_qaStateLock)
+                    {
+                        if (action == "preset") _fanCurvePreset = Str("preset", "Balanced");
+                        else if (action == "all-auto") { _fanUseBios = true; _fanCurvePreset = "Balanced"; }
+                        else if (action == "bios") _fanUseBios = Bool("enabled", true);
+                        else if (action == "duty")
+                        {
+                            _fanUseBios = false;
+                            int floor = _fanWatchdogArmed ? _fanMinFloorPct : 15;
+                            _fanCpuDutyPct = Math.Clamp(Int("cpuPct", _fanCpuDutyPct), floor, 100);
+                            _fanSysDutyPct = Math.Clamp(Int("sysPct", _fanSysDutyPct), floor, 100);
+                            statusNote = $"✓ Applied CPU {_fanCpuDutyPct}% + Motherboard/VRM {_fanSysDutyPct}% (Safety floor {floor}%).";
+                        }
+                        else if (action == "watchdog")
+                        {
+                            _fanWatchdogArmed = Bool("armed", _fanWatchdogArmed);
+                            _fanEmergencyCeilingC = Math.Clamp(Int("ceilingC", _fanEmergencyCeilingC), 75, 105);
+                            _fanBoardCeilingC = Math.Clamp(Int("boardCeilingC", _fanBoardCeilingC), 65, 100);
+                            _fanMinFloorPct = Math.Clamp(Int("minFloorPct", _fanMinFloorPct), 15, 60);
+                            statusNote = $"✓ Safety Guard updated: Armed={_fanWatchdogArmed}, Min Spin {_fanMinFloorPct}%, CPU {_fanEmergencyCeilingC}°C, Board {_fanBoardCeilingC}°C.";
+                        }
+                        else if (action == "auto-profiles") _fanAutoProfiles = Bool("enabled", _fanAutoProfiles);
+                        else if (action == "calibrate") _fanCurvePreset = "Calibrated";
+                    }
+                }
+                return BuildFansState(statusNote);
+            }
 
             // ── TAB 2: SENSORS & THERMAL HEATMAP ─────────────────────────────
             case "/api/sensors/heatmap":
                 return BuildSensorsHeatmap();
 
-            // ── TAB 3: RGB STUDIO ────────────────────────────────────────────
+            // ── TAB 3: UNIVERSAL ANY-BOARD RGB STUDIO ────────────────────────
             case "/api/rgb/state":
-                return BuildRgbState("OpenRGB SDK bridge ready on port 6742.");
+                return BuildRgbState($"Universal Global RGB active ({Services.Rgb.UniversalRgbGlobalService.DetectInstalledBoardVendor()}) · OpenRGB port 6742 + Windows Dynamic Lighting.");
             case "/api/rgb/apply":
+            {
+                string rgbNote;
                 lock (_qaStateLock)
                 {
                     if (!string.IsNullOrWhiteSpace(Str("scene"))) _rgbScene = Str("scene", _rgbScene);
@@ -92,8 +133,24 @@ public sealed partial class LocalQaServerService
                     if (req.TryGetProperty("brightness", out _)) _rgbBrightness = Math.Clamp(Int("brightness", _rgbBrightness), 0, 100);
                     if (req.TryGetProperty("speed", out _)) _rgbSpeed = Math.Clamp(Int("speed", _rgbSpeed), 0, 100);
                     if (req.TryGetProperty("takeover", out _)) _rgbTakeover = Bool("takeover", _rgbTakeover);
+                    if (req.TryGetProperty("globalSync", out _)) _rgbGlobalAnyBoard = Bool("globalSync", _rgbGlobalAnyBoard);
+                    rgbNote = $"Applied Global RGB '{_rgbScene}' ({_rgbColorHex}, {_rgbBrightness}% brightness) across OpenRGB + Windows Dynamic Lighting.";
                 }
-                return BuildRgbState($"Applied RGB scene '{_rgbScene}' ({_rgbColorHex}, {_rgbBrightness}% brightness).");
+
+                if (Str("action", "").Equals("global-takeover", StringComparison.OrdinalIgnoreCase))
+                {
+                    Services.Rgb.UniversalRgbGlobalService.UnlockAllBoardDetectors(6742);
+                    var (_, summary) = Services.Rgb.UniversalRgbGlobalService.StopAllConflictingVendorApps(disableAutostart: false);
+                    if (Models.RgbColor.TryParseHex(_rgbColorHex, out var c))
+                        Services.Rgb.UniversalRgbGlobalService.WriteWindowsDynamicLightingGlobalColor(c, _rgbBrightness / 100.0);
+                    rgbNote = $"✓ Universal Any-Board Takeover complete · {summary}";
+                }
+                else if (_rgbGlobalAnyBoard && Models.RgbColor.TryParseHex(_rgbColorHex, out var gc))
+                {
+                    Services.Rgb.UniversalRgbGlobalService.WriteWindowsDynamicLightingGlobalColor(gc, _rgbBrightness / 100.0);
+                }
+                return BuildRgbState(rgbNote);
+            }
 
             // ── TAB 4: TASK MANAGER ──────────────────────────────────────────
             case "/api/tasks/list":
@@ -147,33 +204,11 @@ public sealed partial class LocalQaServerService
             case "/api/alerts/logs":
                 return BuildAlertsLogsSnapshot();
 
-            // ── TAB 11: SETTINGS & LOCAL PROFILE VAULT ───────────────────────
+            // ── TAB 11: FULL REAL SETTINGS (%APPDATA%\FANZI\settings.json) & VAULT ──
             case "/api/settings/state":
-                return BuildSettingsState("Settings synchronized with FANZi profile store.");
+                return await BuildRealSettingsStateAsync("Loaded real FANZi settings from %APPDATA%\\FANZI\\settings.json.", ct);
             case "/api/settings/save":
-                lock (_qaStateLock)
-                {
-                    if (!string.IsNullOrWhiteSpace(Str("frameStyle"))) _settingsFrameStyle = Str("frameStyle", _settingsFrameStyle);
-                    if (req.TryGetProperty("glowPct", out _)) _settingsGlowPct = Math.Clamp(Int("glowPct", _settingsGlowPct), 0, 100);
-                    if (req.TryGetProperty("aiAutoFan", out _)) _settingsAiAutoFan = Bool("aiAutoFan", _settingsAiAutoFan);
-                    if (req.TryGetProperty("aiAnomaly", out _)) _settingsAiAnomaly = Bool("aiAnomaly", _settingsAiAnomaly);
-                    if (req.TryGetProperty("telemetryOptIn", out _)) _settingsTelemetryOptIn = Bool("telemetryOptIn", _settingsTelemetryOptIn);
-                }
-                if (Str("action", "").Equals("save-vault", StringComparison.OrdinalIgnoreCase))
-                {
-                    string vaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FANZI", "local-profile-vault.json");
-                    Directory.CreateDirectory(Path.GetDirectoryName(vaultPath)!);
-                    File.WriteAllText(vaultPath, JsonSerializer.Serialize(new
-                    {
-                        SavedAtUtc = DateTime.UtcNow,
-                        Version = AppVersion.Display,
-                        FanPreset = _fanCurvePreset,
-                        RgbScene = _rgbScene,
-                        FrameStyle = _settingsFrameStyle
-                    }, new JsonSerializerOptions { WriteIndented = true }));
-                    return BuildSettingsState($"Saved Local Profile Vault to {vaultPath} (minor preferences only, zero tracking).");
-                }
-                return BuildSettingsState($"Settings updated ({_settingsFrameStyle}, glow {_settingsGlowPct}%).");
+                return await SaveRealSettingsAsync(req, ct);
 
             default:
                 return new { ok = false, error = $"Unknown endpoint: {lowerPath}" };
@@ -200,15 +235,21 @@ public sealed partial class LocalQaServerService
                 autoProfiles = _fanAutoProfiles,
                 watchdogArmed = _fanWatchdogArmed,
                 emergencyCeilingC = _fanEmergencyCeilingC,
+                boardCeilingC = _fanBoardCeilingC,
+                minFloorPct = _fanMinFloorPct,
+                boostMode = _fanBoostMode,
+                activePolicy = _fanActivePolicy,
+                boardTempC = 44.5,
                 cpuDutyPct = _fanCpuDutyPct,
                 sysDutyPct = _fanSysDutyPct,
-                pumpGuard = new { status = "Pump guard active — AIO/Pump header protected from down-scaling.", coolantC = 32.4, pumpRpm = 2480, flowLpm = 1.85 },
+                pumpGuard = new { status = $"Multi-Layer Safety Guard {(_fanWatchdogArmed ? "ARMED" : "PAUSED")} · Min Spin {_fanMinFloorPct}% · CPU {_fanEmergencyCeilingC}°C · Board/VRM {_fanBoardCeilingC}°C · Pump Protected", coolantC = 32.4, pumpRpm = 2480, flowLpm = 1.85 },
                 channels = new[]
                 {
-                    new { name = "CPU Fan Header", role = "CPU Fan", rpm = 900 + _fanCpuDutyPct * 14, duty = _fanCpuDutyPct, locked = _fanUseBios },
-                    new { name = "AIO / Pump Header", role = "Pump (Protected)", rpm = 2480, duty = 85, locked = true },
-                    new { name = "System Fan #1 (Front)", role = "System Fan", rpm = 720 + _fanSysDutyPct * 12, duty = _fanSysDutyPct, locked = _fanUseBios },
-                    new { name = "System Fan #2 (Exhaust)", role = "System Fan", rpm = 690 + _fanSysDutyPct * 11, duty = _fanSysDutyPct, locked = _fanUseBios },
+                    new { name = "CPU Fan Header (PWM)", role = "CPU Fan", rpm = 900 + _fanCpuDutyPct * 14, duty = _fanCpuDutyPct, locked = _fanUseBios },
+                    new { name = "Motherboard VRM / Socket Fan", role = "Motherboard VRM", rpm = 780 + _fanSysDutyPct * 13, duty = _fanSysDutyPct, locked = _fanUseBios },
+                    new { name = "AIO / Liquid Pump Header", role = "Pump (Safety Guard >= 75%)", rpm = 2480, duty = 85, locked = true },
+                    new { name = "Motherboard Chipset / Intake #1", role = "System / Board Fan", rpm = 720 + _fanSysDutyPct * 12, duty = _fanSysDutyPct, locked = _fanUseBios },
+                    new { name = "Motherboard Exhaust Fan #2", role = "System / Board Fan", rpm = 690 + _fanSysDutyPct * 11, duty = _fanSysDutyPct, locked = _fanUseBios },
                     new { name = "GPU Thermal Fan", role = "GPU Firmware", rpm = 1380, duty = 48, locked = false }
                 },
                 curve,
@@ -278,12 +319,14 @@ public sealed partial class LocalQaServerService
                 brightness = _rgbBrightness,
                 speed = _rgbSpeed,
                 takeover = _rgbTakeover,
+                globalSync = _rgbGlobalAnyBoard,
+                boardVendor = Services.Rgb.UniversalRgbGlobalService.DetectInstalledBoardVendor(),
                 scenes = new[] { "IONITY Cyan", "Sapphire Pulse", "Violet Nebula", "Thermal Reactive", "Rainbow Wave", "Breathing", "Static" },
                 devices = new[]
                 {
-                    new { name = "Motherboard ARGB Strip", zone = "60 LEDs", status = "Ready (OpenRGB)" },
-                    new { name = "RAM DDR5 RGB Modules", zone = "16 LEDs", status = "Ready (OpenRGB)" },
-                    new { name = "GPU Shroud & Perimeter", zone = "24 LEDs", status = "Synced with Thermal Frame" }
+                    new { name = $"Motherboard Onboard & ARGB ({Services.Rgb.UniversalRgbGlobalService.DetectInstalledBoardVendor()})", zone = "SMBus + 5V ARGB Headers", status = "Global Sync Active" },
+                    new { name = "RAM DDR4/DDR5 RGB Modules", zone = "SMBus All-Detector Unlocked", status = "Global Sync Active" },
+                    new { name = "GPU Shroud & Windows 11 Dynamic Lighting", zone = "I2C + HID LampArray", status = "Synced with Neon Frame" }
                 }
             };
         }
@@ -875,22 +918,142 @@ public sealed partial class LocalQaServerService
         return new { ok = true, message = $"Loaded {entries.Count} recent alert / telemetry log line(s).", logs = entries };
     }
 
-    private object BuildSettingsState(string message)
+    private async Task<object> BuildRealSettingsStateAsync(string message, CancellationToken ct)
     {
-        lock (_qaStateLock)
+        var s = await _realSettingsSvc.LoadAsync(ct);
+        s.Migrate();
+        s.Normalize();
+        return new
         {
-            return new
+            ok = true,
+            message,
+            version = AppVersion.Display,
+            owner = "Proprietary Software © 2018-2026 Ionity Global (Pty) Ltd — www.ionity.co.za (All Rights Reserved · NOT Open Source)",
+            settings = new
             {
-                ok = true,
-                message,
-                version = AppVersion.Display,
-                owner = "Proprietary Software © 2018-2026 Ionity Global (Pty) Ltd — www.ionity.co.za (All Rights Reserved · NOT Open Source)",
-                frameStyle = _settingsFrameStyle,
-                glowPct = _settingsGlowPct,
-                aiAutoFan = _settingsAiAutoFan,
-                aiAnomaly = _settingsAiAnomaly,
-                telemetryOptIn = _settingsTelemetryOptIn
-            };
+                frameStyle = s.NeonFrameStyle,
+                glowPct = (int)Math.Round(s.NeonFrameGlowIntensity * 100),
+                thermalFrame = s.ThermalFrameEnabled,
+                reduceMotion = s.ReduceMotion,
+                startWithWindows = s.StartWithWindows,
+                startMinimized = s.StartMinimized,
+                minimizeToTray = s.MinimizeToTray,
+                closeToTray = s.CloseToTray,
+                autoUpdateCheck = s.AutoUpdateCheck,
+                toastNotifications = s.ToastNotificationsEnabled,
+                aiAutoFan = s.AiAutoFanEnabled,
+                aiAnomaly = s.AiAnomalyDetection,
+                autopilotEnabled = s.AutopilotEnabled,
+                autopilotGoal = s.AutopilotGoal,
+                autoProfilesEnabled = s.AutoProfilesEnabled,
+                safetyGuardEnabled = s.SafetyGuardEnabled,
+                minFanFloorPercent = (int)Math.Round(s.MinFanFloorPercent),
+                cpuCeilingC = (int)Math.Round(s.ThermalEmergencyCeilingC),
+                boardCeilingC = (int)Math.Round(s.BoardSafetyCeilingC),
+                linkBoardToVrm = s.LinkBoardFansToVrmTemp,
+                activeCoolingPolicy = s.ActiveCoolingPolicy,
+                cpuBoostMode = s.CpuCoolingBoostMode,
+                pumpProtection = s.PumpProtectionEnabled,
+                globalRgbAnyBoard = s.GlobalRgbAnyBoardSync,
+                rgbSmbusPolicy = s.RgbSmbusPolicy,
+                rgbAutoTakeOver = s.RgbAutoTakeOver,
+                overlayGamingHud = s.OverlayGamingHudMode,
+                overlayTopmost = s.OverlayTopmost,
+                overlayCompact = s.OverlayCompact,
+                overlayAccent = s.OverlayAccent,
+                localTelemetry = s.LocalTelemetryLogsEnabled,
+                firebaseTelemetry = s.ShareTelemetryWithFirebase,
+                showTaskManagerTab = s.ShowTaskManagerTab,
+                showNetworkManagerTab = s.ShowNetworkManagerTab,
+                showPowerMonitorTab = s.ShowPowerMonitorTab,
+                showSystemCleanerTab = s.ShowSystemCleanerTab,
+                showToolsTab = s.ShowToolsTab,
+                showBenchTab = s.ShowBenchTab
+            }
+        };
+    }
+
+    private async Task<object> SaveRealSettingsAsync(JsonElement req, CancellationToken ct)
+    {
+        var s = await _realSettingsSvc.LoadAsync(ct);
+        s.Migrate();
+        s.Normalize();
+
+        if (req.TryGetProperty("action", out var actEl) && string.Equals(actEl.GetString(), "save-vault", StringComparison.OrdinalIgnoreCase))
+        {
+            string vaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FANZI", "local-profile-vault.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(vaultPath)!);
+            await File.WriteAllTextAsync(vaultPath, JsonSerializer.Serialize(new
+            {
+                SavedAtUtc = DateTime.UtcNow,
+                Version = AppVersion.Display,
+                s.NeonFrameStyle,
+                s.SafetyGuardEnabled,
+                s.MinFanFloorPercent,
+                s.ThermalEmergencyCeilingC,
+                s.BoardSafetyCeilingC,
+                s.CpuCoolingBoostMode,
+                s.GlobalRgbAnyBoardSync
+            }, new JsonSerializerOptions { WriteIndented = true }), ct);
+            return await BuildRealSettingsStateAsync($"✓ Saved Local Profile Vault to {vaultPath} (minor preferences only, zero tracking).", ct);
         }
+
+        void SetBool(string k, Action<bool> assign)
+        {
+            if (req.TryGetProperty(k, out var el) && el.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                assign(el.GetBoolean());
+        }
+        void SetInt(string k, Action<int> assign)
+        {
+            if (req.TryGetProperty(k, out var el) && el.TryGetInt32(out int v))
+                assign(v);
+        }
+        void SetStr(string k, Action<string> assign)
+        {
+            if (req.TryGetProperty(k, out var el) && el.ValueKind == JsonValueKind.String && el.GetString() is { Length: > 0 } v)
+                assign(v);
+        }
+
+        SetStr("frameStyle", v => { s.NeonFrameStyle = v; _settingsFrameStyle = v; });
+        SetInt("glowPct", v => { s.NeonFrameGlowIntensity = Math.Clamp(v / 100.0, 0.0, 1.0); _settingsGlowPct = v; });
+        SetBool("thermalFrame", v => s.ThermalFrameEnabled = v);
+        SetBool("reduceMotion", v => s.ReduceMotion = v);
+        SetBool("startWithWindows", v => s.StartWithWindows = v);
+        SetBool("startMinimized", v => s.StartMinimized = v);
+        SetBool("minimizeToTray", v => s.MinimizeToTray = v);
+        SetBool("closeToTray", v => s.CloseToTray = v);
+        SetBool("autoUpdateCheck", v => s.AutoUpdateCheck = v);
+        SetBool("toastNotifications", v => s.ToastNotificationsEnabled = v);
+        SetBool("aiAutoFan", v => s.AiAutoFanEnabled = v);
+        SetBool("aiAnomaly", v => s.AiAnomalyDetection = v);
+        SetBool("autopilotEnabled", v => s.AutopilotEnabled = v);
+        SetStr("autopilotGoal", v => s.AutopilotGoal = v);
+        SetBool("autoProfilesEnabled", v => s.AutoProfilesEnabled = v);
+        SetBool("safetyGuardEnabled", v => { s.SafetyGuardEnabled = v; _fanWatchdogArmed = v; });
+        SetInt("minFanFloorPercent", v => { s.MinFanFloorPercent = Math.Clamp(v, 15, 60); _fanMinFloorPct = (int)s.MinFanFloorPercent; });
+        SetInt("cpuCeilingC", v => { s.ThermalEmergencyCeilingC = Math.Clamp(v, 75, 105); _fanEmergencyCeilingC = (int)s.ThermalEmergencyCeilingC; });
+        SetInt("boardCeilingC", v => { s.BoardSafetyCeilingC = Math.Clamp(v, 65, 100); _fanBoardCeilingC = (int)s.BoardSafetyCeilingC; });
+        SetBool("linkBoardToVrm", v => s.LinkBoardFansToVrmTemp = v);
+        SetBool("activeCoolingPolicy", v => s.ActiveCoolingPolicy = v);
+        SetStr("cpuBoostMode", v => { s.CpuCoolingBoostMode = v; _fanBoostMode = v; });
+        SetBool("pumpProtection", v => s.PumpProtectionEnabled = v);
+        SetBool("globalRgbAnyBoard", v => { s.GlobalRgbAnyBoardSync = v; _rgbGlobalAnyBoard = v; });
+        SetStr("rgbSmbusPolicy", v => s.RgbSmbusPolicy = v);
+        SetBool("rgbAutoTakeOver", v => s.RgbAutoTakeOver = v);
+        SetBool("overlayGamingHud", v => s.OverlayGamingHudMode = v);
+        SetBool("overlayTopmost", v => s.OverlayTopmost = v);
+        SetBool("overlayCompact", v => s.OverlayCompact = v);
+        SetBool("localTelemetry", v => s.LocalTelemetryLogsEnabled = v);
+        SetBool("firebaseTelemetry", v => s.ShareTelemetryWithFirebase = v);
+        SetBool("showTaskManagerTab", v => s.ShowTaskManagerTab = v);
+        SetBool("showNetworkManagerTab", v => s.ShowNetworkManagerTab = v);
+        SetBool("showPowerMonitorTab", v => s.ShowPowerMonitorTab = v);
+        SetBool("showSystemCleanerTab", v => s.ShowSystemCleanerTab = v);
+        SetBool("showToolsTab", v => s.ShowToolsTab = v);
+        SetBool("showBenchTab", v => s.ShowBenchTab = v);
+
+        s.Normalize();
+        await _realSettingsSvc.SaveAsync(s, ct);
+        return await BuildRealSettingsStateAsync($"✓ Saved all settings directly to %APPDATA%\\FANZI\\settings.json ({DateTime.Now:HH:mm:ss}).", ct);
     }
 }

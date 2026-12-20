@@ -324,8 +324,18 @@ public sealed class ScreenshotTests
             Dispatcher.UIThread.RunJobs();
             Capture(window, "tools-omni-hub.png", 1400, 960);
 
-            // Capture Left-Side Studio Pullout Drawer open with all 27 custom-icon Studios, Dropdowns & Slidebars
+            // Capture Smart Quick-Start Carousel Slide 1 & Slide 2 scrolled cleanly into view + Left-Side Studio Pullout Drawer open
             scope.Vm.SelectedTabIndex = 0;
+            var carouselCard = window.FindControl<Border>("SmartStudioCarouselCard")!;
+            carouselCard.BringIntoView();
+            scope.Vm.SelectCarouselSlideCommand.Execute("0");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "dashboard-carousel-slide1.png", 1400, 960);
+            scope.Vm.SelectCarouselSlideCommand.Execute("1");
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "dashboard-carousel-slide2.png", 1400, 960);
+            scope.Vm.SelectCarouselSlideCommand.Execute("0");
+            ScrollDashboardToEnd(window, toTop: true);
             scope.Vm.OmniVm.IsSidebarOpen = true;
             Dispatcher.UIThread.RunJobs();
             Capture(window, "dashboard-pullout-open.png", 1400, 960);

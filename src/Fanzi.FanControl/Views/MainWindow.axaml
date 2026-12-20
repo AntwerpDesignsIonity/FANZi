@@ -185,7 +185,7 @@
         <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
         <Panel IsVisible="{Binding !IsLoading}" Margin="0,56,0,0">
             <!-- 4.6: the side-bar column sizes to its content: 280 px open, a 44 px rail when minimised -->
-            <Grid ColumnDefinitions="*,Auto" Margin="30,10,20,18" ColumnSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" Margin="46,10,12,18" ColumnSpacing="10">
 
                 <!-- ═══ LEFT: Main Content ═══ -->
                 <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="8">
@@ -673,43 +673,251 @@
                                     </Border>
                                 </Grid>
 
-                                <!-- v7.0 ALL-INCLUSIVE IONITY APEX LIVE STUDIOS & AUTOMATION DECK (v5.2 + v6.x Unified) -->
-                                <Border Classes="card" Padding="16,12">
+                                <!-- v7.2 USER-FRIENDLY INTERACTIVE 5-SLIDE SMART QUICK-START CAROUSEL -->
+                                <Border x:Name="SmartStudioCarouselCard" Classes="card" Padding="16,13">
                                     <StackPanel Spacing="10">
-                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="IONITY APEX LIVE STUDIOS &amp; AUTOMATION DECK (ALL v4.7–v7.0 MODULES)" Classes="label-caps" FontSize="10.5" Foreground="#38BDF8"/>
-                                                <TextBlock Text="{Binding ActiveAutoProfileText}" FontSize="11" Foreground="#C4D8F4" TextTrimming="CharacterEllipsis"/>
+                                        <!-- Carousel Header + Controls -->
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                                <Image Source="/Assets/Icons/ionity-aedi.png" Width="22" Height="22" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="WHAT WOULD YOU LIKE TO DO? — SMART QUICK-START CAROUSEL" Classes="label-caps" FontSize="10.5" Foreground="#38BDF8"/>
+                                                    <TextBlock Text="{Binding SmartCarouselSubtitle}" FontSize="11" Foreground="#B8D2F0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
                                             </StackPanel>
-                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoProfilesEnabled, Mode=TwoWay}" OnContent="Auto-Profiles ON" OffContent="Off" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="2" Content="Auto-Calibrate Fans" Command="{Binding RunAcousticFanCalibrationCommand}" IsEnabled="{Binding !IsCalibratingFans}" Classes="ghost" Padding="10,5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="3" Content="Launch Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="10,5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="4" Content="Open Studio Pullout ▸" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="11,5" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Content="◀" Command="{Binding PrevCarouselSlideCommand}" Classes="ghost" Padding="9,4" FontSize="11" FontWeight="Black" VerticalAlignment="Center" ToolTip.Tip="Previous Carousel Slide"/>
+                                            <Border Grid.Column="2" CornerRadius="7" Background="#0C1B33" BorderBrush="#234070" BorderThickness="1" Padding="8,4" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SmartCarouselCounterText}" FontSize="10.5" FontWeight="Black" Foreground="#93C5FD"/>
+                                            </Border>
+                                            <Button Grid.Column="3" Content="▶" Command="{Binding NextCarouselSlideCommand}" Classes="ghost" Padding="9,4" FontSize="11" FontWeight="Black" VerticalAlignment="Center" ToolTip.Tip="Next Carousel Slide"/>
+                                            <ToggleSwitch Grid.Column="4" IsChecked="{Binding AutoProfilesEnabled, Mode=TwoWay}" OnContent="Auto-Profiles" OffContent="Manual" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                            <Button Grid.Column="5" Command="{Binding OmniVm.ToggleSidebarCommand}" Classes="primary" Padding="10,5" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <Image Source="/Assets/Icons/ionity-tools.png" Width="12" Height="12" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                    <TextBlock Text="All 27 Studios ▸" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
                                         </Grid>
-                                        <TextBlock Text="{Binding WatchdogStatusText}" FontSize="10.5" Foreground="#34D399" TextWrapping="Wrap"/>
+
+                                        <!-- Slide Category Pills -->
                                         <WrapPanel Orientation="Horizontal">
-                                            <Button Content="Format Master (Rufus)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Folder-Tree (TreeSize)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="7-Zip Multi-Archive" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Screenshots · Wallpaper · Screensaver" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Network Advisor (IP · LAN · Wi-Fi · BT)" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="OS Diagnostics &amp; Auto-Fix" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="BIOS / TPU Controls" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="USB Port Debugger" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Safe Mode Boot" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Support Pack &amp; BSOD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Sleep, Hibernate &amp; Stay-Awake" Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Native Clipboard &amp; Viewer" Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Wi-Fi, Bluetooth &amp; All Connections" Command="{Binding OpenLiveStudioCommand}" CommandParameter="radios" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Screen Resolution &amp; DPI Scale" Command="{Binding OpenLiveStudioCommand}" CommandParameter="resolution" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="DNS · WHOIS · .PCAP" Command="{Binding OpenLiveStudioCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Phone &amp; Shizuku Lab" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Phone Terminal" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Safe Vault &amp; Quick Share" Command="{Binding OpenLiveStudioCommand}" CommandParameter="vault-files" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="BLE &amp; IoT GATT" Command="{Binding OpenLiveStudioCommand}" CommandParameter="ble-gatt" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Strict Focus Lockout" Command="{Binding OpenLiveStudioCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
-                                            <Button Content="Antivirus &amp; Proxy Guard" Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="9,5" Margin="0,0,6,6" FontSize="11" FontWeight="Bold"/>
+                                            <Button Content="01 · Boost &amp; Quiet" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="0" Classes="primary" IsVisible="{Binding IsCarouselSlide0}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="01 · Boost &amp; Quiet" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="0" Classes="ghost" IsVisible="{Binding !IsCarouselSlide0}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="02 · Internet &amp; Wi-Fi" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="1" Classes="primary" IsVisible="{Binding IsCarouselSlide1}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="02 · Internet &amp; Wi-Fi" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="1" Classes="ghost" IsVisible="{Binding !IsCarouselSlide1}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="03 · Disk, USB &amp; Screen" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="2" Classes="primary" IsVisible="{Binding IsCarouselSlide2}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="03 · Disk, USB &amp; Screen" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="2" Classes="ghost" IsVisible="{Binding !IsCarouselSlide2}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="04 · PC Doctor &amp; Security" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="3" Classes="primary" IsVisible="{Binding IsCarouselSlide3}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="04 · PC Doctor &amp; Security" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="3" Classes="ghost" IsVisible="{Binding !IsCarouselSlide3}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
+                                            <Button Content="05 · Phone, Vault &amp; Power" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="4" Classes="primary" IsVisible="{Binding IsCarouselSlide4}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="05 · Phone, Vault &amp; Power" Command="{Binding SelectCarouselSlideCommand}" CommandParameter="4" Classes="ghost" IsVisible="{Binding !IsCarouselSlide4}" Padding="10,4" Margin="0,0,6,4" FontSize="10.5"/>
                                         </WrapPanel>
+
+                                        <!-- Animated Avalonia Carousel Viewport -->
+                                        <Carousel SelectedIndex="{Binding SmartCarouselIndex}">
+                                            <Carousel.PageTransition>
+                                                <PageSlide Duration="0:00:00.28" Orientation="Horizontal"/>
+                                            </Carousel.PageTransition>
+
+                                            <!-- SLIDE 0: BOOST & QUIET -->
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Classes="tile" Padding="12,10" ClipToBounds="True">
+                                                    <Panel>
+                                                        <Image Source="/Assets/Icons/ionity-fans.png" Width="54" Height="54" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-12" Opacity="0.13" IsHitTestVisible="False"/>
+                                                        <StackPanel Spacing="6">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-fans.png" Width="16" Height="16"/><TextBlock Text="Whisper Quiet" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                            <TextBlock Text="Calm fan noise instantly for work, study, or night hours while keeping temps safe." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                            <Button Content="Make PC Quiet" Command="{Binding OpenLiveStudioCommand}" CommandParameter="whisper" Classes="primary" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </Panel>
+                                                </Border>
+                                                <Border Grid.Column="1" Classes="tile" Padding="12,10" ClipToBounds="True">
+                                                    <Panel>
+                                                        <Image Source="/Assets/Icons/ionity-bench.png" Width="54" Height="54" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-12" Opacity="0.13" IsHitTestVisible="False"/>
+                                                        <StackPanel Spacing="6">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-bench.png" Width="16" Height="16"/><TextBlock Text="Gaming HUD &amp; Boost" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                            <TextBlock Text="Show live FPS, Frame-Time ms, Watts &amp; Temps on screen for games or rendering." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                            <Button Content="Launch Gaming HUD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </Panel>
+                                                </Border>
+                                                <Border Grid.Column="2" Classes="tile" Padding="12,10" ClipToBounds="True">
+                                                    <Panel>
+                                                        <Image Source="/Assets/Icons/ionity-autopilot.png" Width="54" Height="54" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-12" Opacity="0.13" IsHitTestVisible="False"/>
+                                                        <StackPanel Spacing="6">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-autopilot.png" Width="16" Height="16"/><TextBlock Text="Auto-Calibrate Fans" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                            <TextBlock Text="Automatically test your fans' spin-up RPM and build a custom silent curve." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                            <Button Content="Calibrate My Fans" Command="{Binding OpenLiveStudioCommand}" CommandParameter="calibrate" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </Panel>
+                                                </Border>
+                                                <Border Grid.Column="3" Classes="tile" Padding="12,10" ClipToBounds="True">
+                                                    <Panel>
+                                                        <Image Source="/Assets/Icons/ionity-cleaner.png" Width="54" Height="54" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-12" Opacity="0.13" IsHitTestVisible="False"/>
+                                                        <StackPanel Spacing="6">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="16" Height="16"/><TextBlock Text="Free RAM &amp; Clean Junk" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                            <TextBlock Text="Trim memory working sets, clear temp caches, and see exact MB/GB saved." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                            <Button Content="Open Cleaner" Command="{Binding OpenLiveStudioCommand}" CommandParameter="cleaner" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </Panel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- SLIDE 1: INTERNET & WI-FI -->
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-network.png" Width="16" Height="16"/><TextBlock Text="Speed Test &amp; Limiter" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Ping Google, test Mbps speed, and cap or firewall-block bandwidth-heavy apps." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Open NetLimiter" Command="{Binding OpenLiveStudioCommand}" CommandParameter="netlimiter" Classes="primary" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-network.png" Width="16" Height="16"/><TextBlock Text="IP, DNS &amp; LAN Scanner" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Change Static IP/DHCP/DNS easily and discover every device on your Wi-Fi." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Network Advisor" Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-sensors.png" Width="16" Height="16"/><TextBlock Text="Wi-Fi &amp; BT Switch" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Turn Wi-Fi, Bluetooth, Ethernet, or all wireless radios ON/OFF in 1 click." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Radio Switchboard" Command="{Binding OpenLiveStudioCommand}" CommandParameter="radios" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="3" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-network.png" Width="16" Height="16"/><TextBlock Text="Wi-Fi dBm &amp; .PCAP" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Locate Wi-Fi dead zones, query DNS/WHOIS, and export Wireshark .pcap." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Signal &amp; PCAP" Command="{Binding OpenLiveStudioCommand}" CommandParameter="net-pcap" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- SLIDE 2: DISK, USB & SCREEN -->
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="16" Height="16"/><TextBlock Text="Folder-Tree Space" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="TreeSize-style map showing which folders and files take the most GBs." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Scan Disk Space" Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="primary" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-tools.png" Width="16" Height="16"/><TextBlock Text="Format Master USB" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Format removable USB sticks cleanly or prepare bootable ISO drives." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Format Master" Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-tasks.png" Width="16" Height="16"/><TextBlock Text="Clipboard &amp; 7-Zip" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Browse/pin clipboard history or compress &amp; batch-extract archives." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Clipboard" Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="7-Zip" Command="{Binding OpenLiveStudioCommand}" CommandParameter="7zip" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="3" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-gpu.png" Width="16" Height="16"/><TextBlock Text="Resolution &amp; Screens" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Change screen resolution, Windows DPI %, screenshots &amp; wallpapers." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Display" Command="{Binding OpenLiveStudioCommand}" CommandParameter="resolution" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="Capture" Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- SLIDE 3: PC DOCTOR & SECURITY -->
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-aedi.png" Width="16" Height="16"/><TextBlock Text="OS Auto-Diagnostics" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Scan Windows for SFC, DISM &amp; Event Log issues and repair automatically." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Diagnose Windows" Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="primary" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-cpu.png" Width="16" Height="16"/><TextBlock Text="Drivers &amp; S.M.A.R.T." FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Check Microsoft Windows Update drivers, SSD TRIM &amp; disk health." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Scan Drivers" Command="{Binding OpenLiveStudioCommand}" CommandParameter="drivers" Classes="ghost" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-alerts.png" Width="16" Height="16"/><TextBlock Text="Antivirus &amp; BSOD" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Scan for malware/proxy hijacks or inspect Windows crash minidumps." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Antivirus" Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="BSOD" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bsod" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="3" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-settings.png" Width="16" Height="16"/><TextBlock Text="App Master &amp; Support" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Disable slow startup bloat, remove app leftovers &amp; export Support Pack." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Apps" Command="{Binding OpenLiveStudioCommand}" CommandParameter="app-master" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="Support" Command="{Binding OpenLiveStudioCommand}" CommandParameter="support-hub" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- SLIDE 4: PHONE, VAULT & POWER -->
+                                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                                                <Border Grid.Column="0" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-power.png" Width="16" Height="16"/><TextBlock Text="Sleep &amp; Stay-Awake" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Set AC/Battery sleep timers, countdowns, or find apps blocking sleep." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <Button Content="Power &amp; Sleep" Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="primary" Padding="10,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-power.png" Width="16" Height="16"/><TextBlock Text="Phone Lab &amp; Shizuku" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Check Android mAh health, 80% alarm, Phone Terminal &amp; Shizuku." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Phone Lab" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-lab" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="Terminal" Command="{Binding OpenLiveStudioCommand}" CommandParameter="phone-terminal" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-cleaner.png" Width="16" Height="16"/><TextBlock Text="Safe Vault &amp; Lockout" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Protect files in AES-256 Safe Vault, Quick Share, or Strict Focus Lockout." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="Vault" Command="{Binding OpenLiveStudioCommand}" CommandParameter="vault-files" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="Lockout" Command="{Binding OpenLiveStudioCommand}" CommandParameter="focus-lockout" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="3" Classes="tile" Padding="12,10">
+                                                    <StackPanel Spacing="6">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6"><Image Source="/Assets/Icons/ionity-cpu.png" Width="16" Height="16"/><TextBlock Text="BIOS, USB &amp; Safe Mode" FontSize="12.5" FontWeight="Black" Foreground="#E8F0FF"/></StackPanel>
+                                                        <TextBlock Text="Inspect UEFI/TPM 2.0, debug USB ports &amp; BLE GATT, or boot Safe Mode." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap" MinHeight="30"/>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                                            <Button Content="BIOS" Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="USB" Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                            <Button Content="Safe" Command="{Binding OpenLiveStudioCommand}" CommandParameter="safe-mode" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Carousel>
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding WatchdogStatusText}" FontSize="10" Foreground="#34D399" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding ActiveAutoProfileText}" FontSize="10" Foreground="#7EA0C6" VerticalAlignment="Center"/>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
@@ -1023,6 +1231,26 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- v7.3: Streamlined CPU + Motherboard Cooling & Safety Guard Quick Bar (separate card below CoolingCard) -->
+                                <Border x:Name="DashboardBoardGuardCard" Classes="card" Padding="16,10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Border CornerRadius="6" Background="#0D291E" BorderBrush="#22C55E" BorderThickness="1" Padding="7,2">
+                                                <TextBlock Text="{Binding SafetyGuardBadgeText}" FontSize="9.5" FontWeight="Black" Foreground="#4ADE80"/>
+                                            </Border>
+                                            <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#CBD5E1" VerticalAlignment="Center">
+                                                <Run Text="BOARD / VRM: "/><Run Text="{Binding MotherboardMaxTempText}" Foreground="#38BDF8"/><Run Text=" · MIN SPIN "/><Run Text="{Binding MinFanFloorLabel}" Foreground="#A78BFA"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding BoardCoolingActionStatus}" FontSize="10.5" Foreground="#7EA3CC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Button Content="Unlock OEM &amp; Fans" Command="{Binding UnlockAllCoolingAndOemCommand}" Padding="9,4" FontSize="10.5" FontWeight="Bold"/>
+                                            <Button Content="Quiet Cool (-15°C)" Command="{Binding SetCoolingBoostModeCommand}" CommandParameter="QuietCool" Padding="9,4" FontSize="10.5" ToolTip.Tip="Disables CPU turbo voltage spikes to cool CPU &amp; Motherboard VRMs by ~10–18 °C"/>
+                                            <Button Content="Cool CPU &amp; Board" Classes="primary" Command="{Binding CoolCpuAndBoardNowCommand}" Padding="10,4" FontSize="10.5" FontWeight="Bold"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
                             </StackPanel>
                         </ScrollViewer>
                         </Panel>
@@ -1169,6 +1397,88 @@
                                                            Foreground="{Binding HottestTempValue, Converter={x:Static conv:TemperatureToBrushConverter.Instance}}"/>
                                             </StackPanel>
                                         </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- v7.3: Controllable CPU + Motherboard (VRM / Chipset) Cooling + Multi-Layer Safety Guard -->
+                                <Border x:Name="CpuMotherboardSafetyCard" Classes="card-glow" Padding="20,14">
+                                    <StackPanel Spacing="11">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Image Source="/Assets/Icons/ionity-fans.png" Width="18" Height="18" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="CPU &amp; Motherboard Cooling + Multi-Layer Safety Guard" FontSize="15" FontWeight="Black" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                                                    <Border CornerRadius="6" Background="#0D291E" BorderBrush="#22C55E" BorderThickness="1" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding SafetyGuardBadgeText}" FontSize="9.5" FontWeight="Black" Foreground="#4ADE80"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding SafetyGuardDetailText}" Foreground="#7EA3CC" FontSize="11" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Content="Safety Guard Armed" IsChecked="{Binding SafetyGuardEnabled, Mode=TwoWay}"
+                                                      FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Button Content="🔓 Unlock OEM &amp; Board" Command="{Binding UnlockAllCoolingAndOemCommand}" Padding="10,5" FontSize="11" FontWeight="Bold"
+                                                        ToolTip.Tip="Releases OEM fan locks (GCC/SIV/AI Suite), unlocks Super I/O headers &amp; activates ACPI fan-first policy"/>
+                                                <Button Content="🧊 Cool CPU &amp; Board" Classes="primary" Command="{Binding CoolCpuAndBoardNowCommand}" Padding="11,5" FontSize="11" FontWeight="Bold"/>
+                                                <Button Content="⚡ 100% Blast" Command="{Binding MaxBlastAllCoolingCommand}" Classes="danger" Padding="10,5" FontSize="11" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Row 1: Direct CPU Duty + Motherboard / VRM Duty Sliders -->
+                                        <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="14">
+                                            <Border Grid.Column="0" Background="#081322" BorderBrush="#1B3258" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                                                <StackPanel Spacing="3">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="CPU COOLING DUTY (TEMP: " FontSize="10" FontWeight="Black" Foreground="#60A5FA"/>
+                                                        <TextBlock Grid.Column="1" FontSize="11" FontWeight="Black" Foreground="#E8F0FF">
+                                                            <Run Text="{Binding CpuPackageTemperature}"/><Run Text=" · "/><Run Text="{Binding CpuFanDesiredLabel}" Foreground="#38BDF8"/>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                    <Slider Minimum="15" Maximum="100" Value="{Binding CpuFanDesiredPercent, Mode=TwoWay}"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="1" Background="#081322" BorderBrush="#1B3258" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                                                <StackPanel Spacing="3">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="MOTHERBOARD / VRM / SYSTEM DUTY" FontSize="10" FontWeight="Black" Foreground="#34D399"/>
+                                                        <TextBlock Grid.Column="1" FontSize="11" FontWeight="Black" Foreground="#E8F0FF">
+                                                            <Run Text="{Binding MotherboardMaxTempText}"/><Run Text=" · "/><Run Text="{Binding MotherboardCoolingDutyLabel}" Foreground="#34D399"/>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                    <Slider Minimum="20" Maximum="100" Value="{Binding MotherboardCoolingDutyPercent, Mode=TwoWay}"/>
+                                                    <TextBlock Text="{Binding MotherboardZoneSummaryText}" FontSize="9.5" Foreground="#6A8AAF" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
+                                                <CheckBox Content="Link Board to VRM Temp" IsChecked="{Binding LinkBoardFansToVrmTemp, Mode=TwoWay}" FontSize="10.5" Foreground="#CBD5E1"/>
+                                                <CheckBox Content="ACPI Active Fan-First" IsChecked="{Binding ActiveCoolingPolicy, Mode=TwoWay}" FontSize="10.5" Foreground="#CBD5E1"/>
+                                                <Button Content="Apply CPU + Board" Classes="primary" Command="{Binding ApplyCpuAndBoardCoolingCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="12,5" FontSize="11" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Row 2: Silicon Thermal Boost Modes (cools even OEM-locked boards) + Multi-Layer Safety Thresholds -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0" Text="SILICON COOLING:" FontSize="10" FontWeight="Black" Foreground="#64748B" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <Button Content="Quiet Cool (-15°C)" Command="{Binding SetCoolingBoostModeCommand}" CommandParameter="QuietCool" Padding="9,4" FontSize="10.5" ToolTip.Tip="Disables CPU turbo voltage spikes — lowers CPU &amp; VRM temps by 10–18 °C instantly"/>
+                                                <Button Content="Efficient Cool" Command="{Binding SetCoolingBoostModeCommand}" CommandParameter="Efficient" Padding="9,4" FontSize="10.5"/>
+                                                <Button Content="Balanced" Command="{Binding SetCoolingBoostModeCommand}" CommandParameter="Balanced" Padding="9,4" FontSize="10.5"/>
+                                                <Button Content="Max Turbo" Command="{Binding SetCoolingBoostModeCommand}" CommandParameter="MaxTurbo" Padding="9,4" FontSize="10.5"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <TextBlock Text="Min Spin:" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                                <NumericUpDown Value="{Binding MinFanFloorPercent, Mode=TwoWay}" Minimum="15" Maximum="60" Increment="5" FormatString="0'%'" Width="92" Background="#081320" Foreground="#E8F0FF"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <TextBlock Text="Board Limit:" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                                <NumericUpDown Value="{Binding BoardSafetyCeilingC, Mode=TwoWay}" Minimum="65" Maximum="100" Increment="1" FormatString="0'°C'" Width="96" Background="#081320" Foreground="#E8F0FF"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <TextBlock Text="CPU Limit:" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                                <NumericUpDown Value="{Binding ThermalEmergencyCeilingC, Mode=TwoWay}" Minimum="75" Maximum="105" Increment="1" FormatString="0'°C'" Width="96" Background="#081320" Foreground="#E8F0FF"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding BoardCoolingActionStatus}" FontSize="11" Foreground="#38BDF8" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
 
@@ -2265,56 +2575,56 @@
 
             </Grid>
 
-            <!-- ── LEFT-SIDE STUDIO ICON RAIL + STACKED 5-GROUP PULLOUT DRAWER (All 27 Studios Moved to the Side with Custom Icons) ── -->
+            <!-- ── LEFT-SIDE STUDIO ICON RAIL + STACKED 5-GROUP PULLOUT DRAWER (Enlarged 36px Card Inside Neon Frame, 20px Custom Icons) ── -->
             <Border x:Name="LeftStudioRail" IsVisible="{Binding !OmniVm.IsSidebarOpen}"
-                    ZIndex="48" HorizontalAlignment="Left" VerticalAlignment="Center" Width="26"
-                    Margin="2,10,0,18" Padding="2,6" CornerRadius="0,10,10,0"
-                    Background="#EE071122" BorderBrush="#284B82" BorderThickness="0,1,1.5,1"
-                    BoxShadow="2 0 18 0 #77000000">
-                <StackPanel Spacing="4" HorizontalAlignment="Center">
-                    <Button Command="{Binding OmniVm.ToggleSidebarCommand}" Padding="0" Width="22" Height="24"
-                            Background="{StaticResource AccentGradient}" CornerRadius="6"
+                    ZIndex="48" HorizontalAlignment="Left" VerticalAlignment="Center" Width="36"
+                    Margin="6,10,0,18" Padding="3,7" CornerRadius="10"
+                    Background="#F2071122" BorderBrush="#2A4E88" BorderThickness="1"
+                    BoxShadow="0 8 24 0 #88000000, inset 0 1 0 0 #18FFFFFF">
+                <StackPanel Spacing="5" HorizontalAlignment="Center">
+                    <Button Command="{Binding OmniVm.ToggleSidebarCommand}" Padding="0" Width="30" Height="30"
+                            Background="{StaticResource AccentGradient}" CornerRadius="8"
                             ToolTip.Tip="Pull out the 5-Group IONITY Studios &amp; Tools Sidebar (All 27 Studios)">
-                        <TextBlock Text="▸" FontSize="12" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="▸" FontSize="14" FontWeight="Black" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Format Master (USB / ISO)">
-                        <Image Source="/Assets/Icons/ionity-tools.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="format-master" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Format Master (USB / ISO)">
+                        <Image Source="/Assets/Icons/ionity-tools.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Folder-Tree &amp; 7-Zip Studio">
-                        <Image Source="/Assets/Icons/ionity-cleaner.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="folder-tree" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Folder-Tree &amp; 7-Zip Studio">
+                        <Image Source="/Assets/Icons/ionity-cleaner.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Network Advisor, Wi-Fi/BT &amp; DNS/.PCAP">
-                        <Image Source="/Assets/Icons/ionity-network.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="network-advisor" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Network Advisor, Wi-Fi/BT &amp; DNS/.PCAP">
+                        <Image Source="/Assets/Icons/ionity-network.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="OS Diagnostics &amp; Auto-Fix">
-                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="os-diagnostics" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="OS Diagnostics &amp; Auto-Fix">
+                        <Image Source="/Assets/Icons/ionity-aedi.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="BIOS, UEFI &amp; TPM 2.0">
-                        <Image Source="/Assets/Icons/ionity-cpu.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="bios" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="BIOS, UEFI &amp; TPM 2.0">
+                        <Image Source="/Assets/Icons/ionity-cpu.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="USB Port Debugger &amp; BLE GATT">
-                        <Image Source="/Assets/Icons/ionity-sensors.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="usb-debug" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="USB Port Debugger &amp; BLE GATT">
+                        <Image Source="/Assets/Icons/ionity-sensors.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Sleep, Stay-Awake &amp; Phone Battery Lab">
-                        <Image Source="/Assets/Icons/ionity-power.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="sleep-awake" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Sleep, Stay-Awake &amp; Phone Battery Lab">
+                        <Image Source="/Assets/Icons/ionity-power.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Clipboard Viewer &amp; App Master">
-                        <Image Source="/Assets/Icons/ionity-tasks.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="clipboard" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Clipboard Viewer &amp; App Master">
+                        <Image Source="/Assets/Icons/ionity-tasks.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Screenshots, Screens &amp; Resolution/DPI">
-                        <Image Source="/Assets/Icons/ionity-gpu.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="screenshots" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Screenshots, Screens &amp; Resolution/DPI">
+                        <Image Source="/Assets/Icons/ionity-gpu.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Antivirus, Focus Lockout, Safe Mode &amp; BSOD">
-                        <Image Source="/Assets/Icons/ionity-alerts.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="antivirus-proxy" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Antivirus, Focus Lockout, Safe Mode &amp; BSOD">
+                        <Image Source="/Assets/Icons/ionity-alerts.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
-                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="0" Width="22" Height="22" CornerRadius="5" ToolTip.Tip="Gaming HUD, Auto-Profiles &amp; Drive Bench">
-                        <Image Source="/Assets/Icons/ionity-bench.png" Width="13.5" Height="13.5" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    <Button Command="{Binding OpenLiveStudioCommand}" CommandParameter="gaming-hud" Classes="ghost" Padding="0" Width="30" Height="30" CornerRadius="8" Background="#101D34" BorderBrush="#1F3A64" BorderThickness="1" ToolTip.Tip="Gaming HUD, Auto-Profiles &amp; Drive Bench">
+                        <Image Source="/Assets/Icons/ionity-bench.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
                 </StackPanel>
             </Border>
 
             <Border IsVisible="{Binding OmniVm.IsSidebarOpen}" ZIndex="49" HorizontalAlignment="Left" VerticalAlignment="Stretch"
-                    Width="316" Margin="4,8,0,16" Classes="pullout-drawer" Padding="10,10">
+                    Width="316" Margin="8,8,0,16" Classes="pullout-drawer" Padding="10,10">
                 <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
                     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
                         <Image Grid.Column="0" Source="/Assets/Icons/ionity-tools.png" Width="16" Height="16" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>

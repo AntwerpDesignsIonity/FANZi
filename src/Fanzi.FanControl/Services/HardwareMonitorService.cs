@@ -413,8 +413,16 @@ public sealed class HardwareMonitorService : IHardwareMonitorService
                     : t == HardwareType.Battery ? "Battery"
                     : null;
                 if (group is null) continue;
-                if (group == "Motherboard" && (s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) || s.Name.StartsWith("Temperature #", StringComparison.OrdinalIgnoreCase))) continue;
-                list.Add(new SystemReadingSnapshot(group, s.Hardware.Name, s.Name, Math.Round(v, 1), "°C"));
+                if (group == "Motherboard" && s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase)) continue;
+                // Disconnected Super I/O thermistors report <= 2 °C or >= 118 °C (e.g. 127 °C open-circuit).
+                // Real Gigabyte / ITE / Nuvoton VRM, Socket, System & PCH sensors are named "Temperature #1..#6" (10–115 °C).
+                string sensorLabel = s.Name;
+                if (group == "Motherboard" && s.Name.StartsWith("Temperature #", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (v < 8 || v > 115) continue;
+                    sensorLabel = CpuMotherboardCoolingService.FormatSuperIoBoardZoneLabel(s.Name);
+                }
+                list.Add(new SystemReadingSnapshot(group, s.Hardware.Name, sensorLabel, Math.Round(v, 1), "°C"));
             }
             else if (t == HardwareType.Battery && s.SensorType is SensorType.Level or SensorType.Voltage && v >= 0)
             {

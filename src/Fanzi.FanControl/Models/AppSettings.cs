@@ -222,6 +222,32 @@ public sealed class AppSettings
     /// <summary>5.0: Emergency CPU/GPU temperature ceiling (°C) that triggers instant 100% fan override.</summary>
     public double ThermalEmergencyCeilingC { get; set; } = 95.0;
 
+    // ── 7.3: Controllable CPU + Motherboard Cooling + Multi-Layer Safety Guard + Universal Global RGB ──
+
+    /// <summary>7.3: Multi-layer Hardware Safety Guard (anti-stall floor, CPU ceiling, Motherboard/VRM ceiling, pump guard).</summary>
+    public bool SafetyGuardEnabled { get; set; } = true;
+
+    /// <summary>7.3: Minimum fan duty floor (%) so controllable CPU/Motherboard fans never stall at 0 RPM unless intended (15–60%).</summary>
+    public double MinFanFloorPercent { get; set; } = 25.0;
+
+    /// <summary>7.3: Motherboard VRM / Chipset / System temperature ceiling (°C) that triggers automatic 100% board cooling (65–100 °C).</summary>
+    public double BoardSafetyCeilingC { get; set; } = 82.0;
+
+    /// <summary>7.3: Target duty (%) for motherboard VRM / Chipset / System fan headers (20–100%).</summary>
+    public double MotherboardCoolingDutyPercent { get; set; } = 55.0;
+
+    /// <summary>7.3: Link motherboard/case fan headers dynamically to max(CPU, Motherboard VRM/Chipset) temperature.</summary>
+    public bool LinkBoardFansToVrmTemp { get; set; } = true;
+
+    /// <summary>7.3: OS/Silicon thermal boost mode ("QuietCool", "Efficient", "Balanced", "MaxTurbo").</summary>
+    public string CpuCoolingBoostMode { get; set; } = "Balanced";
+
+    /// <summary>7.3: Windows ACPI System Cooling Policy (true = Active Fan First before throttling).</summary>
+    public bool ActiveCoolingPolicy { get; set; } = true;
+
+    /// <summary>7.3: Universal Any-Board Global RGB sync (drives OpenRGB SMBus/HID + Windows Dynamic Lighting + Neon Frame together).</summary>
+    public bool GlobalRgbAnyBoardSync { get; set; } = true;
+
     /// <summary>4.6: SMTP password protected with Windows DPAPI ("dpapi:…"); never clear text. Null = not saved.</summary>
     public string? SmtpPasswordProtected { get; set; }
 
@@ -277,6 +303,11 @@ public sealed class AppSettings
         Profiles = (Profiles ?? new List<FanProfile>()).Where(profile => profile is not null).ToList();
         PumpMaxPercent = Math.Clamp(PumpMaxPercent, 60, 100);
         SystemFansPercent = Math.Clamp(SystemFansPercent, 20, 100);
+        MinFanFloorPercent = Math.Clamp(MinFanFloorPercent, 15, 60);
+        BoardSafetyCeilingC = Math.Clamp(BoardSafetyCeilingC, 65, 100);
+        MotherboardCoolingDutyPercent = Math.Clamp(MotherboardCoolingDutyPercent, 20, 100);
+        if (CpuCoolingBoostMode is not ("QuietCool" or "Efficient" or "Balanced" or "MaxTurbo"))
+            CpuCoolingBoostMode = "Balanced";
         FanChannelRoles ??= new();
         RgbZones ??= new();
         RgbDeviceOwners ??= new();

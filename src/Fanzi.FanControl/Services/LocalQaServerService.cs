@@ -955,13 +955,28 @@ body{
 .tb-btn.violet{color:#A78BFA}
 .tb-btn.overlay{color:#A2C2E6; border-radius:9px}
 
-/* ═══ EXACT v5.2.0 TWO-COLUMN MAIN LAYOUT (Left * | Right 276px AEDi Sidebar) ═══ */
+/* ═══ v7.3 THREE-COLUMN SYMMETRIC LAYOUT (48px Enlarged Left Studio Icon Rail | Center * | Right 276px AEDi Sidebar) ═══ */
 .main-grid{
-  position:relative; z-index:5; flex:1; padding:10px 16px 14px;
-  display:grid; grid-template-columns:minmax(0,1fr) 276px; gap:12px; align-items:start;
+  position:relative; z-index:5; flex:1; padding:10px 14px 14px;
+  display:grid; grid-template-columns:48px minmax(0,1fr) 276px; gap:11px; align-items:start;
 }
-.main-grid.sidebar-collapsed{grid-template-columns:minmax(0,1fr) 44px}
-@media (max-width:1120px){.main-grid{grid-template-columns:1fr}}
+.main-grid.sidebar-collapsed{grid-template-columns:48px minmax(0,1fr) 44px}
+@media (max-width:1120px){.main-grid{grid-template-columns:48px minmax(0,1fr)}}
+.studio-rail{
+  background:linear-gradient(180deg, rgba(10,20,38,.96), rgba(6,13,26,.98));
+  border:1px solid #2A4E88; border-radius:14px; padding:7px 5px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
+  position:sticky; top:10px;
+}
+.sr-btn{
+  width:38px; height:38px; border-radius:10px; border:1px solid #1F3A64;
+  background:linear-gradient(180deg,#13233F,#0B1629); display:grid; place-items:center;
+  cursor:pointer; padding:0; transition:.15s;
+}
+.sr-btn:hover{border-color:#38BDF8; background:#19325A; transform:scale(1.05)}
+.sr-btn.expand{background:linear-gradient(135deg,#2563EB,#0EA5E9); border-color:#60A5FA; color:#FFF; font-size:15px; font-weight:900}
+.sr-btn img{width:24px; height:24px; object-fit:contain}
 
 .left-col{display:flex; flex-direction:column; gap:8px; min-width:0}
 
@@ -1175,6 +1190,57 @@ input[type=text], input[type=number], input[type=password], select{
 }
 .tool-sub{display:none; flex-direction:column; gap:12px}
 .tool-sub.active{display:flex}
+
+/* ═══ v7.2 USER-FRIENDLY INTERACTIVE SMART CAROUSELS, TOASTS & TOUR ═══ */
+.sc-viewport{overflow:hidden; width:100%; border-radius:12px; position:relative}
+.sc-track{display:flex; width:100%; transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.sc-slide{flex:0 0 100%; width:100%; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; padding:2px}
+@media (max-width:960px){.sc-slide{grid-template-columns:repeat(2, minmax(0,1fr))}}
+.sc-card{
+  position:relative; overflow:hidden; background:linear-gradient(160deg, rgba(16,30,56,.92), rgba(8,16,32,.95));
+  border:1px solid #1E365F; border-radius:12px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.sc-card:hover{transform:translateY(-2px); border-color:#38BDF8; box-shadow:0 8px 22px rgba(14,165,233,.2)}
+.sc-card .sc-wm{position:absolute; right:-8px; bottom:-10px; width:56px; height:56px; opacity:.13; pointer-events:none}
+.sc-head{display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:900; color:#F0F6FF}
+.sc-head img{width:17px; height:17px; object-fit:contain}
+.sc-desc{font-size:11px; color:#8FB0D6; line-height:1.42; min-height:32px}
+.sc-pills{display:flex; flex-wrap:wrap; gap:6px}
+.sc-pill{
+  padding:5px 11px; border-radius:99px; border:1px solid #203862; background:#0B172C;
+  color:#9AB8DC; font-size:10.5px; font-weight:800; cursor:pointer; transition:.15s;
+}
+.sc-pill:hover{border-color:#38BDF8; color:#FFF}
+.sc-pill.active{background:linear-gradient(135deg,#2563EB,#0EA5E9); border-color:#60A5FA; color:#FFF; box-shadow:0 0 12px rgba(37,99,235,.4)}
+.sc-prog{height:3px; border-radius:99px; background:#091426; overflow:hidden; margin-top:2px}
+.sc-prog > i{display:block; height:100%; width:20%; background:linear-gradient(90deg,#38BDF8,#34D399); transition:width .3s ease}
+
+.dc-stage{position:relative; border-radius:12px; overflow:hidden; border:1px solid #213B68; background:#040914}
+.dc-stage img{width:100%; display:block; cursor:zoom-in; transition:opacity .22s ease}
+.dc-nav{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:36px; height:36px; border-radius:50%;
+  background:rgba(6,14,28,.86); border:1px solid #38BDF8; color:#FFF; font-size:14px; font-weight:900; cursor:pointer;
+}
+.dc-nav:hover{background:#2563EB}
+.dc-nav.prev{left:10px} .dc-nav.next{right:10px}
+.dc-dots{display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:6px}
+.dc-dot{padding:4px 9px; border-radius:99px; font-size:10px; font-weight:700; border:1px solid #1E355E; background:#091426; color:#8FB0D6; cursor:pointer}
+.dc-dot.active{background:#2563EB; border-color:#60A5FA; color:#FFF}
+
+.toast-host{position:fixed; right:20px; bottom:20px; z-index:999; display:flex; flex-direction:column; gap:8px; pointer-events:none}
+.toast-pop{
+  pointer-events:auto; min-width:260px; max-width:360px; padding:11px 14px; border-radius:13px;
+  background:linear-gradient(135deg, rgba(11,23,44,.96), rgba(8,19,36,.97));
+  border:1.25px solid rgba(56,189,248,.65); box-shadow:0 12px 32px rgba(0,0,0,.65), 0 0 18px rgba(56,189,248,.22);
+  color:#E8F0FF; font-size:11.5px; animation:toastIn .22s ease;
+}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+.modal-backdrop{
+  display:none; position:fixed; inset:0; z-index:950; background:rgba(2,6,14,.84); backdrop-filter:blur(5px);
+  align-items:center; justify-content:center; padding:24px;
+}
+.modal-backdrop.open{display:flex}
 </style>
 </head>
 <body>
@@ -1190,6 +1256,7 @@ input[type=text], input[type=number], input[type=password], select{
         <img class="tb-fanzi-ico" src="/assets/fanzi-icon.png" alt="FANZi"/>
         <span class="tb-wordmark">FANZi by IONITY</span>
         <span class="ver-pill">__APP_SHORT__</span>
+        <a href="https://www.ionity.co.za" target="_blank" rel="noopener" class="tb-btn" style="text-decoration:none;color:#93C5FD">ionity.co.za ↗</a>
       </div>
       <div class="tb-center">
         <span class="beacon"></span>
@@ -1198,8 +1265,8 @@ input[type=text], input[type=number], input[type=password], select{
       <div class="tb-right">
         <span class="thermal-chip" id="tbThermalChip">● 42°C STABLE</span>
         <button class="tb-btn" onclick="focusAediSearch()">⌘ Ctrl+K</button>
-        <button class="tb-btn green" onclick="switchTab('dash')">◈ HUD</button>
-        <button class="tb-btn violet" onclick="switchTab('tools','clip')">✦ Tour</button>
+        <button class="tb-btn green" onclick="switchTab('dash'); showToast('Live HUD Active','7-Tile Telemetry HUD &amp; Circular Gauges active.')">◈ HUD</button>
+        <button class="tb-btn violet" onclick="openTourModal()">✦ Tour</button>
         <button class="tb-btn overlay" onclick="switchTab('settings')">▣ Overlay</button>
         <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7292B8;padding:0 4px">
           SCALE <input type="range" id="scaleSlider" min="80" max="135" step="5" value="100" style="width:52px;accent-color:#38BDF8" oninput="setViewportScale()"/>
@@ -1208,10 +1275,26 @@ input[type=text], input[type=number], input[type=password], select{
       </div>
     </header>
 
-    <!-- ═══ EXACT v5.2.0 TWO-COLUMN CONTENT ═══ -->
+    <!-- ═══ v7.3 THREE-COLUMN CONTENT (48px Enlarged Studio Rail Inside Neon Frame | Main Content | AEDi) ═══ -->
     <div class="main-grid" id="mainGrid">
 
-      <!-- ═══ LEFT COLUMN: HUD + TIER-2 STUDIO BAR + 12 REAL TABS ═══ -->
+      <!-- COL 0: ENLARGED 48px LEFT-SIDE STUDIO ICON RAIL (38x38 Buttons · 24x24 Custom Icons · Inside Neon Frame) -->
+      <nav class="studio-rail" id="leftStudioRail" aria-label="Studio Quick Rail">
+        <button class="sr-btn expand" onclick="document.getElementById('leftPulloutDrawer').style.display='flex'" title="Pull out All 27 Studios &amp; Tools Sidebar">▸</button>
+        <button class="sr-btn" onclick="switchTab('tools','format')" title="Format Master (USB / ISO)"><img src="/assets/Icons/ionity-tools.png" alt="Format"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','tree')" title="Folder-Tree &amp; 7-Zip"><img src="/assets/Icons/ionity-cleaner.png" alt="Tree"/></button>
+        <button class="sr-btn" onclick="switchTab('network','advisor')" title="Network Advisor, Wi-Fi/BT &amp; DNS/.PCAP"><img src="/assets/Icons/ionity-network.png" alt="Network"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','diag')" title="OS Diagnostics &amp; Auto-Fix"><img src="/assets/Icons/ionity-aedi.png" alt="OS Diag"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','bios')" title="BIOS, UEFI &amp; TPM 2.0"><img src="/assets/Icons/ionity-cpu.png" alt="BIOS"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','usb')" title="USB Port Debugger &amp; BLE GATT"><img src="/assets/Icons/ionity-sensors.png" alt="USB"/></button>
+        <button class="sr-btn" onclick="switchTab('power'); loadPowerAwake()" title="Sleep, Hibernate &amp; Stay-Awake"><img src="/assets/Icons/ionity-power.png" alt="Power"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','clip'); loadClipboard()" title="Clipboard &amp; Live Viewer"><img src="/assets/Icons/ionity-tasks.png" alt="Clipboard"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','display'); loadDisplay()" title="Screen Resolution &amp; DPI Scale"><img src="/assets/Icons/ionity-gpu.png" alt="Display"/></button>
+        <button class="sr-btn" onclick="switchTab('tools','av')" title="Antivirus, Spyware &amp; Security"><img src="/assets/Icons/ionity-alerts.png" alt="Security"/></button>
+        <button class="sr-btn" onclick="switchTab('bench')" title="Thermal &amp; Drive Speed Bench"><img src="/assets/Icons/ionity-bench.png" alt="Bench"/></button>
+      </nav>
+
+      <!-- ═══ CENTER COLUMN: HUD + 12 REAL TABS ═══ -->
       <div class="left-col">
 
         <!-- ROW 0: 7-TILE HARDWARE HUD -->
@@ -1274,21 +1357,8 @@ input[type=text], input[type=number], input[type=password], select{
           </div>
         </section>
 
-        <!-- LEFT-SIDE STUDIO ICON RAIL + SLIDE-OUT STUDIO PULLOUT DRAWER (All Studios Moved to the Side with Custom Icons) -->
-        <div id="leftStudioRail" style="position:fixed;left:4px;top:50%;transform:translateY(-50%);z-index:120;background:rgba(7,17,34,.95);border:1px solid #284B82;border-radius:0 10px 10px 0;padding:6px 3px;display:flex;flex-direction:column;gap:5px;box-shadow:2px 0 18px rgba(0,0,0,.6)">
-          <button class="btn sm" style="padding:3px 6px;font-size:11px" onclick="document.getElementById('leftPulloutDrawer').style.display='flex'" title="Pull out All Studios &amp; Tools Sidebar">▸</button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','format')" title="Format Master"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','tree')" title="Folder-Tree"><img src="/assets/Icons/ionity-cleaner.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('network','advisor')" title="Network Advisor"><img src="/assets/Icons/ionity-network.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','diag')" title="OS Diagnostics"><img src="/assets/Icons/ionity-aedi.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','bios')" title="BIOS &amp; TPU"><img src="/assets/Icons/ionity-cpu.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('power'); loadPowerAwake()" title="Sleep &amp; Awake"><img src="/assets/Icons/ionity-power.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','clip'); loadClipboard()" title="Clipboard Viewer"><img src="/assets/Icons/ionity-tasks.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','display'); loadDisplay()" title="Resolution &amp; Scale"><img src="/assets/Icons/ionity-gpu.png" style="width:14px;height:14px"/></button>
-          <button class="btn ghost sm" style="padding:3px" onclick="switchTab('tools','av')" title="Antivirus &amp; Security"><img src="/assets/Icons/ionity-alerts.png" style="width:14px;height:14px"/></button>
-        </div>
-
-        <aside id="leftPulloutDrawer" style="display:none;position:fixed;left:6px;top:64px;bottom:14px;width:308px;z-index:130;background:linear-gradient(180deg,#081224,#050B18);border:1.5px solid #2C5290;border-radius:12px;padding:12px;flex-direction:column;gap:8px;overflow-y:auto;box-shadow:8px 0 32px rgba(0,0,0,.78)">
+        <!-- SLIDE-OUT STUDIO PULLOUT DRAWER (Inside Frame, Never Touching Neon Border) -->
+        <aside id="leftPulloutDrawer" style="display:none;position:fixed;left:16px;top:68px;bottom:18px;width:316px;z-index:130;background:linear-gradient(180deg,#081224,#050B18);border:1.5px solid #2C5290;border-radius:14px;padding:12px;flex-direction:column;gap:8px;overflow-y:auto;box-shadow:8px 0 32px rgba(0,0,0,.78)">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <div style="display:flex;align-items:center;gap:7px">
               <img src="/assets/Icons/ionity-tools.png" style="width:16px;height:16px" alt=""/>
@@ -1299,7 +1369,8 @@ input[type=text], input[type=number], input[type=password], select{
             </div>
             <button class="btn ghost sm" onclick="document.getElementById('leftPulloutDrawer').style.display='none'">◂</button>
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px">
+          <input type="text" id="drawerFilterIn" placeholder="🔍 Quick filter tools (e.g. usb, wifi, zip, sleep)..." oninput="filterDrawer(this.value)" style="width:100%;font-size:11px"/>
+          <div id="drawerBtnList" style="display:flex;flex-direction:column;gap:4px">
             <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','format');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/>Format Master (USB / ISO)</button>
             <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','tree');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-cleaner.png" style="width:14px;height:14px"/>Folder-Tree (TreeSize)</button>
             <button class="btn ghost sm" style="display:flex;align-items:center;gap:7px;justify-content:flex-start" onclick="switchTab('tools','zip');document.getElementById('leftPulloutDrawer').style.display='none'"><img src="/assets/Icons/ionity-tools.png" style="width:14px;height:14px"/>7-Zip Multi-Archive Studio</button>
@@ -1419,21 +1490,94 @@ input[type=text], input[type=number], input[type=password], select{
                 </div>
               </div>
 
-              <!-- REAL C# AVALONIA DESKTOP RENDERS GALLERY -->
-              <div class="card">
+              <!-- v7.2 USER-FRIENDLY 5-SLIDE INTERACTIVE SMART QUICK-START CAROUSEL -->
+              <div class="card" id="smartCarouselCard" onmouseenter="scHover=true" onmouseleave="scHover=false">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                  <div class="lbl-caps" style="color:#38BDF8">REAL C# AVALONIA DESKTOP RENDERS (1400×960)</div>
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <img src="/assets/Icons/ionity-aedi.png" style="width:22px;height:22px" alt=""/>
+                    <div>
+                      <div class="lbl-caps" style="color:#38BDF8">WHAT WOULD YOU LIKE TO DO? — INTERACTIVE SMART CAROUSEL</div>
+                      <div style="font-size:11px;color:#B8D2F0" id="scSubtitle">Everyday 1-click actions: quiet fans, boost gaming, calibrate cooling, or clean RAM &amp; junk.</div>
+                    </div>
+                  </div>
                   <div class="row">
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/dashboard.png?t='+Date.now()">Dashboard</button>
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/power-sleep-awake.png?t='+Date.now()">Power &amp; Sleep</button>
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/network-radios.png?t='+Date.now()">Network Radios</button>
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/tools-clipboard.png?t='+Date.now()">Clipboard</button>
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/tools-resolution.png?t='+Date.now()">Resolution &amp; DPI</button>
-                    <button class="btn ghost sm" onclick="document.getElementById('realDeskImg').src='/screens/fans-curve.png?t='+Date.now()">Fan Curve</button>
+                    <button class="btn ghost sm" onclick="stepSmartSlide(-1)" title="Previous Slide (←)">◀</button>
+                    <span class="badge" id="scCounter">1 / 5</span>
+                    <button class="btn ghost sm" onclick="stepSmartSlide(1)" title="Next Slide (→)">▶</button>
+                    <button class="btn ghost sm" id="scAutoBtn" onclick="toggleSmartAuto()">⏸ Auto</button>
+                    <button class="btn sm" style="display:inline-flex;align-items:center;gap:5px" onclick="document.getElementById('leftPulloutDrawer').style.display='flex'"><img src="/assets/Icons/ionity-tools.png" style="width:12px;height:12px"/>All 27 Studios ▸</button>
                   </div>
                 </div>
-                <img id="realDeskImg" src="/screens/dashboard.png" alt="Real C# Avalonia Desktop UI Render"
-                     style="width:100%;border-radius:10px;border:1px solid #1E355E;display:block"/>
+
+                <div class="sc-pills" id="scPills">
+                  <button class="sc-pill active" onclick="goSmartSlide(0)">01 · Boost &amp; Quiet</button>
+                  <button class="sc-pill" onclick="goSmartSlide(1)">02 · Internet &amp; Wi-Fi</button>
+                  <button class="sc-pill" onclick="goSmartSlide(2)">03 · Disk, USB &amp; Screen</button>
+                  <button class="sc-pill" onclick="goSmartSlide(3)">04 · PC Doctor &amp; Security</button>
+                  <button class="sc-pill" onclick="goSmartSlide(4)">05 · Phone, Vault &amp; Power</button>
+                </div>
+
+                <div class="sc-viewport">
+                  <div class="sc-track" id="scTrack">
+                    <!-- SLIDE 0 -->
+                    <div class="sc-slide">
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-fans.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-fans.png" alt=""/>Whisper Quiet</div><div class="sc-desc">Calm fan noise right away for work, study, or night use while keeping safe temperatures.</div></div><button class="btn sm" onclick="setProfile(document.querySelectorAll('.prof-pill')[1],'Silent')">Make PC Quiet</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-bench.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-bench.png" alt=""/>Gaming &amp; Render Boost</div><div class="sc-desc">Switch to high-airflow cooling and run the all-core benchmark or live telemetry.</div></div><button class="btn ghost sm" onclick="setProfile(document.querySelectorAll('.prof-pill')[3],'Gaming')">Activate Boost</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-autopilot.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-autopilot.png" alt=""/>1-Click Fan Curve</div><div class="sc-desc">Inspect all fan &amp; protected AIO pump headers or tune your 6-point thermal curve.</div></div><button class="btn ghost sm" onclick="switchTab('fans'); showToast('Fans &amp; Curves','Adjust fan curves or run 1-Click Acoustic Calibration.')">Tune My Fans</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-cleaner.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-cleaner.png" alt=""/>Free RAM &amp; Clean Junk</div><div class="sc-desc">Trim memory working sets, flush DNS, and scan temp caches to reclaim disk space.</div></div><button class="btn ghost sm" onclick="switchTab('cleaner'); showToast('System Cleaner','Click Scan System or Trim RAM to free space.')">Open Cleaner</button></div>
+                    </div>
+                    <!-- SLIDE 1 -->
+                    <div class="sc-slide">
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-network.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-network.png" alt=""/>Speed Test &amp; Limiter</div><div class="sc-desc">Ping Google (8.8.8.8), test Mbps speed, and cap or firewall-block heavy apps.</div></div><button class="btn sm" onclick="switchTab('network','traffic'); showToast('NetLimiter &amp; Speed Test','Run Google Ping, Speed Test, or cap app bandwidth.')">Open NetLimiter</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-network.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-network.png" alt=""/>IP, DNS &amp; LAN Scanner</div><div class="sc-desc">Switch DNS presets (Cloudflare / Quad9) and discover devices on your local network.</div></div><button class="btn ghost sm" onclick="switchTab('network','advisor'); showToast('Network Advisor','Scan LAN devices or apply 1-click Secure DNS.')">Network Advisor</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-sensors.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-sensors.png" alt=""/>Wi-Fi &amp; BT Switch</div><div class="sc-desc">Turn Wi-Fi, Bluetooth, Ethernet, or all connections ON/OFF from one switchboard.</div></div><button class="btn ghost sm" onclick="switchTab('network','radios'); loadRadios()">Radio Switchboard</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-network.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-network.png" alt=""/>Wi-Fi dBm &amp; .PCAP</div><div class="sc-desc">Check Wi-Fi signal dead zones, query DNS/WHOIS, and export Wireshark .pcap files.</div></div><button class="btn ghost sm" onclick="switchTab('network','pcap'); showToast('Wi-Fi dBm &amp; PCAP','Analyze Wi-Fi signal or export Wireshark .pcap.')">Signal &amp; PCAP</button></div>
+                    </div>
+                    <!-- SLIDE 2 -->
+                    <div class="sc-slide">
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-cleaner.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-cleaner.png" alt=""/>What's Eating Disk?</div><div class="sc-desc">TreeSize-style Folder-Tree analyzer ranking your largest folders and files.</div></div><button class="btn sm" onclick="switchTab('tools','tree'); showToast('Folder-Tree','Click Scan Folder Tree to map disk space.')">Folder-Tree</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-tools.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-tools.png" alt=""/>Format Master &amp; 7-Zip</div><div class="sc-desc">Inspect USB drives for formatting/ISOs or compress &amp; extract .zip archives.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','format')">USB Format</button><button class="btn ghost sm" onclick="switchTab('tools','zip')">7-Zip</button></div></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-tasks.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-tasks.png" alt=""/>Clipboard History</div><div class="sc-desc">View live Windows clipboard text, pin favorite snippets, or wipe clipboard history.</div></div><button class="btn ghost sm" onclick="switchTab('tools','clip'); loadClipboard()">Clipboard Viewer</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-gpu.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-gpu.png" alt=""/>Resolution, DPI &amp; Screen</div><div class="sc-desc">Switch screen resolution &amp; Hz, adjust Windows DPI %, or inspect capture folders.</div></div><button class="btn ghost sm" onclick="switchTab('tools','display'); loadDisplay()">Display &amp; Scale</button></div>
+                    </div>
+                    <!-- SLIDE 3 -->
+                    <div class="sc-slide">
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-aedi.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-aedi.png" alt=""/>OS Auto-Diagnostics</div><div class="sc-desc">Scan Windows health, temp bloat, uptime &amp; SFC/DISM readiness in one click.</div></div><button class="btn sm" onclick="switchTab('tools','diag'); showToast('OS Diagnostics','Click Run Live Diagnostics to check Windows health.')">Diagnose OS</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-cpu.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-cpu.png" alt=""/>Drivers &amp; Speed Bench</div><div class="sc-desc">Check installed drivers &amp; volumes or run a 16 MB sequential Read/Write drive test.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','drivers')">Drivers</button><button class="btn ghost sm" onclick="switchTab('tools','secbench')">Drive Bench</button></div></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-alerts.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-alerts.png" alt=""/>Antivirus &amp; BSOD</div><div class="sc-desc">Scan processes/files against threat signatures or check Windows crash minidumps.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','av')">Antivirus</button><button class="btn ghost sm" onclick="switchTab('tools','bsod')">BSOD</button></div></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-settings.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-settings.png" alt=""/>Support Pack &amp; Specs</div><div class="sc-desc">Generate a full plain-English PC hardware, RAM, OS, and uptime readout sheet.</div></div><button class="btn ghost sm" onclick="switchTab('tools','support')">Support Readout</button></div>
+                    </div>
+                    <!-- SLIDE 4 -->
+                    <div class="sc-slide">
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-power.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-power.png" alt=""/>Sleep &amp; Stay-Awake</div><div class="sc-desc">Configure AC/Battery sleep timers, countdowns, or detect apps blocking sleep.</div></div><button class="btn sm" onclick="switchTab('power'); loadPowerAwake()">Power &amp; Sleep</button></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-power.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-power.png" alt=""/>Phone Lab &amp; Shizuku</div><div class="sc-desc">Inspect Android battery health, 80% alarm, Phone Terminal &amp; Shizuku over ADB.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','phone')">Phone Lab</button><button class="btn ghost sm" onclick="switchTab('tools','term')">Terminal</button></div></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-cleaner.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-cleaner.png" alt=""/>Safe Vault &amp; Lockout</div><div class="sc-desc">Encrypt sensitive files in AES-256 Safe Vault or configure Strict Focus Lockout.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','vault')">Safe Vault</button><button class="btn ghost sm" onclick="switchTab('tools','lockout')">Lockout</button></div></div>
+                      <div class="sc-card"><img class="sc-wm" src="/assets/Icons/ionity-cpu.png" alt=""/><div><div class="sc-head"><img src="/assets/Icons/ionity-cpu.png" alt=""/>BIOS, USB &amp; Safe Mode</div><div class="sc-desc">Read motherboard UEFI firmware, enumerate USB ports/BLE, or check boot mode.</div></div><div class="row"><button class="btn ghost sm" onclick="switchTab('tools','bios')">BIOS</button><button class="btn ghost sm" onclick="switchTab('tools','usb')">USB</button><button class="btn ghost sm" onclick="switchTab('tools','safemode')">Boot</button></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sc-prog"><i id="scProgBar" style="width:20%"></i></div>
+              </div>
+
+              <!-- INTERACTIVE 10-SLIDE REAL C# AVALONIA DESKTOP UI CAROUSEL (CLICK TO ZOOM) -->
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <div>
+                    <div class="lbl-caps" style="color:#38BDF8">LIVE DESKTOP SCREENSHOT CAROUSEL — REAL C# AVALONIA RENDERS (CLICK IMAGE TO ZOOM)</div>
+                    <div style="font-size:11px;color:#93C5FD" id="dcCaption">1 / 10 · Dashboard + Smart Quick-Start Carousel + Left-Side Studio Icon Rail</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn ghost sm" onclick="stepDeskSlide(-1)">◀ Prev Screen</button>
+                    <span class="badge" id="dcCounter">1 / 10</span>
+                    <button class="btn ghost sm" onclick="stepDeskSlide(1)">Next Screen ▶</button>
+                  </div>
+                </div>
+                <div class="dc-stage">
+                  <button class="dc-nav prev" onclick="stepDeskSlide(-1)" title="Previous Desktop Screen">◀</button>
+                  <img id="realDeskImg" src="/screens/dashboard.png" alt="Real C# Avalonia Desktop UI Render" onclick="openLightbox()"/>
+                  <button class="dc-nav next" onclick="stepDeskSlide(1)" title="Next Desktop Screen">▶</button>
+                </div>
+                <div class="dc-dots" id="dcDots"></div>
               </div>
 
               <!-- THERMAL HISTORY SPARKLINE + QUICK ACTIONS -->
@@ -1476,17 +1620,29 @@ input[type=text], input[type=number], input[type=password], select{
               </div>
             </section>
 
-            <!-- ═══ TAB 1: FANS (Full Interactive Curve, Pump Guard, BIOS Toggle, Watchdog & Auto-Profiles) ═══ -->
+            <!-- ═══ TAB 1: FANS + CONTROLLABLE CPU & MOTHERBOARD COOLING + MULTI-LAYER SAFETY GUARD ═══ -->
             <section class="tab-pane" id="pane-fans">
               <div class="card">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-                  <div class="lbl-caps">FAN &amp; PUMP CHANNELS · CURVE CONTROL · WATCHDOG</div>
-                  <div class="row">
-                    <button class="btn sm" onclick="fanAct({action:'unlock-all'})">Unlock All Fans</button>
-                    <button class="btn ghost sm" onclick="fanAct({action:'all-auto'})">All to Auto</button>
-                    <button class="btn ghost sm" onclick="fanAct({action:'calibrate'})">Auto-Calibrate Fans</button>
-                    <button class="btn ghost sm" onclick="loadFans()">↻ Refresh</button>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <img src="/assets/Icons/ionity-fans.png" style="width:20px;height:20px" alt=""/>
+                    <div class="lbl-caps" style="color:#38BDF8">CPU &amp; MOTHERBOARD (VRM / CHIPSET) COOLING + MULTI-LAYER SAFETY GUARD</div>
                   </div>
+                  <div class="row">
+                    <button class="btn sm" onclick="fanAct({action:'unlock-all'})">🔓 Unlock OEM &amp; Board</button>
+                    <button class="btn sm" onclick="fanAct({action:'cool-now'})">🧊 Cool CPU &amp; Board Now</button>
+                    <button class="btn danger sm" onclick="fanAct({action:'max-blast'})">⚡ 100% Max Blast</button>
+                    <button class="btn ghost sm" onclick="fanAct({action:'calibrate'})">Auto-Calibrate</button>
+                    <button class="btn ghost sm" onclick="fanAct({action:'all-auto'})">All to Auto</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <span style="font-size:10.5px;color:#7292B8;font-weight:800">SILICON COOLING (ALL BOARDS):</span>
+                  <button class="btn ghost sm" onclick="fanAct({action:'boost-mode',mode:'QuietCool'})">Quiet Cool (-15°C)</button>
+                  <button class="btn ghost sm" onclick="fanAct({action:'boost-mode',mode:'Efficient'})">Efficient Cool</button>
+                  <button class="btn sm" onclick="fanAct({action:'boost-mode',mode:'Balanced'})">Balanced</button>
+                  <button class="btn ghost sm" onclick="fanAct({action:'boost-mode',mode:'MaxTurbo'})">Max Turbo</button>
+                  <span style="margin-left:auto;font-size:11px;color:#34D399" id="fanCurveBadge">Safety Guard ARMED</span>
                 </div>
                 <div class="row">
                   <span style="font-size:11px;color:#7292B8;font-weight:700">CURVE PRESET:</span>
@@ -1494,7 +1650,6 @@ input[type=text], input[type=number], input[type=password], select{
                   <button class="btn sm" onclick="fanAct({action:'preset',preset:'Balanced'})">Balanced</button>
                   <button class="btn ghost sm" onclick="fanAct({action:'preset',preset:'Performance'})">Performance</button>
                   <button class="btn ghost sm" onclick="fanAct({action:'preset',preset:'Full'})">Full</button>
-                  <span style="margin-left:auto;font-size:11px;color:#34D399" id="fanCurveBadge">Preset: Balanced</span>
                 </div>
                 <svg id="fanCurveSvg" width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none" style="background:#060D1A;border:1px solid #182C4C;border-radius:10px">
                   <line x1="0" y1="32" x2="500" y2="32" stroke="#132440" stroke-dasharray="3 3"/>
@@ -1504,23 +1659,26 @@ input[type=text], input[type=number], input[type=password], select{
                 </svg>
                 <div class="grid2">
                   <div class="list-row">
-                    <span>CPU Duty Target</span>
-                    <div class="row"><input type="range" id="fanCpuSlider" min="20" max="100" value="52" style="width:110px;accent-color:#38BDF8" oninput="document.getElementById('fanCpuPctLbl').textContent=this.value+'%'"/><b id="fanCpuPctLbl">52%</b></div>
+                    <span>CPU Cooling Duty</span>
+                    <div class="row"><input type="range" id="fanCpuSlider" min="15" max="100" value="55" style="width:110px;accent-color:#38BDF8" oninput="document.getElementById('fanCpuPctLbl').textContent=this.value+'%'"/><b id="fanCpuPctLbl">55%</b></div>
                   </div>
                   <div class="list-row">
-                    <span>System Fans Group</span>
-                    <div class="row"><input type="range" id="fanSysSlider" min="20" max="100" value="45" style="width:110px;accent-color:#38BDF8" oninput="document.getElementById('fanSysPctLbl').textContent=this.value+'%'"/><b id="fanSysPctLbl">45%</b><button class="btn sm" onclick="fanAct({action:'duty',cpuPct:parseInt(val('fanCpuSlider')),sysPct:parseInt(val('fanSysSlider'))})">Apply</button></div>
+                    <span>Motherboard / VRM / System Duty</span>
+                    <div class="row"><input type="range" id="fanSysSlider" min="20" max="100" value="55" style="width:110px;accent-color:#34D399" oninput="document.getElementById('fanSysPctLbl').textContent=this.value+'%'"/><b id="fanSysPctLbl">55%</b><button class="btn sm" onclick="fanAct({action:'duty',cpuPct:parseInt(val('fanCpuSlider')),sysPct:parseInt(val('fanSysSlider'))})">Apply CPU + Board</button></div>
                   </div>
                 </div>
-                <div class="status-bar ok" id="fanStatusBar">Pump guard active · Watching liquid cooling &amp; fan channels.</div>
-                <div class="list-box" id="fanChannelList">
-                  <div class="list-row"><div><b>CPU Fan Header</b><div style="font-size:11px;color:#7292B8">AEDi Balanced Curve · PWM</div></div><span class="badge ok" id="fanCpuBadge">1550 RPM</span></div>
-                  <div class="list-row"><div><b>System / Case Fans</b><div style="font-size:11px;color:#7292B8">Linked to CPU/GPU max temp</div></div><span class="badge" id="fanSysBadge">1150 RPM</span></div>
-                  <div class="list-row"><div><b>AIO / Pump Guard</b><div style="font-size:11px;color:#7292B8">Protected from Autopilot down-scaling</div></div><span class="badge ok">Protected</span></div>
+                <div class="row" style="background:#071224;border:1px solid #1C365E;border-radius:10px;padding:8px 11px">
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#86EFAC"><input type="checkbox" id="fgArmed" checked/> Safety Guard Armed</label>
+                  <span style="font-size:11px;color:#93C5FD">Min Spin %:</span><input type="number" id="fgFloor" value="25" min="15" max="60" style="width:62px"/>
+                  <span style="font-size:11px;color:#93C5FD">Board/VRM °C:</span><input type="number" id="fgBoardC" value="82" min="65" max="100" style="width:64px"/>
+                  <span style="font-size:11px;color:#93C5FD">CPU °C:</span><input type="number" id="fgCpuC" value="95" min="75" max="105" style="width:64px"/>
+                  <button class="btn ghost sm" onclick="fanAct({action:'watchdog',armed:document.getElementById('fgArmed').checked,minFloorPct:parseInt(val('fgFloor'))||25,boardCeilingC:parseInt(val('fgBoardC'))||82,ceilingC:parseInt(val('fgCpuC'))||95})">Save Safety Guard</button>
                 </div>
+                <div class="status-bar ok" id="fanStatusBar">Multi-Layer Safety Guard ARMED · Min Spin 25% · CPU 95°C · Motherboard/VRM 82°C · AIO Pump Protected.</div>
+                <div class="list-box" id="fanChannelList"></div>
               </div>
               <div class="card">
-                <div class="lbl-caps">THERMAL WATCHDOG &amp; PER-APP / PER-GAME AUTO PROFILES</div>
+                <div class="lbl-caps">PER-APP / PER-GAME AUTO PROFILES</div>
                 <div class="list-box" id="fanAutoRulesList"></div>
               </div>
             </section>
@@ -1543,26 +1701,40 @@ input[type=text], input[type=number], input[type=password], select{
               </div>
             </section>
 
-            <!-- ═══ TAB 3: RGB (Full Studio Scenes, Color Picker, Brightness, Devices & Moving Perimeter Edge) ═══ -->
+            <!-- ═══ TAB 3: UNIVERSAL ANY-BOARD GLOBAL RGB STUDIO ═══ -->
             <section class="tab-pane" id="pane-rgb">
-              <div class="card">
+              <div class="card" style="border-color:rgba(56,189,248,.55)">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                  <div class="lbl-caps">RGB LIGHTING STUDIO · OPENRGB (PORT 6742) · MOVING PERIMETER EDGE</div>
-                  <button class="btn sm" onclick="loadRgb()">↻ Sync Devices</button>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <img src="/assets/Icons/ionity-rgb.png" style="width:20px;height:20px" alt=""/>
+                    <div>
+                      <div class="lbl-caps" style="color:#7DD3FC">UNIVERSAL ANY-BOARD GLOBAL RGB MASTER CONTROL</div>
+                      <div style="font-size:11px;color:#93C5FD" id="rgbBoardVendorLbl">Unlocks SMBus/I2C/USB HID (Gigabyte, ASUS, MSI, ASRock, RAM, GPU) + Windows 11 Dynamic Lighting</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#DCEBFF"><input type="checkbox" id="rgbGlobalSyncChk" checked onchange="rgbAct({globalSync:this.checked})"/> Global Sync All Boards &amp; OS</label>
+                    <button class="btn sm" onclick="rgbAct({action:'global-takeover',globalSync:true})">⚡ Unlock &amp; Sync Any Board</button>
+                    <button class="btn ghost sm" onclick="loadRgb()">↻ Rescan</button>
+                  </div>
                 </div>
                 <div class="row">
+                  <span style="font-size:10px;font-weight:900;color:#7292B8">GLOBAL SCENES &amp; SWATCHES:</span>
                   <button class="btn sm" onclick="rgbAct({scene:'IONITY Cyan',color:'#38BDF8'})">IONITY Cyan</button>
-                  <button class="btn ghost sm" onclick="rgbAct({scene:'Sapphire Pulse',color:'#2563EB'})">Sapphire Pulse</button>
-                  <button class="btn ghost sm" onclick="rgbAct({scene:'Violet Nebula',color:'#7C3AED'})">Violet Nebula</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Sapphire Pulse',color:'#2563EB'})">Sapphire Blue</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Violet Nebula',color:'#8B5CF6'})">Cyber Violet</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Emerald Mint',color:'#10B981'})">Emerald Mint</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Solar Amber',color:'#F59E0B'})">Solar Amber</button>
+                  <button class="btn ghost sm" onclick="rgbAct({scene:'Crimson Pulse',color:'#EF4444'})">Crimson Pulse</button>
                   <button class="btn ghost sm" onclick="rgbAct({scene:'Thermal Reactive',color:'#22C55E'})">Thermal Reactive</button>
                   <button class="btn ghost sm" onclick="rgbAct({scene:'Rainbow Wave',color:'#06B6D4'})">Rainbow Wave</button>
                   <input type="color" id="rgbColorPicker" value="#38BDF8" onchange="rgbAct({scene:'Static',color:this.value})" style="width:36px;height:28px;border:none;background:none;cursor:pointer"/>
                 </div>
                 <div class="grid2">
                   <div class="list-row"><span>Perimeter RGB Chase Speed</span><div class="row"><input type="range" id="rgbSpeedSlider" min="0" max="10" step="0.5" value="4" style="width:130px;accent-color:#38BDF8" oninput="setRgbSpeed()"/><b id="rgbSpeedLbl" style="color:#38BDF8">4.0s</b></div></div>
-                  <div class="list-row"><span>LED Brightness</span><div class="row"><input type="range" id="rgbBrightSlider" min="0" max="100" value="85" style="width:130px;accent-color:#38BDF8" onchange="rgbAct({brightness:parseInt(this.value)})"/><b id="rgbBrightLbl">85%</b></div></div>
+                  <div class="list-row"><span>Global LED &amp; Dynamic Lighting Brightness</span><div class="row"><input type="range" id="rgbBrightSlider" min="0" max="100" value="90" style="width:130px;accent-color:#38BDF8" onchange="rgbAct({brightness:parseInt(this.value)})"/><b id="rgbBrightLbl">90%</b></div></div>
                 </div>
-                <div class="status-bar ok" id="rgbStatusBar">OpenRGB SDK bridge ready on port 6742 · Moving Neon RGB Perimeter Edge active.</div>
+                <div class="status-bar ok" id="rgbStatusBar">Universal Any-Board Global RGB ready · OpenRGB port 6742 + Windows Dynamic Lighting + Neon Frame synced.</div>
                 <div class="list-box" id="rgbDeviceList"></div>
               </div>
             </section>
@@ -2051,21 +2223,83 @@ input[type=text], input[type=number], input[type=password], select{
               </div>
             </section>
 
-            <!-- ═══ TAB 11: SETTINGS, APPEARANCE, CLOUD SYNC & ABOUT ═══ -->
+            <!-- ═══ TAB 11: FULL UN-WATERED-DOWN SETTINGS (DIRECT %APPDATA%\FANZI\settings.json BINDING) ═══ -->
             <section class="tab-pane" id="pane-settings">
               <div class="card">
-                <div class="lbl-caps">APPEARANCE, NEON FRAME &amp; LOCAL PROFILE VAULT</div>
-                <div class="row">
-                  <select id="setFrameStyle" style="width:180px">
-                    <option value="NeonRGB">Frame: Moving Neon RGB</option>
-                    <option value="Thermal">Frame: Thermal State Only</option>
-                    <option value="Platinum">Frame: Platinum Line</option>
-                    <option value="Off">Frame: Off</option>
-                  </select>
-                  <button class="btn sm" onclick="richApi('/api/settings/save','POST',{frameStyle:val('setFrameStyle')},'settingsOut')">Save Appearance</button>
-                  <button class="btn ghost sm" onclick="richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut')">Save Local Profile Vault</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <img src="/assets/Icons/ionity-settings.png" style="width:20px;height:20px" alt=""/>
+                    <div class="lbl-caps" style="color:#38BDF8">FULL SYSTEM SETTINGS — SYNCED LIVE WITH %APPDATA%\FANZI\settings.json</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn sm" onclick="saveAllSettings()">💾 Save All Settings</button>
+                    <button class="btn ghost sm" onclick="richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut')">Save Local Profile Vault</button>
+                    <button class="btn ghost sm" onclick="loadSettings()">↻ Reload</button>
+                  </div>
                 </div>
-                <div id="settingsOut"><div class="status-bar ok">All v__APP_VERSION__ appearance, thermal AI, and local vault controls active.</div></div>
+
+                <div class="grid2">
+                  <div class="card" style="background:rgba(7,15,30,.82)">
+                    <div class="lbl-caps">1. APPEARANCE, NEON RGB FRAME &amp; MOTION</div>
+                    <div class="list-row"><span>Perimeter Frame Style</span>
+                      <select id="setFrameStyle">
+                        <option value="NeonRGB">Moving Neon RGB</option>
+                        <option value="Thermal">Thermal State Only</option>
+                        <option value="Platinum">Platinum Line</option>
+                        <option value="Off">Off</option>
+                      </select>
+                    </div>
+                    <div class="list-row"><span>Neon Glow Opacity</span><div class="row"><input type="range" id="setGlowPct" min="0" max="100" value="72" style="width:100px;accent-color:#38BDF8" oninput="document.getElementById('setGlowLbl').textContent=this.value+'%'"/><b id="setGlowLbl">72%</b></div></div>
+                    <div class="list-row"><span>Thermal Outer Edge Line</span><input type="checkbox" id="setThermalFrame" checked/></div>
+                    <div class="list-row"><span>Reduce Motion / Animations</span><input type="checkbox" id="setReduceMotion"/></div>
+                    <div class="list-row"><span>In-App Toast Notifications</span><input type="checkbox" id="setToasts" checked/></div>
+                  </div>
+
+                  <div class="card" style="background:rgba(7,15,30,.82)">
+                    <div class="lbl-caps">2. STARTUP, SYSTEM TRAY &amp; UPDATES</div>
+                    <div class="list-row"><span>Start FANZi with Windows (Elevated)</span><input type="checkbox" id="setStartWin"/></div>
+                    <div class="list-row"><span>Start Minimized to Tray</span><input type="checkbox" id="setStartMin"/></div>
+                    <div class="list-row"><span>Minimize to System Tray</span><input type="checkbox" id="setMinTray" checked/></div>
+                    <div class="list-row"><span>Close Button Hides to Tray</span><input type="checkbox" id="setCloseTray" checked/></div>
+                    <div class="list-row"><span>Automatic Update Check (12h)</span><input type="checkbox" id="setAutoUpd" checked/></div>
+                  </div>
+
+                  <div class="card" style="background:rgba(7,15,30,.82)">
+                    <div class="lbl-caps">3. AI COOLING, MOTHERBOARD &amp; SAFETY GUARD</div>
+                    <div class="list-row"><span>Multi-Layer Safety Guard Armed</span><input type="checkbox" id="setSafetyGuard" checked/></div>
+                    <div class="list-row"><span>AIO / Liquid Pump Protection</span><input type="checkbox" id="setPumpProt" checked/></div>
+                    <div class="list-row"><span>Link Board Fans to VRM/Chipset Temp</span><input type="checkbox" id="setLinkVrm" checked/></div>
+                    <div class="list-row"><span>ACPI Active Fan-First Cooling Policy</span><input type="checkbox" id="setActivePol" checked/></div>
+                    <div class="list-row"><span>AEDi Predictive AI Auto-Fan</span><input type="checkbox" id="setAiAutoFan"/></div>
+                    <div class="list-row"><span>Per-App / Per-Game Auto-Profiles</span><input type="checkbox" id="setAutoProf" checked/></div>
+                  </div>
+
+                  <div class="card" style="background:rgba(7,15,30,.82)">
+                    <div class="lbl-caps">4. UNIVERSAL RGB, OVERLAY HUD &amp; TELEMETRY</div>
+                    <div class="list-row"><span>Universal Any-Board Global RGB Sync</span><input type="checkbox" id="setGlobalRgb" checked/></div>
+                    <div class="list-row"><span>SMBus Board/RAM Owner Policy</span>
+                      <select id="setSmbusPol"><option value="Fanzi">FANZi Owns All</option><option value="Auto">Auto Coexist</option><option value="Vendor">Vendor App</option></select>
+                    </div>
+                    <div class="list-row"><span>Live Gaming HUD Strip Mode (Ctrl+G)</span><input type="checkbox" id="setHudMode"/></div>
+                    <div class="list-row"><span>Overlay Always on Top</span><input type="checkbox" id="setOvTop"/></div>
+                    <div class="list-row"><span>Local KB-Capped Logs (512 KB Max)</span><input type="checkbox" id="setLocalTel" checked/></div>
+                    <div class="list-row"><span>Optional Firebase Summary Sync (Opt-In)</span><input type="checkbox" id="setFbTel"/></div>
+                  </div>
+                </div>
+
+                <div class="card" style="background:rgba(7,15,30,.82)">
+                  <div class="lbl-caps">5. MODULAR WORKSPACE TABS (ENABLE / HIDE OPTIONAL TABS)</div>
+                  <div class="row">
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabTasks" checked/> Task Manager</label>
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabNet" checked/> Network &amp; NetLimiter</label>
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabPwr" checked/> Power &amp; Sleep</label>
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabClean" checked/> System Cleaner</label>
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabTools" checked/> Tools Suite</label>
+                    <label style="font-size:11.5px"><input type="checkbox" id="setTabBench" checked/> Thermal Bench</label>
+                  </div>
+                </div>
+
+                <div id="settingsOut"><div class="status-bar ok">All real FANZi v__APP_VERSION__ settings loaded directly from %APPDATA%\FANZI\settings.json.</div></div>
               </div>
               <div class="card">
                 <div class="lbl-caps">ABOUT — IONITY GLOBAL (PTY) LTD · NATIVE-AI ECOSYSTEM</div>
@@ -2209,6 +2443,45 @@ function switchTab(tab, sub){
   if (tab === 'network' && (!sub || sub === 'traffic')) loadNetworkTraffic();
   if (tab === 'power') { loadPowerOverview(); loadPowerAwake(); }
   if (tab === 'alerts') richApi('/api/alerts/logs','GET',null,'alertsOut');
+  if (tab === 'settings') loadSettings();
+}
+async function loadSettings(){
+  try {
+    const d = await fetchJson('/api/settings/state');
+    const s = d.settings || {};
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    if (s.frameStyle) document.getElementById('setFrameStyle').value = s.frameStyle;
+    if (s.glowPct != null){ document.getElementById('setGlowPct').value = s.glowPct; document.getElementById('setGlowLbl').textContent = s.glowPct + '%'; }
+    if (s.rgbSmbusPolicy) document.getElementById('setSmbusPol').value = s.rgbSmbusPolicy;
+    setChk('setThermalFrame', s.thermalFrame); setChk('setReduceMotion', s.reduceMotion); setChk('setToasts', s.toastNotifications);
+    setChk('setStartWin', s.startWithWindows); setChk('setStartMin', s.startMinimized); setChk('setMinTray', s.minimizeToTray);
+    setChk('setCloseTray', s.closeToTray); setChk('setAutoUpd', s.autoUpdateCheck); setChk('setSafetyGuard', s.safetyGuardEnabled);
+    setChk('setPumpProt', s.pumpProtection); setChk('setLinkVrm', s.linkBoardToVrm); setChk('setActivePol', s.activeCoolingPolicy);
+    setChk('setAiAutoFan', s.aiAutoFan); setChk('setAutoProf', s.autoProfilesEnabled); setChk('setGlobalRgb', s.globalRgbAnyBoard);
+    setChk('setHudMode', s.overlayGamingHud); setChk('setOvTop', s.overlayTopmost); setChk('setLocalTel', s.localTelemetry);
+    setChk('setFbTel', s.firebaseTelemetry); setChk('setTabTasks', s.showTaskManagerTab); setChk('setTabNet', s.showNetworkManagerTab);
+    setChk('setTabPwr', s.showPowerMonitorTab); setChk('setTabClean', s.showSystemCleanerTab); setChk('setTabTools', s.showToolsTab);
+    setChk('setTabBench', s.showBenchTab);
+    document.getElementById('settingsOut').innerHTML = `<div class="status-bar ok">${esc(d.message)}</div>`;
+  } catch(e){}
+}
+async function saveAllSettings(){
+  const chk = id => !!document.getElementById(id)?.checked;
+  const payload = {
+    frameStyle: val('setFrameStyle'), glowPct: parseInt(val('setGlowPct'))||72,
+    thermalFrame: chk('setThermalFrame'), reduceMotion: chk('setReduceMotion'), toastNotifications: chk('setToasts'),
+    startWithWindows: chk('setStartWin'), startMinimized: chk('setStartMin'), minimizeToTray: chk('setMinTray'),
+    closeToTray: chk('setCloseTray'), autoUpdateCheck: chk('setAutoUpd'), safetyGuardEnabled: chk('setSafetyGuard'),
+    pumpProtection: chk('setPumpProt'), linkBoardToVrm: chk('setLinkVrm'), activeCoolingPolicy: chk('setActivePol'),
+    aiAutoFan: chk('setAiAutoFan'), autoProfilesEnabled: chk('setAutoProf'), globalRgbAnyBoard: chk('setGlobalRgb'),
+    rgbSmbusPolicy: val('setSmbusPol'), overlayGamingHud: chk('setHudMode'), overlayTopmost: chk('setOvTop'),
+    localTelemetry: chk('setLocalTel'), firebaseTelemetry: chk('setFbTel'), showTaskManagerTab: chk('setTabTasks'),
+    showNetworkManagerTab: chk('setTabNet'), showPowerMonitorTab: chk('setTabPwr'), showSystemCleanerTab: chk('setTabClean'),
+    showToolsTab: chk('setTabTools'), showBenchTab: chk('setTabBench')
+  };
+  const d = await fetchJson('/api/settings/save','POST',payload);
+  document.getElementById('settingsOut').innerHTML = `<div class="status-bar ok">${esc(d.message)}</div>`;
+  showToast('Settings Saved', d.message || 'Saved to settings.json');
 }
 async function loadFans(){
   try {
@@ -2376,7 +2649,131 @@ function setRgbSpeed(){
 function quickMsg(msg){
   const el = document.getElementById('quickActionStatus');
   if (el) el.textContent = msg;
+  showToast('FANZi Action', msg);
 }
+
+/* ═══ v7.2 INTERACTIVE SMART CAROUSEL + DESKTOP RENDER CAROUSEL + TOAST + TOUR ═══ */
+const scSubtitles = [
+  'Everyday 1-click actions: quiet fans, boost gaming, calibrate cooling, or clean RAM & junk.',
+  'Test internet speed & ping, cap heavy apps, switch DNS in 1 click, or toggle Wi-Fi & Bluetooth.',
+  'See what is eating disk space, format USB/ISOs, zip archives, view clipboard history, or scale display.',
+  'Auto-diagnose Windows health, scan drivers & SSD speed, check threats, or inspect crash minidumps.',
+  'Set AC/Battery sleep timers, inspect Android battery & Shizuku, lock files in Safe Vault, or check BIOS.'
+];
+let scIdx = 0, scAuto = true, scHover = false;
+function goSmartSlide(i){
+  scIdx = ((i % 5) + 5) % 5;
+  const track = document.getElementById('scTrack');
+  if (track) track.style.transform = `translateX(-${scIdx * 100}%)`;
+  const cnt = document.getElementById('scCounter');
+  if (cnt) cnt.textContent = `${scIdx + 1} / 5`;
+  const sub = document.getElementById('scSubtitle');
+  if (sub) sub.textContent = scSubtitles[scIdx];
+  const prog = document.getElementById('scProgBar');
+  if (prog) prog.style.width = `${(scIdx + 1) * 20}%`;
+  document.querySelectorAll('#scPills .sc-pill').forEach((p, idx) => p.classList.toggle('active', idx === scIdx));
+}
+function stepSmartSlide(d){ goSmartSlide(scIdx + d); }
+function toggleSmartAuto(){
+  scAuto = !scAuto;
+  const b = document.getElementById('scAutoBtn');
+  if (b) b.textContent = scAuto ? '⏸ Auto' : '▶ Auto';
+  showToast('Smart Carousel', scAuto ? 'Auto-rotation resumed.' : 'Auto-rotation paused.');
+}
+setInterval(() => {
+  const dashActive = document.getElementById('pane-dash')?.classList.contains('active');
+  if (scAuto && !scHover && dashActive) stepSmartSlide(1);
+}, 7000);
+
+const deskSlides = [
+  { file:'dashboard.png', title:'Dashboard · Smart Quick-Start Carousel & Left-Side Icon Rail' },
+  { file:'dashboard-carousel-slide2.png', title:'Dashboard · Smart Carousel Slide 2 (Internet, Wi-Fi & NetLimiter)' },
+  { file:'dashboard-pullout-open.png', title:'Left-Side Studio Pullout Open · All 27 Custom-Icon Studios' },
+  { file:'tools.png', title:'Tools & Maintenance Hub · Custom Icons on All 16 Studios' },
+  { file:'fans-curve.png', title:'Fans · Unlock All Fans, Pump Guard & Interactive 6-Point Curve' },
+  { file:'network-netlimiter.png', title:'Network · Live Traffic, Google Ping, Speed Test & NetLimiter' },
+  { file:'network-radios.png', title:'Network · Wi-Fi, Bluetooth & All Connections Switchboard' },
+  { file:'power-sleep-awake.png', title:'Power · AC + Battery DC Sleep Timers & Stay-Awake Detector' },
+  { file:'cleaner.png', title:'Cleaner · Trim RAM, Deep Scan, Uninstaller & Startup Manager' },
+  { file:'settings.png', title:'Settings · Moving Neon RGB Edge, Viewport Scale & Ionity Portal' }
+];
+let dcIdx = 0;
+function renderDeskDots(){
+  const host = document.getElementById('dcDots');
+  if (!host) return;
+  host.innerHTML = deskSlides.map((s, idx) =>
+    `<button class="dc-dot ${idx===dcIdx?'active':''}" onclick="goDeskSlide(${idx})">${idx+1}. ${s.title.split('·')[0].trim()}</button>`
+  ).join('');
+}
+function goDeskSlide(i){
+  dcIdx = ((i % deskSlides.length) + deskSlides.length) % deskSlides.length;
+  const s = deskSlides[dcIdx];
+  const img = document.getElementById('realDeskImg');
+  if (img) img.src = `/screens/${s.file}?t=${Date.now()}`;
+  const cap = document.getElementById('dcCaption');
+  if (cap) cap.textContent = `${dcIdx + 1} / ${deskSlides.length} · ${s.title}`;
+  const cnt = document.getElementById('dcCounter');
+  if (cnt) cnt.textContent = `${dcIdx + 1} / ${deskSlides.length}`;
+  renderDeskDots();
+}
+function stepDeskSlide(d){ goDeskSlide(dcIdx + d); }
+function openLightbox(){
+  const s = deskSlides[dcIdx];
+  const m = document.getElementById('lightboxModal');
+  const img = document.getElementById('lightboxImg');
+  const cap = document.getElementById('lightboxCap');
+  if (img) img.src = `/screens/${s.file}?t=${Date.now()}`;
+  if (cap) cap.textContent = `${dcIdx + 1} / ${deskSlides.length} · ${s.title}`;
+  if (m) m.classList.add('open');
+}
+function closeLightbox(){ document.getElementById('lightboxModal')?.classList.remove('open'); }
+
+function filterDrawer(q){
+  const term = (q || '').trim().toLowerCase();
+  document.querySelectorAll('#drawerBtnList button').forEach(btn => {
+    btn.style.display = (!term || btn.textContent.toLowerCase().includes(term)) ? 'flex' : 'none';
+  });
+}
+
+function showToast(title, detail){
+  const host = document.getElementById('toastHost');
+  if (!host) return;
+  const d = document.createElement('div');
+  d.className = 'toast-pop';
+  d.innerHTML = `<div style="font-weight:900;color:#38BDF8;margin-bottom:2px">${esc(title)}</div><div style="color:#CFE2FA">${esc(detail)}</div>`;
+  host.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 220); }, 3400);
+}
+
+const tourSteps = [
+  { badge:'STEP 1 OF 4', title:'Welcome to FANZi v__APP_VERSION__ — Friendly Smart Carousel', body:'Use the 5-Slide "What Would You Like To Do?" Carousel on the Dashboard to make your PC quiet, boost gaming, test internet speed, scan disk space, or fix Windows in 1 click — explained in plain English.', act:() => { switchTab('dash'); goSmartSlide(0); } },
+  { badge:'STEP 2 OF 4', title:'All 27 Studios Docked Cleanly on the Left Side', body:'Click the Left-Side Custom-Icon Rail or the "Studios ▸" button next to the Tools tab row to slide out all 27 studios with instant search filtering — zero clutter above your tabs!', act:() => { document.getElementById('leftPulloutDrawer').style.display='flex'; } },
+  { badge:'STEP 3 OF 4', title:'12 Full-Power Folder Tabs (Zero Stubs)', body:'Switch across Fans, Sensors, RGB, Tasks, Network (NetLimiter + Wi-Fi/BT Switchboard), Power (AC+DC Sleep & Stay-Awake), Cleaner, Tools, Bench, Alerts, and Settings — all wired to live C# endpoints.', act:() => { document.getElementById('leftPulloutDrawer').style.display='none'; switchTab('network','traffic'); } },
+  { badge:'STEP 4 OF 4', title:'AEDi Assistant, Live Zoom & Moving Neon RGB Frame', body:'Use the right-hand AEDi Co-Pilot to search any tool, drag the top SCALE slider (80%–135%) to zoom live, and enjoy the slow-gliding Neon RGB perimeter border.', act:() => { switchTab('dash'); } }
+];
+let tourIdx = 0;
+function openTourModal(){ tourIdx = 0; syncTourModal(); document.getElementById('tourModal')?.classList.add('open'); }
+function closeTourModal(){ document.getElementById('tourModal')?.classList.remove('open'); }
+function stepTour(d){
+  if (tourIdx + d >= tourSteps.length) { closeTourModal(); showToast('Tour Complete','You are ready to explore FANZi v__APP_VERSION__!'); return; }
+  tourIdx = Math.max(0, tourIdx + d);
+  syncTourModal();
+}
+function syncTourModal(){
+  const s = tourSteps[tourIdx];
+  document.getElementById('tourBadge').textContent = s.badge;
+  document.getElementById('tourTitle').textContent = s.title;
+  document.getElementById('tourBody').textContent = s.body;
+  document.getElementById('tourNextBtn').textContent = tourIdx === tourSteps.length - 1 ? 'Finish Tour ✓' : 'Next Step →';
+  if (s.act) s.act();
+}
+document.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key === 'Escape') { closeLightbox(); closeTourModal(); document.getElementById('leftPulloutDrawer').style.display='none'; }
+  else if (e.key === 'ArrowRight' && document.getElementById('pane-dash')?.classList.contains('active')) stepSmartSlide(1);
+  else if (e.key === 'ArrowLeft' && document.getElementById('pane-dash')?.classList.contains('active')) stepSmartSlide(-1);
+});
+setTimeout(renderDeskDots, 50);
 
 async function fetchJson(url, method='GET', payload=null){
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
@@ -2548,6 +2945,38 @@ async function applyWinDpi(){
 loadStatus();
 setInterval(loadStatus, 5000);
 </script>
+
+<!-- TOAST NOTIFICATIONS, FULLSCREEN SCREENSHOT LIGHTBOX & INTERACTIVE TOUR MODAL -->
+<div class="toast-host" id="toastHost"></div>
+
+<div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+  <div class="card" style="max-width:1280px;width:95%;padding:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="font-size:12px;font-weight:800;color:#93C5FD" id="lightboxCap">Desktop Render Preview</div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="stepDeskSlide(-1); openLightbox()">◀ Prev</button>
+        <button class="btn ghost sm" onclick="stepDeskSlide(1); openLightbox()">Next ▶</button>
+        <button class="btn danger sm" onclick="closeLightbox()">✕ Close (Esc)</button>
+      </div>
+    </div>
+    <img id="lightboxImg" src="/screens/dashboard.png" alt="Full Desktop Render" style="width:100%;border-radius:10px;border:1px solid #234070;display:block"/>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tourModal" onclick="if(event.target===this) closeTourModal()">
+  <div class="card" style="max-width:520px;width:92%;padding:20px;border-color:#38BDF8">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="badge" id="tourBadge">STEP 1 OF 4</span>
+      <button class="btn ghost sm" onclick="closeTourModal()">Skip Tour</button>
+    </div>
+    <div style="font-size:17px;font-weight:900;color:#F0F6FF;margin-top:4px" id="tourTitle">Welcome to FANZi</div>
+    <div style="font-size:12.5px;color:#B8D2F0;line-height:1.55" id="tourBody">Interactive walkthrough</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <button class="btn ghost sm" onclick="stepTour(-1)">← Back</button>
+      <button class="btn sm" id="tourNextBtn" onclick="stepTour(1)">Next Step →</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
 """;
