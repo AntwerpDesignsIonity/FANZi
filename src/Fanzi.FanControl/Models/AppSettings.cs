@@ -201,8 +201,14 @@ public sealed class AppSettings
 
     // ── 5.0 Apex Edition ─────────────────────────────────────────────────────
 
-    /// <summary>5.0: Outer neon frame style ("NeonRGB", "Thermal", "Platinum", "Off").</summary>
-    public string NeonFrameStyle { get; set; } = "NeonRGB";
+    /// <summary>5.0 / 9.0: Outer border tracer style ("LightBlue", "NeonRGB", "CustomColor", "Thermal", "Platinum", "Off").</summary>
+    public string NeonFrameStyle { get; set; } = "LightBlue";
+
+    /// <summary>9.0: Custom RGB hex color for the running border line when NeonFrameStyle == "CustomColor" (e.g. "#38BDF8").</summary>
+    public string BorderCustomColorHex { get; set; } = "#38BDF8";
+
+    /// <summary>9.0: Automated RAM Guard — automatically trims process working sets when system RAM exceeds 80%.</summary>
+    public bool AutoRamTrimEnabled { get; set; } = true;
 
     /// <summary>5.0: Outer neon frame glow opacity (0.0 – 1.0).</summary>
     public double NeonFrameGlowIntensity { get; set; } = 0.68;

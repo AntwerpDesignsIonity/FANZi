@@ -884,19 +884,24 @@ body{
     var(--bg0);
   min-height:100vh; padding:8px; overflow-x:hidden;
 }
-/* Moving thin Neon RGB Edge Frame matching Desktop NeonRgbEdgeFrame */
+/* v9.0 Luminous Running Border Tracer: Light Blue (default), Full Neon RGB, or Custom RGB Choice */
 .win-shell{
-  position:relative; border-radius:10px; padding:2px;
+  --tracer-c1:#38BDF8; --tracer-c2:#E0F2FE; --tracer-rail:#153668;
+  position:relative; border-radius:11px; padding:2px;
+  background:conic-gradient(from var(--rgb-angle) at 50% 50%,
+    var(--tracer-rail) 0deg, var(--tracer-c1) 42deg, var(--tracer-c2) 56deg, var(--tracer-rail) 95deg,
+    var(--tracer-rail) 180deg, var(--tracer-c1) 222deg, var(--tracer-c2) 236deg, var(--tracer-rail) 275deg, var(--tracer-rail) 360deg);
+  animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
+  box-shadow:0 18px 52px rgba(0,0,0,.76);
+}
+.win-shell.mode-rgb{
   background:conic-gradient(from var(--rgb-angle) at 50% 50%,
     #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
-  animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
-  box-shadow:0 16px 48px rgba(0,0,0,.72);
 }
 .win-shell::before{
-  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:11px;
-  background:conic-gradient(from var(--rgb-angle) at 50% 50%,
-    #00f5ff 0deg, #3b82f6 72deg, #a855f7 144deg, #ff2e93 216deg, #00ffa3 288deg, #00f5ff 360deg);
-  filter:blur(9px); opacity:.42; pointer-events:none;
+  content:''; position:absolute; inset:-2px; z-index:-1; border-radius:12px;
+  background:inherit;
+  filter:blur(9px); opacity:.48; pointer-events:none;
   animation:rgbPerimeterSpin var(--rgb-duration) linear infinite;
 }
 .win-shell.paused, .win-shell.paused::before{animation-play-state:paused}
@@ -1268,12 +1273,67 @@ input[type=text], input[type=number], input[type=password], select{
         <button class="tb-btn green" onclick="switchTab('dash'); showToast('Live HUD Active','7-Tile Telemetry HUD &amp; Circular Gauges active.')">◈ HUD</button>
         <button class="tb-btn violet" onclick="openTourModal()">✦ Tour</button>
         <button class="tb-btn overlay" onclick="switchTab('settings')">▣ Overlay</button>
+        <button class="tb-btn" id="gearBtn" onclick="toggleGearPopup()" title="Quick Settings, Running Border Line &amp; About Ionity Global" style="display:inline-flex;align-items:center;gap:5px;border-color:#38BDF8;color:#E0F2FE"><img src="/assets/Icons/ionity-settings.png" style="width:14px;height:14px" alt=""/>⚙ Settings</button>
         <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7292B8;padding:0 4px">
           SCALE <input type="range" id="scaleSlider" min="80" max="135" step="5" value="100" style="width:52px;accent-color:#38BDF8" oninput="setViewportScale()"/>
           <b id="scaleLbl" style="color:#E8F0FF">100%</b>
         </span>
       </div>
     </header>
+
+    <!-- ═══ v9.0 FLOATING SETTINGS GEAR POPOVER (BORDER LINE CHOOSER · QUICK AUTOMATION · ABOUT) ═══ -->
+    <aside id="gearPopover" style="display:none;position:fixed;right:18px;top:62px;width:415px;z-index:260;background:linear-gradient(165deg,rgba(8,18,36,.98),rgba(5,11,22,.99));border:1.5px solid #38BDF8;border-radius:16px;padding:14px;flex-direction:column;gap:10px;box-shadow:0 18px 46px rgba(0,0,0,.85),0 0 24px rgba(56,189,248,.28)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="/assets/Icons/ionity-settings.png" style="width:18px;height:18px" alt=""/>
+          <span class="lbl-caps" style="color:#7DD3FC">QUICK SETTINGS · BORDER LINE · ABOUT v__APP_VERSION__</span>
+        </div>
+        <button class="btn ghost sm" onclick="toggleGearPopup()">✕</button>
+      </div>
+      <div class="card" style="background:rgba(7,15,30,.9);padding:10px 12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:11.5px;font-weight:800">Running Border Line</span>
+          <select id="gearBorderSelect" onchange="setBorderMode(this.value)" style="width:185px">
+            <option value="LightBlue">Ionity Light Blue Tracer</option>
+            <option value="NeonRGB">Full Spectrum Neon RGB</option>
+            <option value="CustomColor">Custom RGB Colour</option>
+            <option value="Off">Paused / Static</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn ghost sm" style="border-color:#38BDF8;color:#E0F2FE" onclick="setBorderMode('LightBlue')">Light Blue</button>
+          <button class="btn ghost sm" style="border-color:#A855F7;color:#F3E8FF" onclick="setBorderMode('NeonRGB')">Neon RGB</button>
+          <button class="btn ghost sm" style="border-color:#8B5CF6;color:#EDE9FE" onclick="setBorderCustom('#8B5CF6')">Violet</button>
+          <button class="btn ghost sm" style="border-color:#10B981;color:#D1FAE5" onclick="setBorderCustom('#10B981')">Emerald</button>
+          <button class="btn ghost sm" style="border-color:#F59E0B;color:#FEF3C7" onclick="setBorderCustom('#F59E0B')">Gold</button>
+          <input type="color" id="gearCustomColor" value="#38BDF8" onchange="setBorderCustom(this.value)" title="Pick any custom RGB border colour" style="width:30px;height:26px;border:none;background:none;cursor:pointer"/>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(7,15,30,.9);padding:10px 12px">
+        <div class="lbl-caps">SMART AUTOMATION MASTER SWITCHES</div>
+        <div class="grid2" style="gap:6px">
+          <label style="font-size:11px"><input type="checkbox" checked onchange="fanAct({action:'watchdog',armed:this.checked})"/> Safety Guard Armed</label>
+          <label style="font-size:11px"><input type="checkbox" checked onchange="rgbAct({globalSync:this.checked})"/> Global Board RGB</label>
+          <label style="font-size:11px"><input type="checkbox" checked onchange="fanAct({action:'auto-profiles',enabled:this.checked})"/> Per-App Auto-Profiles</label>
+          <label style="font-size:11px"><input type="checkbox" checked/> Auto RAM Guard</label>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(7,15,30,.9);padding:10px 12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="/assets/ionity-logo.png" style="width:24px;height:24px" alt=""/>
+          <div>
+            <div style="font-size:12px;font-weight:900;color:#F0F6FF">FANZi IO-nity v__APP_VERSION__ Flagship</div>
+            <div style="font-size:10px;color:#93C5FD">© 2018-2026 Ionity Global (Pty) Ltd · Centurion, South Africa</div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#8FB0D6">Proprietary Software · Not Open Source · www.ionity.co.za · ai@ionity.today</div>
+        <div class="row">
+          <a class="btn ghost sm" href="https://www.ionity.co.za" target="_blank" rel="noopener" style="text-decoration:none">ionity.co.za ↗</a>
+          <button class="btn ghost sm" onclick="richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut'); showToast('Local Vault','Saved profile preferences locally.')">Save Vault</button>
+          <button class="btn sm" style="margin-left:auto" onclick="toggleGearPopup(); switchTab('settings')">All Settings →</button>
+        </div>
+      </div>
+    </aside>
 
     <!-- ═══ v7.3 THREE-COLUMN CONTENT (48px Enlarged Studio Rail Inside Neon Frame | Main Content | AEDi) ═══ -->
     <div class="main-grid" id="mainGrid">
@@ -1413,6 +1473,28 @@ input[type=text], input[type=number], input[type=password], select{
 
           <div class="tab-host">
             <img class="tab-bg" id="activeBackdrop" src="/assets/Backdrops/backdrop-dashboard.png" alt=""/>
+
+            <!-- ═══ v9.0 ALL-12-TABS SMART AUTOMATION DROPDOWN + INTERACTIVE 3-SLIDE TAB CAROUSEL ═══ -->
+            <div class="card" id="v9TabEnhancerBar" style="position:relative;z-index:3;margin-bottom:10px;border-color:rgba(56,189,248,.42);padding:10px 13px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <div class="row" style="flex:1;min-width:260px">
+                  <span class="lbl-caps" style="color:#38BDF8" id="v9TabLabel">SMART AUTOMATION:</span>
+                  <select id="v9TabPresetSelect" onchange="runV9TabPreset(this.value)" style="flex:1;max-width:390px"></select>
+                </div>
+                <div class="row">
+                  <button class="btn ghost sm" onclick="stepV9TabSlide(-1)">◀</button>
+                  <span class="badge" id="v9TabSlideCnt">1 / 3</span>
+                  <button class="btn ghost sm" onclick="stepV9TabSlide(1)">▶</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(6,13,26,.82);border:1px solid #1B335B;border-radius:10px;padding:9px 12px;margin-top:4px">
+                <div>
+                  <div style="font-size:12px;font-weight:900;color:#F0F6FF" id="v9SlideTitle">Automated Intelligence &amp; Safety Guard Active</div>
+                  <div style="font-size:11px;color:#9AB8DC" id="v9SlideBody">Select a 1-click preset from the dropdown above or cycle slides with ◀ ▶.</div>
+                </div>
+                <button class="btn sm" id="v9SlideBtn" onclick="triggerV9SlideAction()">Run Now</button>
+              </div>
+            </div>
 
             <!-- ═══ TAB 0: DASHBOARD (EXACT v5.2.0) ═══ -->
             <section class="tab-pane active" id="pane-dash">
@@ -2243,7 +2325,9 @@ input[type=text], input[type=number], input[type=password], select{
                     <div class="lbl-caps">1. APPEARANCE, NEON RGB FRAME &amp; MOTION</div>
                     <div class="list-row"><span>Perimeter Frame Style</span>
                       <select id="setFrameStyle">
+                        <option value="LightBlue">Ionity Light Blue Tracer</option>
                         <option value="NeonRGB">Moving Neon RGB</option>
+                        <option value="CustomColor">Custom RGB Choice</option>
                         <option value="Thermal">Thermal State Only</option>
                         <option value="Platinum">Platinum Line</option>
                         <option value="Off">Off</option>
@@ -2444,7 +2528,175 @@ function switchTab(tab, sub){
   if (tab === 'power') { loadPowerOverview(); loadPowerAwake(); }
   if (tab === 'alerts') richApi('/api/alerts/logs','GET',null,'alertsOut');
   if (tab === 'settings') loadSettings();
+  syncV9TabEnhancer(tab);
 }
+
+/* ═══ v9.0 SETTINGS GEAR, RUNNING BORDER CHOOSER & ALL-12-TABS DROPDOWNS + CAROUSELS ═══ */
+function toggleGearPopup(){
+  const el = document.getElementById('gearPopover');
+  if (el) el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
+}
+function setBorderMode(mode){
+  const sh = document.getElementById('winShell');
+  if (!sh) return;
+  sh.classList.remove('paused','mode-rgb');
+  if (mode === 'Off'){ sh.classList.add('paused'); }
+  else if (mode === 'NeonRGB'){ sh.classList.add('mode-rgb'); }
+  else if (mode === 'LightBlue'){
+    sh.style.setProperty('--tracer-c1','#38BDF8');
+    sh.style.setProperty('--tracer-c2','#E0F2FE');
+    sh.style.setProperty('--tracer-rail','#153668');
+  }
+  const sel = document.getElementById('gearBorderSelect');
+  if (sel && sel.value !== mode && mode !== 'CustomColor') sel.value = mode;
+  fetchJson('/api/settings/save','POST',{frameStyle:mode}).catch(()=>{});
+  showToast('Border Line Updated', 'Running perimeter tracer set to ' + mode + '.');
+}
+function setBorderCustom(hex){
+  const sh = document.getElementById('winShell');
+  if (!sh) return;
+  sh.classList.remove('paused','mode-rgb');
+  sh.style.setProperty('--tracer-c1', hex);
+  sh.style.setProperty('--tracer-c2', '#FFFFFF');
+  sh.style.setProperty('--tracer-rail', hex + '44');
+  const sel = document.getElementById('gearBorderSelect');
+  if (sel) sel.value = 'CustomColor';
+  fetchJson('/api/settings/save','POST',{frameStyle:'CustomColor'}).catch(()=>{});
+  showToast('Custom Border Colour', 'Running perimeter tracer set to ' + hex + '.');
+}
+
+const v9TabDeck = {
+  dash: { label:'DASHBOARD AUTO:', presets:['⚡ Smart Balanced + Safety Guard','🔇 Whisper Silent Studio (-15°C)','🎮 AAA Gaming Max FPS','🎬 Creator VRM Rapid Cool','🌿 Ultra Eco Saver'], slides:[
+    { t:'Slide 1 · One-Click Automated Scenarios', b:'Pick any scenario in the dropdown above to coordinate Fan Curves, VRM Cooling, Power Plan & RGB together.', btn:'Auto-Tune PC', act:()=>quickMsg('AEDi Auto-Tune optimized CPU, VRM & RAM.') },
+    { t:'Slide 2 · Luminous Running Border Line', b:'Switch between Signature Ionity Light Blue, Full Neon RGB, or any custom colour via the top-right ⚙ Settings Gear.', btn:'Open ⚙ Gear', act:()=>toggleGearPopup() },
+    { t:'Slide 3 · All 27 Custom-Icon Studios', b:'Use the enlarged Left-Side Icon Rail to open Format Master, Folder-Tree, USB Debug, BIOS, Safe Vault & more.', btn:'Open Studios ▸', act:()=>document.getElementById('leftPulloutDrawer').style.display='flex' }
+  ]},
+  fans: { label:'COOLING AUTO:', presets:['🛡 Dual-Sensor CPU + Motherboard VRM','❄ Quiet Cool (-15°C Turbo Off)','⚙ Gaming 75% Early Ramp','🔥 Heavy Render 90% Soak','🚨 100% Emergency Max Blast'], slides:[
+    { t:'Slide 1 · Dual-Sensor CPU + Motherboard VRM Link', b:'Automatically scales board headers from the hotter of CPU Package and Super I/O VRM/Chipset temperatures.', btn:'Unlock & Sync', act:()=>fanAct({action:'unlock-all'}) },
+    { t:'Slide 2 · Multi-Layer Hardware Safety Guard', b:'Enforces 25% min spin floor, protects AIO pumps (>=75%), and blasts 100% if VRM > 82°C or CPU > 95°C.', btn:'Cool Now', act:()=>fanAct({action:'cool-now'}) },
+    { t:'Slide 3 · Silicon Quiet Cool (-15°C on Any Board)', b:'Disables unnecessary voltage spikes to drop CPU & VRM temperatures by 10–18°C even on OEM-locked boards.', btn:'Quiet Cool', act:()=>fanAct({action:'boost-mode',mode:'QuietCool'}) }
+  ]},
+  sensors: { label:'SENSOR WATCH:', presets:['📡 Watch All Hardware Sensors (1s)','🧠 CPU Per-Core Heatmap','🔌 Motherboard VRM & Chipset','🎮 GPU Hot Spot & Power','💾 Refresh All Readings'], slides:[
+    { t:'Slide 1 · Live Per-Core & VRM Thermal Heatmap', b:'Color-coded tiles highlight hot CPU cores, GPU junctions, and Super I/O motherboard thermal zones.', btn:'Refresh Heatmap', act:()=>loadSensors() },
+    { t:'Slide 2 · Storage NVMe & Drive Temperatures', b:'Monitors mounted SSD/NVMe capacities and operating temperatures in real time.', btn:'Scan Drives', act:()=>loadSensors() },
+    { t:'Slide 3 · Full PC Hardware Spec Sheet', b:'Generate a plain-English hardware & sensor readout in Tools → Support Readout.', btn:'Open Specs', act:()=>switchTab('tools','support') }
+  ]},
+  rgb: { label:'GLOBAL RGB AUTO:', presets:['⚡ Unlock & Sync Any Board + Win11','💎 Signature Ionity Light Blue','🟣 Cyber Violet Nebula','🌡 Thermal Reactive Heatmap','🌈 Rainbow Wave'], slides:[
+    { t:'Slide 1 · Universal Any-Board SMBus + LampArray', b:'Unlocks Gigabyte GCC, ASUS Aura, MSI Mystic Light & ASRock SMBus detectors + syncs Windows 11 Dynamic Lighting.', btn:'⚡ Unlock Board', act:()=>rgbAct({action:'global-takeover',globalSync:true}) },
+    { t:'Slide 2 · Sync Border Line with Hardware RGB', b:'Match FANZi’s running perimeter border line with your motherboard, RAM, and GPU colour.', btn:'Sync Light Blue', act:()=>{ rgbAct({scene:'IONITY Cyan',color:'#38BDF8'}); setBorderMode('LightBlue'); } },
+    { t:'Slide 3 · Thermal Reactive Lighting', b:'Automatically shifts lighting from cool cyan to amber/red as CPU or GPU load climbs.', btn:'Thermal Mode', act:()=>rgbAct({scene:'Thermal Reactive',color:'#22C55E'}) }
+  ]},
+  tasks: { label:'PROCESS AUTO:', presets:['📊 Show All Live Processes','🧠 Top RAM Consumers','🧹 Trim Working Sets Now','🌙 Inspect Stay-Awake Apps'], slides:[
+    { t:'Slide 1 · Live Process Memory & Thread Inspector', b:'Inspect running apps sorted by RAM footprint, boost priority to High, or terminate hung tasks.', btn:'Refresh Tasks', act:()=>loadTasks() },
+    { t:'Slide 2 · Instant Working-Set RAM Compactor', b:'Reclaim hundreds of MB of standby & working-set memory without closing your open work.', btn:'Trim RAM', act:()=>richApi('/api/cleaner/action','POST',{action:'trim-ram'},'tasksStatus') },
+    { t:'Slide 3 · Find Apps Preventing Sleep', b:'Jump directly to the Stay-Awake powercfg detector to see which processes block sleep.', btn:'Stay-Awake →', act:()=>{ switchTab('power'); loadPowerAwake(); } }
+  ]},
+  network: { label:'NETWORK AUTO:', presets:['📡 Traffic & NetLimiter QoS','⚡ Run Google Ping (8.8.8.8)','🛡 Network Advisor & DNS','📶 Wi-Fi & Bluetooth Switchboard','🔬 Wi-Fi dBm & Wireshark .PCAP'], slides:[
+    { t:'Slide 1 · Live NIC Throughput & Google Ping', b:'Measure real-time KB/s throughput, 8.8.8.8 latency, jitter, and packet loss.', btn:'Ping Google', act:()=>runGooglePing() },
+    { t:'Slide 2 · Per-App Bandwidth Cap & Firewall', b:'Throttle heavy background downloads in kbps/Mbps or block outbound access per .exe.', btn:'NetLimiter', act:()=>switchNetSub('traffic') },
+    { t:'Slide 3 · Radio Switchboard & Wireshark .PCAP', b:'Toggle Wi-Fi/Bluetooth adapters or export live packet captures for Wireshark.', btn:'Radios', act:()=>{ switchNetSub('radios'); loadRadios(); } }
+  ]},
+  power: { label:'POWER AUTO:', presets:['⚖ Balanced Smart Eco','🌿 Ultra Eco (70% CPU Cap)','🚀 High Performance Gaming','⚡ Ultimate Workstation','🔍 Detect Sleep Blockers'], slides:[
+    { t:'Slide 1 · Silicon Power Cap & Eco Presets', b:'Switch Windows power plans and cap peak CPU wattage to lower heat & fan noise.', btn:'Balanced Eco', act:()=>powerPreset('Balanced') },
+    { t:'Slide 2 · AC & Battery Sleep / Hibernate Matrix', b:'Configure separate plugged-in (AC) and battery (DC) timeouts or start a sleep countdown.', btn:'Apply Timers', act:()=>applyTimers() },
+    { t:'Slide 3 · Stay-Awake Blocker Override', b:'Detect drivers or media streams holding wake locks and override them cleanly.', btn:'Detect Blockers', act:()=>loadPowerAwake() }
+  ]},
+  cleaner: { label:'CLEANER AUTO:', presets:['⚡ Express Trim RAM + Flush DNS','🔍 Deep Scan Temp & Browsers','🧹 Smart Junk & Duplicates','🚀 Audit Startup Entries'], slides:[
+    { t:'Slide 1 · Express Zero-Risk Memory & DNS Tune', b:'Trims RAM working sets and flushes stale DNS cache entries in under a second.', btn:'Express Tune', act:()=>richApi('/api/cleaner/action','POST',{action:'trim-ram'},'cleanerQuickOut') },
+    { t:'Slide 2 · Deep Cache & Temp Inspector', b:'Calculates reclaimable MB across User Temp, Windows Temp, Edge, and Chrome caches.', btn:'Scan System', act:()=>richApi('/api/cleaner/scan','GET',null,'cleanerDeepOut') },
+    { t:'Slide 3 · Uninstaller & Startup Manager', b:'Review installed Windows software and HKCU/HKLM startup entries side-by-side.', btn:'Scan Startup', act:()=>richApi('/api/cleaner/startup','GET',null,'cleanerStartOut') }
+  ]},
+  tools: { label:'STUDIO JUMP:', presets:['📋 Clipboard & Live Viewer','🖥 Resolution & DPI Scale','💾 Format Master (USB / ISO)','🌳 Folder-Tree (TreeSize)','🗜 7-Zip Archive Studio','🩺 OS Diagnostics','⚙ BIOS & UEFI','🔌 USB Port Debug','🛡 Antivirus & Safe Vault'], slides:[
+    { t:'Slide 1 · Storage, Format Master & 7-Zip', b:'Format USB drives safely, map largest folders with Folder-Tree, or batch-zip archives.', btn:'Folder-Tree', act:()=>switchToolSub('tree') },
+    { t:'Slide 2 · OS Diagnostics, BIOS & USB Debug', b:'Check Windows health, read motherboard BIOS/UEFI info, or enumerate USB ports.', btn:'Read BIOS', act:()=>switchToolSub('bios') },
+    { t:'Slide 3 · Phone Shizuku, Safe Vault & Antivirus', b:'Inspect Android battery over ADB, lock files in AES-256 Vault, or scan for threats.', btn:'Antivirus', act:()=>switchToolSub('av') }
+  ]},
+  bench: { label:'BENCH AUTO:', presets:['▶ Run All-Core Compute & Thermal Bench','💾 Run 16 MB SSD Read/Write Bench'], slides:[
+    { t:'Slide 1 · Multi-Core Compute & Thermal Benchmark', b:'Stresses all logical CPU threads and calculates your live IO-nity multi-core & single-core score.', btn:'Run CPU Bench', act:()=>richApi('/api/bench/run','POST',{},'benchOut') },
+    { t:'Slide 2 · Sequential NVMe / SSD Speed Test', b:'Measures real uncached Read & Write MB/s throughput in Tools → Drive Bench.', btn:'Drive Bench →', act:()=>switchTab('tools','secbench') },
+    { t:'Slide 3 · Compare Cooling Curves', b:'Switch between Silent and Performance fan curves and re-run to verify thermal improvement.', btn:'Open Fans →', act:()=>switchTab('fans') }
+  ]},
+  alerts: { label:'ALERTS AUTO:', presets:['↻ Refresh KB-Capped Telemetry Logs','🛡 Verify Safety Guard Status'], slides:[
+    { t:'Slide 1 · Local 512 KB Ring-Buffer Telemetry', b:'Stores compact thermal & watchdog events locally under %APPDATA%\\FANZI — zero forced cloud upload.', btn:'Refresh Logs', act:()=>richApi('/api/alerts/logs','GET',null,'alertsOut') },
+    { t:'Slide 2 · Multi-Layer Safety Watchdog Log', b:'Records every thermal spike, pump-guard check, and automatic fan override.', btn:'Check Fans →', act:()=>switchTab('fans') },
+    { t:'Slide 3 · Optional Opt-In Cloud Sync', b:'Configure strictly optional preferences backup in Settings.', btn:'Settings →', act:()=>switchTab('settings') }
+  ]},
+  settings: { label:'SETTINGS PRESET:', presets:['💎 Ionity Light-Blue Border + Safety Guard','🌈 Full Neon RGB Border','💾 Save All Settings to settings.json','🔒 Backup Local Profile Vault'], slides:[
+    { t:'Slide 1 · Direct %APPDATA%\\FANZI\\settings.json Sync', b:'Every toggle on this page reads and writes your real FANZi desktop configuration — zero watered-down stubs.', btn:'Save Settings', act:()=>saveAllSettings() },
+    { t:'Slide 2 · Running Border Line Customizer', b:'Choose Light Blue Tracer, Full Neon RGB, or any custom colour from the ⚙ Gear menu.', btn:'Open ⚙ Gear', act:()=>toggleGearPopup() },
+    { t:'Slide 3 · Ionity Global (Pty) Ltd Ecosystem', b:'Proprietary Native-AI software engineered in Centurion, South Africa (www.ionity.co.za).', btn:'Save Vault', act:()=>richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut') }
+  ]}
+};
+let curV9Tab = 'dash', curV9Slide = 0;
+function syncV9TabEnhancer(tab){
+  curV9Tab = v9TabDeck[tab] ? tab : 'dash';
+  curV9Slide = 0;
+  const cfg = v9TabDeck[curV9Tab];
+  document.getElementById('v9TabLabel').textContent = cfg.label;
+  const sel = document.getElementById('v9TabPresetSelect');
+  if (sel) sel.innerHTML = cfg.presets.map((p, i) => `<option value="${i}">${esc(p)}</option>`).join('');
+  renderV9TabSlide();
+}
+function renderV9TabSlide(){
+  const cfg = v9TabDeck[curV9Tab];
+  const s = cfg.slides[curV9Slide];
+  document.getElementById('v9TabSlideCnt').textContent = `${curV9Slide + 1} / ${cfg.slides.length}`;
+  document.getElementById('v9SlideTitle').textContent = s.t;
+  document.getElementById('v9SlideBody').textContent = s.b;
+  document.getElementById('v9SlideBtn').textContent = s.btn;
+}
+function stepV9TabSlide(d){
+  const len = v9TabDeck[curV9Tab].slides.length;
+  curV9Slide = ((curV9Slide + d) % len + len) % len;
+  renderV9TabSlide();
+}
+function triggerV9SlideAction(){
+  const s = v9TabDeck[curV9Tab].slides[curV9Slide];
+  if (s && s.act) s.act();
+}
+function runV9TabPreset(idxStr){
+  const idx = parseInt(idxStr) || 0;
+  if (curV9Tab === 'dash'){
+    const map = ['Balanced','Silent','Gaming','Performance','Silent'];
+    setProfile(document.querySelectorAll('.prof-pill')[Math.min(idx,3)], map[idx] || 'Balanced');
+  } else if (curV9Tab === 'fans'){
+    if (idx === 0) fanAct({action:'unlock-all'});
+    else if (idx === 1) fanAct({action:'boost-mode',mode:'QuietCool'});
+    else if (idx === 2) fanAct({action:'duty',cpuPct:75,sysPct:72});
+    else if (idx === 3) fanAct({action:'duty',cpuPct:90,sysPct:88});
+    else if (idx === 4) fanAct({action:'max-blast'});
+  } else if (curV9Tab === 'rgb'){
+    if (idx === 0) rgbAct({action:'global-takeover',globalSync:true});
+    else if (idx === 1) rgbAct({scene:'IONITY Cyan',color:'#38BDF8'});
+    else if (idx === 2) rgbAct({scene:'Violet Nebula',color:'#8B5CF6'});
+    else if (idx === 3) rgbAct({scene:'Thermal Reactive',color:'#22C55E'});
+    else if (idx === 4) rgbAct({scene:'Rainbow Wave',color:'#06B6D4'});
+  } else if (curV9Tab === 'network'){
+    const subs = ['traffic','traffic','advisor','radios','pcap'];
+    switchNetSub(subs[idx] || 'traffic');
+    if (idx === 1) runGooglePing();
+  } else if (curV9Tab === 'power'){
+    const p = ['Balanced','UltraEco','HighPerf','Ultimate'];
+    if (idx < 4) powerPreset(p[idx]); else loadPowerAwake();
+  } else if (curV9Tab === 'cleaner'){
+    if (idx === 0) richApi('/api/cleaner/action','POST',{action:'trim-ram'},'cleanerQuickOut');
+    else if (idx === 1) richApi('/api/cleaner/scan','GET',null,'cleanerDeepOut');
+    else if (idx === 2) richApi('/api/vault/cleanup-scan','POST',{root:''},'cleanerDeepOut');
+    else richApi('/api/cleaner/startup','GET',null,'cleanerStartOut');
+  } else if (curV9Tab === 'tools'){
+    const tmap = ['clip','display','format','tree','zip','diag','bios','usb','av'];
+    switchToolSub(tmap[idx] || 'clip');
+  } else if (curV9Tab === 'bench'){
+    if (idx === 0) richApi('/api/bench/run','POST',{},'benchOut');
+    else switchTab('tools','secbench');
+  } else if (curV9Tab === 'settings'){
+    if (idx === 0) setBorderMode('LightBlue');
+    else if (idx === 1) setBorderMode('NeonRGB');
+    else if (idx === 2) saveAllSettings();
+    else richApi('/api/settings/save','POST',{action:'save-vault'},'settingsOut');
+  }
+}
+setTimeout(() => syncV9TabEnhancer('dash'), 60);
 async function loadSettings(){
   try {
     const d = await fetchJson('/api/settings/state');

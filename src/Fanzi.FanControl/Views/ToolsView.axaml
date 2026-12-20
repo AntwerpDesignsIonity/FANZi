@@ -86,13 +86,46 @@
                                 Command="{Binding RunActionCommand}" CommandParameter="{Binding RepairActions[0]}"
                                 ToolTip.Tip="Create a System Restore point before changing anything"/>
                     </Grid>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                         <TextBlock Grid.Column="0" Text="SECTION" Classes="label-caps" FontSize="9.5" VerticalAlignment="Center"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding ToolsSectionDropdownOptions}"
                                   SelectedIndex="{Binding ToolsSectionIndex, Mode=TwoWay}"
                                   HorizontalAlignment="Stretch" FontSize="11" Padding="9,4" VerticalAlignment="Center"
                                   ToolTip.Tip="Dropdown jump to any Tools section"/>
+                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevToolsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding ToolsCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="4" Content="▶" Command="{Binding NextToolsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
                     </Grid>
+                    <!-- v9.0 4-Slide Featured Studios Carousel -->
+                    <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="10" Padding="11,8">
+                        <Carousel SelectedIndex="{Binding ToolsCarouselIndex}">
+                            <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel><TextBlock Text="01 · Storage, Format Master &amp; 7-Zip" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="USB/ISO formatting, TreeSize Folder-Tree &amp; multi-archive 7-Zip studio." FontSize="10" Foreground="#88A8CC"/></StackPanel>
+                                <Button Grid.Column="1" Content="Format" Command="{Binding SelectToolsSectionCommand}" CommandParameter="4" Classes="primary" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="Tree" Command="{Binding SelectToolsSectionCommand}" CommandParameter="2" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="7-Zip" Command="{Binding SelectToolsSectionCommand}" CommandParameter="3" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel><TextBlock Text="02 · OS Diagnostics, Support &amp; BSOD" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Auto-fix Windows errors, export Support Pack (.zip) &amp; analyze crash minidumps." FontSize="10" Foreground="#88A8CC"/></StackPanel>
+                                <Button Grid.Column="1" Content="OS Diag" Command="{Binding SelectToolsSectionCommand}" CommandParameter="1" Classes="primary" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="Support" Command="{Binding SelectToolsSectionCommand}" CommandParameter="9" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="BSOD" Command="{Binding SelectToolsSectionCommand}" CommandParameter="10" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel><TextBlock Text="03 · BIOS/TPM, USB Debug &amp; Safe Mode" FontSize="11.5" FontWeight="Bold" Foreground="#FCD34D"/><TextBlock Text="Inspect UEFI/TPM 2.0, reset Code 43 USB ports &amp; configure Safe Mode boot." FontSize="10" Foreground="#88A8CC"/></StackPanel>
+                                <Button Grid.Column="1" Content="BIOS" Command="{Binding SelectToolsSectionCommand}" CommandParameter="6" Classes="primary" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="USB" Command="{Binding SelectToolsSectionCommand}" CommandParameter="7" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="Safe Mode" Command="{Binding SelectToolsSectionCommand}" CommandParameter="8" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <StackPanel><TextBlock Text="04 · Clipboard, Display &amp; Mobile/AV" FontSize="11.5" FontWeight="Bold" Foreground="#C4B5FD"/><TextBlock Text="Live Clipboard Viewer, Resolution/DPI switcher, Phone Shizuku, Safe Vault &amp; AV." FontSize="10" Foreground="#88A8CC"/></StackPanel>
+                                <Button Grid.Column="1" Content="Clipboard" Command="{Binding SelectToolsSectionCommand}" CommandParameter="13" Classes="primary" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Content="Display" Command="{Binding SelectToolsSectionCommand}" CommandParameter="14" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                                <Button Grid.Column="3" Content="Omni Hub" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Carousel>
+                    </Border>
                 </StackPanel>
 
                 <Border Classes="tile" Background="#1C0D00" BorderBrush="#B45309" IsVisible="{Binding ShowAdminWarning}">

@@ -41,19 +41,68 @@ public partial class MainWindowViewModel
     // 1. NEON RGB FRAME STYLE & GLOW CONTROLS + EMERGENCY OVERRIDE
     // ══════════════════════════════════════════════════════════════════════════
 
-    public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "NeonRGB", "Thermal", "Platinum", "Off" };
+    public IReadOnlyList<string> NeonFrameStyles { get; } = new[] { "LightBlue", "NeonRGB", "CustomColor", "Thermal", "Platinum", "Off" };
 
-    [ObservableProperty] private string _neonFrameStyle = "NeonRGB";
-    [ObservableProperty] private double _neonFrameGlowIntensity = 0.72;
-    [ObservableProperty] private double _neonFrameSpeed = 0.09;
+    [ObservableProperty] private string _neonFrameStyle = "LightBlue";
+    [ObservableProperty] private string _borderCustomColorHex = "#38BDF8";
+    [ObservableProperty] private bool _showSettingsGearPopup;
+    [ObservableProperty] private bool _autoRamTrimEnabled = true;
+    [ObservableProperty] private double _neonFrameGlowIntensity = 0.78;
+    [ObservableProperty] private double _neonFrameSpeed = 0.11;
     [ObservableProperty] private bool _isThermalEmergencyActive;
     [ObservableProperty] private string _thermalEmergencyBannerText = "";
 
-    public bool ShowNeonRgbFrame => NeonFrameStyle == "NeonRGB" && !IsThermalEmergencyActive;
+    public bool ShowNeonRgbFrame => NeonFrameStyle is "LightBlue" or "NeonRGB" or "CustomColor" && !IsThermalEmergencyActive;
     public bool ShowPlatinumFrame => NeonFrameStyle == "Platinum" && !IsThermalEmergencyActive;
     public double EffectiveNeonGlowOpacity => Math.Clamp(NeonFrameGlowIntensity, 0.0, 1.0);
     public string NeonGlowIntensityText => $"{Math.Round(NeonFrameGlowIntensity * 100):F0}%";
     public string NeonFrameSpeedText => $"{NeonFrameSpeed:0.00}x";
+
+    partial void OnBorderCustomColorHexChanged(string value)
+    {
+        if (_suppressProfileSync || string.IsNullOrWhiteSpace(value)) return;
+        _appSettings.BorderCustomColorHex = value;
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnAutoRamTrimEnabledChanged(bool value)
+    {
+        if (_suppressProfileSync) return;
+        _appSettings.AutoRamTrimEnabled = value;
+        _ = SaveSettingsAsync();
+    }
+
+    [RelayCommand]
+    private void ToggleSettingsGear() => ShowSettingsGearPopup = !ShowSettingsGearPopup;
+
+    [RelayCommand]
+    private void OpenFullSettingsFromGear()
+    {
+        ShowSettingsGearPopup = false;
+        SelectedTabIndex = 11;
+    }
+
+    [RelayCommand]
+    private void ApplyBorderColorPreset(string? preset)
+    {
+        if (string.IsNullOrWhiteSpace(preset)) return;
+        if (string.Equals(preset, "LightBlue", StringComparison.OrdinalIgnoreCase))
+        {
+            NeonFrameStyle = "LightBlue";
+            BorderCustomColorHex = "#38BDF8";
+            return;
+        }
+        if (string.Equals(preset, "NeonRGB", StringComparison.OrdinalIgnoreCase))
+        {
+            NeonFrameStyle = "NeonRGB";
+            return;
+        }
+        if (preset.StartsWith("#", StringComparison.Ordinal))
+        {
+            BorderCustomColorHex = preset;
+            NeonFrameStyle = "CustomColor";
+        }
+    }
 
     partial void OnNeonFrameSpeedChanged(double value) => OnPropertyChanged(nameof(NeonFrameSpeedText));
 
@@ -596,8 +645,10 @@ public partial class MainWindowViewModel
         _suppressProfileSync = true;
         try
         {
-            NeonFrameStyle = string.IsNullOrWhiteSpace(loaded.NeonFrameStyle) ? "NeonRGB" : loaded.NeonFrameStyle;
-            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity < 0.55 ? 0.72 : loaded.NeonFrameGlowIntensity, 0.0, 1.0);
+            NeonFrameStyle = string.IsNullOrWhiteSpace(loaded.NeonFrameStyle) ? "LightBlue" : loaded.NeonFrameStyle;
+            BorderCustomColorHex = string.IsNullOrWhiteSpace(loaded.BorderCustomColorHex) ? "#38BDF8" : loaded.BorderCustomColorHex;
+            AutoRamTrimEnabled = loaded.AutoRamTrimEnabled;
+            NeonFrameGlowIntensity = Math.Clamp(loaded.NeonFrameGlowIntensity < 0.55 ? 0.78 : loaded.NeonFrameGlowIntensity, 0.0, 1.0);
             OverlayGamingHudMode = loaded.OverlayGamingHudMode;
             AutoProfilesEnabled = loaded.AutoProfilesEnabled;
             ThermalWatchdogEnabled = loaded.ThermalWatchdogEnabled;
@@ -617,7 +668,11 @@ public partial class MainWindowViewModel
             };
             RgbControl.OnGlobalNeonColorSync = hex =>
             {
-                if (NeonFrameStyle == "Off") NeonFrameStyle = "NeonRGB";
+                if (!string.IsNullOrWhiteSpace(hex))
+                {
+                    BorderCustomColorHex = hex;
+                    if (NeonFrameStyle == "Off") NeonFrameStyle = "CustomColor";
+                }
             };
         }
         finally { _suppressProfileSync = false; }

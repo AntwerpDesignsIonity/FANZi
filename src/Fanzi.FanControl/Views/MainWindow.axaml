@@ -138,6 +138,12 @@
                             <TextBlock Text="Overlay" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <!-- v9.0: Quick Settings Gear & About Popover Trigger -->
+                    <Button x:Name="SettingsGearButton" Command="{Binding ToggleSettingsGearCommand}" Classes="win-ctrl" Padding="8,4"
+                            ToolTip.Tip="Quick Settings, Running Border Line Chooser &amp; About Ionity Global"
+                            AutomationProperties.Name="Quick Settings and About">
+                        <Image Source="/Assets/Icons/ionity-settings.png" Width="15" Height="15" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Button>
                     <!-- Window Controls -->
                     <Button x:Name="HelpButton" Content="?" Command="{Binding ToggleHelpCommand}" Classes="win-ctrl" FontSize="13" FontWeight="Black"
                             ToolTip.Tip="Help &amp; keyboard shortcuts (F1)" AutomationProperties.Name="Help and keyboard shortcuts"/>
@@ -697,6 +703,16 @@
                                                     <TextBlock Text="All 27 Studios ▸" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
+                                        </Grid>
+
+                                        <!-- v9.0 Master Automation Scenario Dropdown + Running Border Line Quick Selector -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto,160" ColumnSpacing="8">
+                                            <TextBlock Grid.Column="0" Text="AUTO SCENARIO:" FontSize="10" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding DashboardAutomationPresets}" SelectedIndex="{Binding SelectedDashboardPresetIndex, Mode=TwoWay}"
+                                                      HorizontalAlignment="Stretch" FontSize="11" Padding="10,4"/>
+                                            <TextBlock Grid.Column="2" Text="BORDER LINE:" FontSize="10" FontWeight="Black" Foreground="#93C5FD" VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Column="3" ItemsSource="{Binding NeonFrameStyles}" SelectedItem="{Binding NeonFrameStyle, Mode=TwoWay}"
+                                                      HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
                                         </Grid>
 
                                         <!-- Slide Category Pills -->
@@ -1479,6 +1495,34 @@
                                             </StackPanel>
                                         </Grid>
                                         <TextBlock Text="{Binding BoardCoolingActionStatus}" FontSize="11" Foreground="#38BDF8" TextWrapping="Wrap"/>
+
+                                        <!-- v9.0 Cooling Automation Dropdown + 3-Slide Cooling & Safety Carousel -->
+                                        <Border Background="#071120" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="10" Padding="12,9">
+                                            <StackPanel Spacing="8">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Grid.Column="0" Text="AUTO COOLING:" FontSize="10" FontWeight="Black" Foreground="#34D399" VerticalAlignment="Center"/>
+                                                    <ComboBox Grid.Column="1" ItemsSource="{Binding FansAutomationPresets}" SelectedIndex="{Binding SelectedFansPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                                                    <Button Grid.Column="2" Content="◀" Command="{Binding PrevFansCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                    <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding FansCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                                                    <Button Grid.Column="4" Content="▶" Command="{Binding NextFansCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                </Grid>
+                                                <Carousel SelectedIndex="{Binding FansCarouselIndex}">
+                                                    <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                        <StackPanel><TextBlock Text="Slide 1 · Dual-Sensor CPU + Motherboard VRM Link" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Automatically scales motherboard &amp; case headers using the hotter of CPU Package and Super I/O VRM/Chipset zones." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                        <Button Grid.Column="1" Content="Apply Dual-Sensor" Command="{Binding ApplyCpuAndBoardCoolingCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                        <StackPanel><TextBlock Text="Slide 2 · Multi-Layer Hardware Safety Guard" FontSize="12" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Prevents 0 RPM fan stalls (25% floor), guards AIO pumps (&gt;=75%), and blasts 100% airflow if VRM &gt; 82 °C or CPU &gt; 95 °C." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                        <Button Grid.Column="1" Content="Rapid Cool Now" Command="{Binding CoolCpuAndBoardNowCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                        <StackPanel><TextBlock Text="Slide 3 · 1-Click Acoustic Curve Calibrator" FontSize="12" FontWeight="Bold" Foreground="#7DD3FC"/><TextBlock Text="Sweeps PWM duty from 20% to 100% to map your exact fan RPM curve for whisper-quiet desktop operation." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                        <Button Grid.Column="1" Content="Calibrate Curve" Command="{Binding RunAcousticFanCalibrationCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Carousel>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
@@ -1748,6 +1792,35 @@
                                 </Grid>
                             </Border>
 
+                            <!-- v9.0 Sensor Watch Dropdown + 3-Slide Live Telemetry Carousel -->
+                            <Border Classes="card" Padding="16,12">
+                                <StackPanel Spacing="9">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                        <Image Grid.Column="0" Source="/Assets/Icons/ionity-sensors.png" Width="18" Height="18" VerticalAlignment="Center"/>
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding SensorWatchPresets}" SelectedIndex="{Binding SelectedSensorWatchIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="10,4"/>
+                                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevSensorsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding SensorsCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                                        <Button Grid.Column="4" Content="▶" Command="{Binding NextSensorsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                    </Grid>
+                                    <Carousel SelectedIndex="{Binding SensorsCarouselIndex}">
+                                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                                            <Border Classes="tile" Padding="10,8"><StackPanel><TextBlock Text="CPU PACKAGE" Classes="label-caps" FontSize="9.5"/><TextBlock Text="{Binding CpuPackageTemperature}" FontSize="16" FontWeight="Black" Foreground="#38BDF8"/></StackPanel></Border>
+                                            <Border Grid.Column="1" Classes="tile" Padding="10,8"><StackPanel><TextBlock Text="BOARD / VRM PEAK" Classes="label-caps" FontSize="9.5"/><TextBlock Text="{Binding MotherboardMaxTempText}" FontSize="16" FontWeight="Black" Foreground="#34D399"/></StackPanel></Border>
+                                            <Border Grid.Column="2" Classes="tile" Padding="10,8"><StackPanel><TextBlock Text="GPU CORE" Classes="label-caps" FontSize="9.5"/><TextBlock Text="{Binding GpuCoreTemperature}" FontSize="16" FontWeight="Black" Foreground="#A78BFA"/></StackPanel></Border>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel><TextBlock Text="Automated Anomaly &amp; Thermal Headroom Monitor" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="{Binding HealthSummary}" FontSize="11" Foreground="#88A8CC"/></StackPanel>
+                                            <Button Grid.Column="1" Content="Analyze Sensors" Command="{Binding AediAnalyzeSystemCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel><TextBlock Text="1-Click Full Hardware Sensor Report" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Save a complete timestamped snapshot of CPU, GPU, Super I/O, NVMe &amp; fan readings." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                                            <Button Grid.Column="1" Content="Export Report" Command="{Binding ExportHardwareReportCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Carousel>
+                                </StackPanel>
+                            </Border>
+
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                                 <Border Grid.Column="0" Classes="card" Padding="16">
                                     <Grid RowDefinitions="Auto,*" RowSpacing="10">
@@ -1869,6 +1942,35 @@
                             <Image Source="/Assets/Backdrops/backdrop-alerts.png" Stretch="UniformToFill" Opacity="0.56" IsHitTestVisible="False"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14" Margin="0,12,12,12">
+
+                                <!-- v9.0 Alerts & Telemetry Automation Dropdown + 3-Slide Watchdog Carousel -->
+                                <Border Classes="card" Padding="16,12">
+                                    <StackPanel Spacing="9">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                            <Image Grid.Column="0" Source="/Assets/Icons/ionity-alerts.png" Width="18" Height="18" VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding AlertsAutomationPresets}" SelectedIndex="{Binding SelectedAlertsPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="10,4"/>
+                                            <Button Grid.Column="2" Content="◀" Command="{Binding PrevAlertsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                            <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding AlertsCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                                            <Button Grid.Column="4" Content="▶" Command="{Binding NextAlertsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                        </Grid>
+                                        <Carousel SelectedIndex="{Binding AlertsCarouselIndex}">
+                                            <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <StackPanel><TextBlock Text="Slide 1 · Automated Self-Healing Thermal Watchdog" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="{Binding SafetyGuardDetailText}" FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                <Button Grid.Column="1" Content="Reset Alert" Command="{Binding ResetThermalEmergencyCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel><TextBlock Text="Slide 2 · Local 512 KB Ring-Buffer Logs" FontSize="12" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="{Binding LocalTelemetrySizeText}" FontSize="10.5" Foreground="#34D399"/></StackPanel>
+                                                <Button Grid.Column="1" Content="Open Logs Folder" Command="{Binding OpenLogsFolderCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                                <Button Grid.Column="2" Content="Refresh" Command="{Binding RefreshLogsCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <StackPanel><TextBlock Text="Slide 3 · Zero-Tracking Privacy Guarantee" FontSize="12" FontWeight="Bold" Foreground="#7DD3FC"/><TextBlock Text="{Binding FirebaseTelemetryStatus}" FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                <Button Grid.Column="1" Content="Snapshot Now" Command="{Binding SyncTelemetryNowCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Carousel>
+                                    </StackPanel>
+                                </Border>
 
                                 <Border CornerRadius="14" Background="#0A0D04" BorderBrush="#3A5A20" BorderThickness="1" Padding="18,14">
                                     <StackPanel Spacing="10">
@@ -2011,12 +2113,43 @@
                                         </Grid>
                                         <Grid ColumnDefinitions="*,180" ColumnSpacing="16">
                                             <StackPanel Spacing="3">
-                                                <TextBlock Text="Outer Neon Frame Style" Foreground="#A0C0E0" FontSize="13"/>
+                                                <TextBlock Text="Running Border Line Style" Foreground="#A0C0E0" FontSize="13"/>
                                                 <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
-                                                           Text="Choose between Neon RGB Glow, Thermal Reactive, Monochrome Platinum, or Off."/>
+                                                           Text="Choose Signature Ionity Light Blue, Full Spectrum Neon RGB, Custom RGB Choice, Thermal, Platinum, or Off."/>
                                             </StackPanel>
                                             <ComboBox Grid.Column="1" ItemsSource="{Binding NeonFrameStyles}" SelectedItem="{Binding NeonFrameStyle, Mode=TwoWay}" VerticalAlignment="Center"/>
                                         </Grid>
+                                        <WrapPanel Orientation="Horizontal">
+                                            <TextBlock Text="BORDER LINE COLOUR:" FontSize="10" FontWeight="Black" Foreground="#6484AA" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                                            <Button Content="Light Blue" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="LightBlue" Classes="ghost" BorderBrush="#38BDF8" Foreground="#E0F2FE" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Neon RGB" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="NeonRGB" Classes="ghost" BorderBrush="#A855F7" Foreground="#F3E8FF" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Cyber Violet" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#8B5CF6" Classes="ghost" BorderBrush="#8B5CF6" Foreground="#EDE9FE" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Emerald" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#10B981" Classes="ghost" BorderBrush="#10B981" Foreground="#D1FAE5" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Solar Gold" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#F59E0B" Classes="ghost" BorderBrush="#F59E0B" Foreground="#FEF3C7" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Crimson" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#EF4444" Classes="ghost" BorderBrush="#EF4444" Foreground="#FEE2E2" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                            <Button Content="Ice White" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#F8FAFC" Classes="ghost" BorderBrush="#CBD5E1" Foreground="#FFFFFF" Padding="9,3" FontSize="10.5" Margin="0,0,6,4"/>
+                                        </WrapPanel>
+                                        <!-- v9.0 Settings Quick Preset Dropdown + 3-Slide Preferences Carousel -->
+                                        <Border Background="#071120" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="10" Padding="12,9">
+                                            <StackPanel Spacing="8">
+                                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Grid.Column="0" Text="QUICK SETUP:" FontSize="10" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                                    <ComboBox Grid.Column="1" ItemsSource="{Binding SettingsQuickPresets}" SelectedIndex="{Binding SelectedSettingsPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                                                    <Button Grid.Column="2" Content="◀" Command="{Binding PrevSettingsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                    <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding SettingsCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                                                    <Button Grid.Column="4" Content="▶" Command="{Binding NextSettingsCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                </Grid>
+                                                <Carousel SelectedIndex="{Binding SettingsCarouselIndex}">
+                                                    <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                                                    <StackPanel><TextBlock Text="Slide 1 · Luminous Running Border Tracer" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Switch effortlessly between Signature Ionity Light Blue, Full Spectrum Neon RGB, or any custom colour at 50 FPS ultra-low GPU cost." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                    <StackPanel><TextBlock Text="Slide 2 · Smart Background Tray &amp; Gaming HUD" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Press Ctrl+O for the Mini Overlay or Ctrl+G for the Live Gaming FPS/Watts HUD strip." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                        <StackPanel><TextBlock Text="Slide 3 · Local Profile Vault &amp; Ionity Ecosystem" FontSize="11.5" FontWeight="Bold" Foreground="#7DD3FC"/><TextBlock Text="Save minor preferences locally in 1 click — Proprietary © Ionity Global (Pty) Ltd." FontSize="10.5" Foreground="#88A8CC" TextWrapping="Wrap"/></StackPanel>
+                                                        <Button Grid.Column="1" Content="Save Vault" Command="{Binding SaveLocalProfileVaultCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Carousel>
+                                            </StackPanel>
+                                        </Border>
                                         <Grid ColumnDefinitions="*,180,44" ColumnSpacing="12">
                                             <StackPanel Spacing="2">
                                                 <TextBlock Text="Neon Frame Glow Intensity" Foreground="#A0C0E0" FontSize="13"/>
@@ -3031,6 +3164,72 @@
             </Border>
         </Panel>
 
+        <!-- ═══════════════ v9.0 TOP-RIGHT SETTINGS GEAR POPOVER (QUICK SETTINGS, BORDER LINE & ABOUT) ═══════════════ -->
+        <Border x:Name="QuickSettingsGearPanel" IsVisible="{Binding ShowSettingsGearPopup}" ZIndex="272"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Width="430" Margin="0,58,16,0"
+                Classes="card-accent" Padding="16,14"
+                BoxShadow="0 16 40 4 #DD000000, 0 0 24 0 #3838BDF8">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Image Grid.Column="0" Source="/Assets/Icons/ionity-settings.png" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="QUICK SETTINGS · BORDER LINE · ABOUT" FontSize="12" FontWeight="Black" LetterSpacing="1.1" Foreground="#7DD3FC" VerticalAlignment="Center"/>
+                    <Button Grid.Column="2" Content="✕" Command="{Binding ToggleSettingsGearCommand}" Classes="ghost" Padding="8,2" FontSize="11"/>
+                </Grid>
+
+                <!-- 1. Running Border Line Chooser -->
+                <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <StackPanel Spacing="7">
+                        <Grid ColumnDefinitions="*,155" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="Running Border Line" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding NeonFrameStyles}" SelectedItem="{Binding NeonFrameStyle, Mode=TwoWay}" FontSize="11" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Light Blue" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="LightBlue" Classes="ghost" BorderBrush="#38BDF8" Foreground="#E0F2FE" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                            <Button Content="Neon RGB" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="NeonRGB" Classes="ghost" BorderBrush="#A855F7" Foreground="#F3E8FF" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                            <Button Content="Violet" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#8B5CF6" Classes="ghost" BorderBrush="#8B5CF6" Foreground="#EDE9FE" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                            <Button Content="Emerald" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#10B981" Classes="ghost" BorderBrush="#10B981" Foreground="#D1FAE5" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                            <Button Content="Gold" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#F59E0B" Classes="ghost" BorderBrush="#F59E0B" Foreground="#FEF3C7" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                            <Button Content="Crimson" Command="{Binding ApplyBorderColorPresetCommand}" CommandParameter="#EF4444" Classes="ghost" BorderBrush="#EF4444" Foreground="#FEE2E2" Padding="8,3" FontSize="10" Margin="0,0,5,4"/>
+                        </WrapPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="Line Speed" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" Minimum="0" Maximum="0.80" Value="{Binding NeonFrameSpeed, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding NeonFrameSpeedText}" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Smart Automation Switches -->
+                <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+                        <CheckBox Grid.Row="0" Grid.Column="0" Content="Safety Guard Armed" IsChecked="{Binding SafetyGuardEnabled, Mode=TwoWay}" FontSize="11"/>
+                        <CheckBox Grid.Row="0" Grid.Column="1" Content="AEDi Autopilot" IsChecked="{Binding AutopilotEnabled, Mode=TwoWay}" FontSize="11"/>
+                        <CheckBox Grid.Row="1" Grid.Column="0" Content="Auto-Profiles" IsChecked="{Binding AutoProfilesEnabled, Mode=TwoWay}" FontSize="11"/>
+                        <CheckBox Grid.Row="1" Grid.Column="1" Content="Global Board RGB" IsChecked="{Binding RgbControl.GlobalAnyBoardSyncEnabled, Mode=TwoWay}" FontSize="11"/>
+                        <CheckBox Grid.Row="2" Grid.Column="0" Content="Close to Tray" IsChecked="{Binding CloseToTray, Mode=TwoWay}" FontSize="11"/>
+                        <CheckBox Grid.Row="2" Grid.Column="1" Content="Toast Alerts" IsChecked="{Binding ToastNotificationsEnabled, Mode=TwoWay}" FontSize="11"/>
+                    </Grid>
+                </Border>
+
+                <!-- 3. About FANZi v9.0 — Ionity Global (Pty) Ltd -->
+                <Border Background="#071122" BorderBrush="#2838BDF8" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="/Assets/ionity-logo.png" Width="22" Height="22"/>
+                            <TextBlock Text="FANZi IO-nity Flagship · Ionity Global (Pty) Ltd" FontSize="11.5" FontWeight="Black" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd · Centurion, South Africa" FontSize="10" Foreground="#94A3B8"/>
+                        <TextBlock Text="Proprietary Software · Not Open Source · www.ionity.co.za · ai@ionity.today" FontSize="10" Foreground="#7DD3FC"/>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,4,0,0">
+                            <Button Grid.Column="0" Content="www.ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home" Classes="ghost" Padding="9,4" FontSize="10.5" HorizontalAlignment="Left"/>
+                            <Button Grid.Column="1" Content="Save Vault" Command="{Binding SaveLocalProfileVaultCommand}" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                            <Button Grid.Column="2" Content="All Settings →" Command="{Binding OpenFullSettingsFromGearCommand}" Classes="primary" Padding="11,4" FontSize="10.5" FontWeight="Bold"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
         <!-- ═══════════════ THERMAL WATCHDOG EMERGENCY BANNER (5.0) ═══════════════ -->
         <Border IsVisible="{Binding IsThermalEmergencyActive}" ZIndex="275" VerticalAlignment="Top" HorizontalAlignment="Center"
                 Margin="0,54,0,0" CornerRadius="12" Background="#F036090F" BorderBrush="#EF4444" BorderThickness="1.5" Padding="16,10"
@@ -3103,15 +3302,17 @@
                                IsAnimated="{Binding !ReduceMotion}"
                                FrameRadius="8" StrokeThickness="3"/>
 
-        <!-- ═══════════════ LIGHT, SLOW-GLIDING NEON RGB PERIMETER EDGE FRAME (Always Animated When Active) ═══════════════ -->
-        <!-- Inset 3px so outermost 0..2px stays pure ThermalFrame while the soft Neon RGB light glides slowly around the window -->
+        <!-- ═══════════════ v9.0 LUMINOUS RUNNING BORDER LINE (Light Blue, Neon RGB, or Custom RGB Choice) ═══════════════ -->
+        <!-- Inset 3px so outermost 0..2px stays pure ThermalFrame while the chosen Light Blue / RGB tracer glides around the window -->
         <Panel Margin="3" ClipToBounds="True" IsHitTestVisible="False" ZIndex="311">
             <controls:NeonRgbEdgeFrame x:Name="NeonRgbEdgeFrameControl" Margin="0"
                                        IsVisible="{Binding ShowNeonRgbFrame}"
                                        IsAnimated="True"
+                                       ColorMode="{Binding NeonFrameStyle}"
+                                       CustomAccentHex="{Binding BorderCustomColorHex}"
                                        GlowIntensity="{Binding EffectiveNeonGlowOpacity}"
                                        LapsPerSecond="{Binding NeonFrameSpeed}"
-                                       FrameRadius="7" StrokeThickness="1.65"/>
+                                       FrameRadius="7" StrokeThickness="1.75"/>
         </Panel>
         <Border x:Name="PlatinumFrameLine" ZIndex="311" Margin="3" IsHitTestVisible="False" IsVisible="{Binding ShowPlatinumFrame}"
                 CornerRadius="7" BorderThickness="1.75" BorderBrush="#CBD5E1" Opacity="0.85"/>

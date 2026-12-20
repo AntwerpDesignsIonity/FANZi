@@ -22,6 +22,34 @@
                 <Button Grid.Column="4" Content="Power Options" Command="{Binding OpenPowerOptionsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
             </Grid>
 
+            <!-- v9.0 Power & Eco Automation Dropdown + 3-Slide Energy Carousel -->
+            <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="11" Padding="12,8">
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="AUTO POWER:" FontSize="10" FontWeight="Black" Foreground="#34D399" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding V9PowerPresets}" SelectedIndex="{Binding V9PowerPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevPowerCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding PowerCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="4" Content="▶" Command="{Binding NextPowerCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                    </Grid>
+                    <Carousel SelectedIndex="{Binding PowerCarouselIndex}">
+                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 1 · Silicon Wattage Cap &amp; Eco Profiles" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Cap peak CPU wattage to slash heat &amp; electricity on idle desktops, or unlock Ultimate Performance for gaming." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Balanced Eco" Command="{Binding ApplyPowerPresetCommand}" CommandParameter="Balanced" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 2 · Compact Hibernation Space Saver" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Compress hiberfil.sys to 40% of RAM (keeping Fast Startup) or disable Hibernation to free 6–16 GB on C:." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Compact 40%" Command="{Binding EnableReducedHibernationCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 3 · Stay-Awake Blocker Detector" FontSize="11.5" FontWeight="Bold" Foreground="#7DD3FC"/><TextBlock Text="Finds hidden apps or audio streams preventing Windows from sleeping and overrides them in 1 click." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Scan Blockers" Command="{Binding DetectStayAwakeProcessesCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Carousel>
+                </StackPanel>
+            </Border>
+
             <!-- Live Power Draw KPIs -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Classes="tile" Padding="14,12">

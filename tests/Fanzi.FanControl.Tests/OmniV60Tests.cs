@@ -216,7 +216,9 @@ public sealed class OmniV60Tests
         string json = await http.GetStringAsync(server.BaseUrl + "api/status");
         Assert.Contains("\"ok\":true", json);
         Assert.Contains($"\"version\":\"{AppVersion.Display}\"", json);
-        Assert.Contains("\"version\":\"7.3.2\"", json);
+        Assert.Contains("\"version\":\"9.0.0\"", json);
+        Assert.Contains("gearPopover", html);
+        Assert.Contains("v9TabEnhancerBar", html);
 
         foreach (var ep in new[]
         {
@@ -298,6 +300,14 @@ public sealed class OmniV60Tests
 
         var cLater = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleSpectrum(0.0, 0.35);
         Assert.NotEqual(c0, cLater);
+
+        // v9.0: LightBlue & CustomColor border tracer modes
+        var blueCrest = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleModeColor(0.25, 0.25, "LightBlue", "#38BDF8");
+        var blueTail = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleModeColor(0.02, 0.25, "LightBlue", "#38BDF8");
+        Assert.True(blueCrest.B >= blueTail.B && blueCrest.G > blueTail.G);
+
+        var customViolet = Fanzi.FanControl.Controls.NeonRgbEdgeFrame.SampleModeColor(0.10, 0.10, "CustomColor", "#8B5CF6");
+        Assert.True(customViolet.B > 180 && customViolet.R > 120);
     }
 
     [Fact]

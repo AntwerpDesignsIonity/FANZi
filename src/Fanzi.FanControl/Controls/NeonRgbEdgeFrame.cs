@@ -30,6 +30,12 @@ public sealed class NeonRgbEdgeFrame : Control
     public static readonly StyledProperty<double> LapsPerSecondProperty =
         AvaloniaProperty.Register<NeonRgbEdgeFrame, double>(nameof(LapsPerSecond), 0.09);
 
+    public static readonly StyledProperty<string> ColorModeProperty =
+        AvaloniaProperty.Register<NeonRgbEdgeFrame, string>(nameof(ColorMode), "LightBlue");
+
+    public static readonly StyledProperty<string> CustomAccentHexProperty =
+        AvaloniaProperty.Register<NeonRgbEdgeFrame, string>(nameof(CustomAccentHex), "#38BDF8");
+
     public const double GlowWidth = 10.0;
     public const double MaxFps = 50.0;
     private const double SampleSpacing = 10.0;
@@ -39,6 +45,8 @@ public sealed class NeonRgbEdgeFrame : Control
     public double StrokeThickness { get => GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
     public double GlowIntensity { get => GetValue(GlowIntensityProperty); set => SetValue(GlowIntensityProperty, value); }
     public double LapsPerSecond { get => GetValue(LapsPerSecondProperty); set => SetValue(LapsPerSecondProperty, value); }
+    public string ColorMode { get => GetValue(ColorModeProperty); set => SetValue(ColorModeProperty, value); }
+    public string CustomAccentHex { get => GetValue(CustomAccentHexProperty); set => SetValue(CustomAccentHexProperty, value); }
 
     private static readonly Color[] Spectrum =
     {
@@ -107,6 +115,51 @@ public sealed class NeonRgbEdgeFrame : Control
             baseCol = Lerp(baseCol, Colors.White, crest * 0.38);
 
         return baseCol;
+    }
+
+    /// <summary>
+    /// v9.0: Samples the perimeter border tracer in the user's chosen mode:
+    /// - "LightBlue": signature Ionity Light Blue (#38BDF8 → #7DD3FC → #E0F2FE) luminous tracer gliding on a deep sapphire rail
+    /// - "CustomColor": any user-chosen RGB hex tracer gliding around a soft 35%-intensity tinted rail
+    /// - "NeonRGB" (default fallback): full multi-hue rainbow spectrum + twin comets
+    /// </summary>
+    internal static Color SampleModeColor(double normalizedPos, double phase, string? mode, string? customHex)
+    {
+        string m = (mode ?? "NeonRGB").Trim();
+        if (string.Equals(m, "LightBlue", StringComparison.OrdinalIgnoreCase))
+        {
+            Color rail = Color.FromRgb(0x16, 0x3D, 0x72);
+            Color sky = Color.FromRgb(0x38, 0xBD, 0xF8);
+            Color ice = Color.FromRgb(0xE0, 0xF2, 0xFE);
+            double wave = 0.5 + 0.5 * Math.Cos(2.0 * Math.PI * Frac(normalizedPos - phase));
+            Color col = Lerp(rail, sky, 0.35 + 0.65 * Math.Pow(wave, 2.2));
+            double d1 = CircularDist(normalizedPos, Frac(phase));
+            double d2 = CircularDist(normalizedPos, Frac(phase + 0.5));
+            double crest = Math.Max(CometFalloffWide(d1), CometFalloffWide(d2) * 0.8);
+            return crest > 0.001 ? Lerp(col, ice, crest * 0.78) : col;
+        }
+
+        if (string.Equals(m, "CustomColor", StringComparison.OrdinalIgnoreCase))
+        {
+            Color target = Color.TryParse(customHex ?? "#38BDF8", out var parsed) ? parsed : Color.FromRgb(0x38, 0xBD, 0xF8);
+            Color dimRail = Color.FromRgb((byte)(target.R * 0.28), (byte)(target.G * 0.28), (byte)(target.B * 0.34));
+            double wave = 0.5 + 0.5 * Math.Cos(2.0 * Math.PI * Frac(normalizedPos - phase));
+            Color col = Lerp(dimRail, target, 0.32 + 0.68 * Math.Pow(wave, 2.0));
+            double d1 = CircularDist(normalizedPos, Frac(phase));
+            double d2 = CircularDist(normalizedPos, Frac(phase + 0.5));
+            double crest = Math.Max(CometFalloffWide(d1), CometFalloffWide(d2) * 0.8);
+            return crest > 0.001 ? Lerp(col, Colors.White, crest * 0.52) : col;
+        }
+
+        return SampleSpectrum(normalizedPos, phase);
+    }
+
+    private static double CometFalloffWide(double dist)
+    {
+        const double width = 0.085;
+        if (dist >= width) return 0;
+        double k = 1.0 - dist / width;
+        return k * k;
     }
 
     private static double Frac(double x) => x - Math.Floor(x);
@@ -229,7 +282,7 @@ public sealed class NeonRgbEdgeFrame : Control
             {
                 double off = (double)k / (n - 1);
                 double pos = Frac((_lineStart[i] + off * len) / _perimeter);
-                stops.Add(new ImmutableGradientStop(off, SampleSpectrum(pos, _phase)));
+                stops.Add(new ImmutableGradientStop(off, SampleModeColor(pos, _phase, ColorMode, CustomAccentHex)));
             }
 
             var array = stops.ToArray();
@@ -244,7 +297,7 @@ public sealed class NeonRgbEdgeFrame : Control
         double[] opacity = { 0.90, 0.36 * glow, 0.16 * glow };
         for (int c = 0; c < 4; c++)
         {
-            var col = SampleSpectrum(Frac((_arcStart[c] + _arcLength / 2) / _perimeter), _phase);
+            var col = SampleModeColor(Frac((_arcStart[c] + _arcLength / 2) / _perimeter), _phase, ColorMode, CustomAccentHex);
             for (int k = 0; k < 3; k++)
                 _arcPen[c, k] = _arcGeometry[c, k] is null ? null
                     : new ImmutablePen(new ImmutableSolidColorBrush(col, opacity[k]), widths[k]);
@@ -333,7 +386,8 @@ public sealed class NeonRgbEdgeFrame : Control
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsAnimatedProperty || change.Property == IsVisibleProperty
-            || change.Property == GlowIntensityProperty || change.Property == LapsPerSecondProperty)
+            || change.Property == GlowIntensityProperty || change.Property == LapsPerSecondProperty
+            || change.Property == ColorModeProperty || change.Property == CustomAccentHexProperty)
         {
             Refresh();
         }

@@ -6,7 +6,7 @@
              x:DataType="vm:TaskManagerViewModel">
     <Panel>
     <Border Classes="panel">
-        <Grid RowDefinitions="Auto,12,Auto,10,Auto,10,*" RowSpacing="0">
+        <Grid RowDefinitions="Auto,10,Auto,10,Auto,8,Auto,8,*" RowSpacing="0">
 
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -54,8 +54,31 @@
                 </Border>
             </Grid>
 
+            <!-- v9.0 Automated Process Preset Dropdown + 3-Slide Process Doctor Carousel -->
+            <Border Grid.Row="4" Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="10" Padding="11,8">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="SMART VIEW:" FontSize="10" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding V9TaskPresets}" SelectedIndex="{Binding V9TaskPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,3"/>
+                        <CheckBox Grid.Column="2" Content="Auto RAM Guard" IsChecked="{Binding AutoTrimHighRam, Mode=TwoWay}" FontSize="10.5" Foreground="#86EFAC" VerticalAlignment="Center"/>
+                        <Button Grid.Column="3" Content="◀" Command="{Binding PrevTasksCarouselCommand}" Classes="ghost" Padding="7,2" FontSize="10"/>
+                        <Border Grid.Column="4" CornerRadius="6" Background="#0F203B" Padding="7,2" VerticalAlignment="Center"><TextBlock Text="{Binding TasksCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="5" Content="▶" Command="{Binding NextTasksCarouselCommand}" Classes="ghost" Padding="7,2" FontSize="10"/>
+                    </Grid>
+                    <Carousel SelectedIndex="{Binding TasksCarouselIndex}">
+                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="Slide 1 · Instant Working-Set Compactor — Select heavy processes below and click ⚡ Trim RAM to reclaim memory without closing apps." FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <Button Grid.Column="1" Content="⚡ Trim Selected" Command="{Binding TrimSelectedRamCommand}" Classes="primary" Padding="9,3" FontSize="10"/>
+                        </Grid>
+                        <TextBlock Text="Slide 2 · Freeze &amp; Resume — Temporarily suspend background launchers (❄ Freeze) while gaming or rendering, then ▶ Resume cleanly." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                        <TextBlock Text="Slide 3 · Priority Booster — Elevate active games or render engines to High CPU priority directly from the bottom dock." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                    </Carousel>
+                </StackPanel>
+            </Border>
+
             <!-- Sort + Quick Selection strip -->
-            <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Grid Grid.Row="6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Text="SORT:" Classes="label-caps" FontSize="10" VerticalAlignment="Center"/>
                     <Button Content="CPU" Command="{Binding SetSortModeCommand}" CommandParameter="CPU" Classes="ghost" Padding="9,3" FontSize="10.5" FontWeight="Bold"/>
@@ -71,7 +94,7 @@
             </Grid>
 
             <!-- Live Process Table + Full Action Dock -->
-            <Border Grid.Row="6" Classes="tile" Background="#061018" Padding="0" ClipToBounds="True">
+            <Border Grid.Row="8" Classes="tile" Background="#061018" Padding="0" ClipToBounds="True">
                 <DockPanel>
                     <Border DockPanel.Dock="Bottom" Background="#081222" Padding="12,9" BorderBrush="#1A2845" BorderThickness="0,1,0,0">
                         <WrapPanel Orientation="Horizontal">

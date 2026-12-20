@@ -18,6 +18,25 @@
                 <Button Grid.Column="2" Content="{Binding StartButtonText}" Command="{Binding StartStopCommand}" Classes="primary" Padding="16,6" FontSize="12" FontWeight="Bold" VerticalAlignment="Top"/>
             </Grid>
 
+            <!-- v9.0 Benchmark Preset Dropdown + 3-Slide Thermal Bench Carousel -->
+            <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="11" Padding="12,8">
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="BENCH PRESET:" FontSize="10" FontWeight="Black" Foreground="#F97316" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding V9BenchPresets}" SelectedIndex="{Binding V9BenchPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevBenchCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding BenchCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="4" Content="▶" Command="{Binding NextBenchCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                    </Grid>
+                    <Carousel SelectedIndex="{Binding BenchCarouselIndex}">
+                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                        <TextBlock Text="Slide 1 · Cooler Efficiency Test — Measures baseline idle °C, stresses all cores at below-normal priority (so your PC stays smooth), and scores thermal rise + cooldown speed." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                        <TextBlock Text="Slide 2 · Built-in 95 °C Hardware Safety Cutoff — Automatically aborts stress threads if CPU approaches 95 °C while Safety Guard ramps cooling." FontSize="10.5" Foreground="#86EFAC" TextWrapping="Wrap"/>
+                        <TextBlock Text="Slide 3 · Before &amp; After Fan Curve Proof — Export CSV telemetry runs to Documents\FANZi\Thermal Bench to compare Quiet Cool vs Boost curves." FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap"/>
+                    </Carousel>
+                </StackPanel>
+            </Border>
+
             <!-- Settings + live -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                 <Border Grid.Column="0" Classes="tile" Padding="14,12" MinWidth="250">

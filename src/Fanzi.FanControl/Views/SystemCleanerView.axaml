@@ -25,6 +25,35 @@
                 </Border>
             </Grid>
 
+            <!-- v9.0 Automated Tune-Up Dropdown + 3-Slide Storage Hygiene Carousel -->
+            <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="11" Padding="12,8">
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="AUTO CLEANER:" FontSize="10" FontWeight="Black" Foreground="#22C55E" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding V9CleanerPresets}" SelectedIndex="{Binding V9CleanerPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevCleanerCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding CleanerCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="4" Content="▶" Command="{Binding NextCleanerCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                    </Grid>
+                    <Carousel SelectedIndex="{Binding CleanerCarouselIndex}">
+                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 1 · Zero-Risk Instant Memory &amp; DNS Refresh" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Safely compacts process working sets and flushes stale DNS cache with a live MB-saved popup." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="🧠 Trim RAM" Command="{Binding TrimRamCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Content="🌐 Flush DNS" Command="{Binding FlushDnsCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 2 · Deep System &amp; Browser Cache Scanner" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Audits Windows Temp, Prefetch, Shader Caches &amp; Browser caches so you review exact MB/GB before cleaning." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Scan System" Command="{Binding ScanCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 3 · NVMe / SSD TRIM &amp; Startup Bloat Audit" FontSize="11.5" FontWeight="Bold" Foreground="#7DD3FC"/><TextBlock Text="Run Windows TRIM optimization on C: and disable slow startup entries below." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Optimise C:" Command="{Binding OptimiseDriveCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Carousel>
+                </StackPanel>
+            </Border>
+
             <!-- Quick actions row -->
             <Border Classes="tile" Padding="14,12">
                 <StackPanel Spacing="10">

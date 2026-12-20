@@ -57,6 +57,36 @@
                 </Grid>
             </Border>
 
+            <!-- v9.0 Network Automation Dropdown + 3-Slide Network Intelligence Carousel -->
+            <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="11" Padding="12,8">
+                <StackPanel Spacing="7">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Grid.Column="0" Text="AUTO NETWORK:" FontSize="10" FontWeight="Black" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding V9NetworkPresets}" SelectedIndex="{Binding V9NetworkPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                        <Button Grid.Column="2" Content="◀" Command="{Binding PrevNetCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding NetCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                        <Button Grid.Column="4" Content="▶" Command="{Binding NextNetCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                    </Grid>
+                    <Carousel SelectedIndex="{Binding NetCarouselIndex}">
+                        <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 1 · Latency &amp; Mbps Throughput Check" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Measure live Google 8.8.8.8 ping, jitter, packet loss &amp; download/upload Mbps." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Ping Google" Command="{Binding PingGoogleCommand}" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Content="Speed Test" Command="{Binding RunSpeedTestCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 2 · NetLimiter Per-App QoS &amp; Firewall" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Throttle background updaters in kbps/Mbps via Windows Policy QoS or block outbound access instantly." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Traffic &amp; QoS" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <StackPanel><TextBlock Text="Slide 3 · LAN/Wi-Fi Advisor &amp; Radio Switchboard" FontSize="11.5" FontWeight="Bold" Foreground="#C4B5FD"/><TextBlock Text="Discover LAN devices, switch Static IP / Secure DNS, or toggle Wi-Fi &amp; Bluetooth radios." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
+                            <Button Grid.Column="1" Content="Advisor" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Content="Radios" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2" Classes="primary" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Carousel>
+                </StackPanel>
+            </Border>
+
             <!-- ═══════════════ SECTION 0: TRAFFIC & NETLIMITER ═══════════════ -->
             <StackPanel Spacing="14" IsVisible="{Binding IsTrafficSection}">
             <!-- Live Throughput KPI Tiles -->

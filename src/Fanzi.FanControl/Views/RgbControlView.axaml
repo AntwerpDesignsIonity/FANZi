@@ -326,6 +326,31 @@
                     <Button Content="Crimson Pulse" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#EF4444" Classes="ghost" Background="#1AEF4444" BorderBrush="#F87171" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#FEE2E2" Margin="0,0,6,0"/>
                     <Button Content="Pure Ice White" Command="{Binding QuickGlobalColorCommand}" CommandParameter="#F8FAFC" Classes="ghost" Background="#1AF8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Padding="9,3" FontSize="10.5" Foreground="#FFFFFF" Margin="0,0,6,0"/>
                 </WrapPanel>
+
+                <!-- v9.0 RGB Automation Preset Dropdown + 3-Slide RGB Studio Carousel -->
+                <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,8">
+                    <StackPanel Spacing="7">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="AUTO RGB SCENE:" FontSize="10" FontWeight="Black" Foreground="#7DD3FC" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding V9RgbAutomationPresets}" SelectedIndex="{Binding V9RgbPresetIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11" Padding="9,4"/>
+                            <Button Grid.Column="2" Content="◀" Command="{Binding PrevRgbCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                            <Border Grid.Column="3" CornerRadius="6" Background="#0F203B" Padding="7,3" VerticalAlignment="Center"><TextBlock Text="{Binding RgbCarouselBadge}" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/></Border>
+                            <Button Grid.Column="4" Content="▶" Command="{Binding NextRgbCarouselCommand}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                        </Grid>
+                        <Carousel SelectedIndex="{Binding RgbCarouselIndex}">
+                            <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
+                            <StackPanel><TextBlock Text="Slide 1 · Any-Board SMBus + Windows 11 Dynamic Lighting" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Automatically unlocks Gigabyte, ASUS, MSI, ASRock &amp; Maxsun SMBus detectors and syncs Windows 11 LampArray peripherals in one click." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel><TextBlock Text="Slide 2 · Thermal Guardian Live Heatmap" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Let your RAM, ARGB strips, GPU &amp; border line shift smoothly from cool cyan to hot crimson based on live CPU/GPU heat." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
+                                <Button Grid.Column="1" Content="Thermal Sync" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="ThermalSync" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel><TextBlock Text="Slide 3 · Hardware Self-Test Cycle" FontSize="11.5" FontWeight="Bold" Foreground="#C4B5FD"/><TextBlock Text="Cycles Red → Green → Blue → White across every connected zone to verify 100% LED &amp; ARGB header coverage." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
+                                <Button Grid.Column="1" Content="⚡ Test All LEDs" Command="{Binding TestRgbCommand}" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Carousel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </Border>
 
