@@ -19,10 +19,6 @@
         Classes.reduce-motion="{Binding ReduceMotion}"
         Classes.compact="{Binding OverlayCompact}">
 
-    <!-- v4 Overlay Studio: every row is switchable (Settings → Overlay Studio or right-click), the card scales
-         0.8–1.6×, has accent presets (incl. RGB Sync) and shows RAM + network next to the thermals.
-         The window sizes itself to the card (SizeToContent) so hidden rows never leave gaps. -->
-
     <Window.Styles>
         <Style Selector="TextBlock.overlay-label">
             <Setter Property="Foreground" Value="#5A7899"/>
@@ -38,12 +34,25 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
+        <Style Selector="Button.overlay-icon-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#8EACD0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.overlay-icon-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3338BDF8"/>
+            <Setter Property="Foreground" Value="#38BDF8"/>
+        </Style>
         <Style Selector="Button.overlay-close">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#6A8AAF"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Padding" Value="5,2"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -54,7 +63,6 @@
         <Style Selector="Button.overlay-close:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="#55EF4444"/>
         </Style>
-        <!-- Network bars keep their identity colours (↓ cyan, ↑ violet): heat fill off (their max is already the peak) -->
         <Style Selector="ProgressBar.net-down">
             <Setter Property="Foreground" Value="#22D3EE"/>
             <Setter Property="controls:HeatBar.IsEnabled" Value="False"/>
@@ -65,187 +73,278 @@
         </Style>
     </Window.Styles>
 
-    <!-- Margin = glow extent: the transparent ring still takes clicks on Windows, so it stays minimal. -->
     <LayoutTransformControl x:Name="ScaleHost">
         <LayoutTransformControl.LayoutTransform>
             <ScaleTransform ScaleX="1" ScaleY="1"/>
         </LayoutTransformControl.LayoutTransform>
 
-        <Border x:Name="DragRoot"
-                Width="280"
-                Margin="{x:Static views:MiniOverlayWindow.ShadowMargin}"
-                CornerRadius="18"
-                BorderThickness="1.5"
-                BorderBrush="{StaticResource AccentGradient}"
-                Background="{StaticResource CardBackground}"
-                BoxShadow="0 4 16 0 #802563EB, inset 0 1 0 0 #2BFFFFFF"
-                Padding="12,10">
-            <Border.ContextMenu>
-                <ContextMenu>
-                    <MenuItem x:Name="CompactModeMenuItem" Header="Compact (gauges only)" ToggleType="CheckBox" IsChecked="{Binding OverlayCompact, Mode=TwoWay}"/>
-                    <MenuItem Header="Live Gaming HUD Strip (FPS &amp; Frame-Time)" ToggleType="CheckBox" IsChecked="{Binding OverlayGamingHudMode, Mode=TwoWay}"/>
-                    <MenuItem Header="Always on top" ToggleType="CheckBox" IsChecked="{Binding OverlayTopmost, Mode=TwoWay}"/>
-                    <MenuItem Header="Transparent background" ToggleType="CheckBox" IsChecked="{Binding OverlayTransparent, Mode=TwoWay}"/>
-                    <MenuItem Header="Show">
-                        <MenuItem Header="CPU gauge" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpu, Mode=TwoWay}"/>
-                        <MenuItem Header="GPU gauge" ToggleType="CheckBox" IsChecked="{Binding OverlayShowGpu, Mode=TwoWay}"/>
-                        <MenuItem Header="CPU history sparkline" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpuHistory, Mode=TwoWay}"/>
-                        <MenuItem Header="Fan / pump RPM" ToggleType="CheckBox" IsChecked="{Binding OverlayShowFan, Mode=TwoWay}"/>
-                        <MenuItem Header="CPU load" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpuLoad, Mode=TwoWay}"/>
-                        <MenuItem Header="GPU load" ToggleType="CheckBox" IsChecked="{Binding OverlayShowGpuLoad, Mode=TwoWay}"/>
-                        <MenuItem Header="RAM usage" ToggleType="CheckBox" IsChecked="{Binding OverlayShowRam, Mode=TwoWay}"/>
-                        <MenuItem Header="Network ↓ / ↑" ToggleType="CheckBox" IsChecked="{Binding OverlayShowNetwork, Mode=TwoWay}"/>
-                        <MenuItem Header="Health score" ToggleType="CheckBox" IsChecked="{Binding OverlayShowHealth, Mode=TwoWay}"/>
-                        <MenuItem Header="Clock" ToggleType="CheckBox" IsChecked="{Binding OverlayShowClock, Mode=TwoWay}"/>
-                    </MenuItem>
-                    <MenuItem Header="Size">
-                        <MenuItem Header="Small (80 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="0.8"/>
-                        <MenuItem Header="Normal (100 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.0"/>
-                        <MenuItem Header="Large (125 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.25"/>
-                        <MenuItem Header="Huge (150 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.5"/>
-                    </MenuItem>
-                    <MenuItem Header="Accent">
-                        <MenuItem Header="Ionity Blue" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Ionity Blue"/>
-                        <MenuItem Header="Neon Cyan" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Neon Cyan"/>
-                        <MenuItem Header="Aurora Green" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Aurora Green"/>
-                        <MenuItem Header="Ember" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Ember"/>
-                        <MenuItem Header="Royal Purple" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Royal Purple"/>
-                        <MenuItem Header="Gold" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Gold"/>
-                        <MenuItem Header="Stealth" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Stealth"/>
-                        <MenuItem Header="RGB Sync (follows your lighting)" Command="{Binding SetOverlayAccentCommand}" CommandParameter="RGB Sync"/>
-                    </MenuItem>
-                    <MenuItem Header="Snap to corner">
-                        <MenuItem Header="Top left" Command="{Binding SnapOverlayCommand}" CommandParameter="TopLeft"/>
-                        <MenuItem Header="Top right" Command="{Binding SnapOverlayCommand}" CommandParameter="TopRight"/>
-                        <MenuItem Header="Bottom left" Command="{Binding SnapOverlayCommand}" CommandParameter="BottomLeft"/>
-                        <MenuItem Header="Bottom right" Command="{Binding SnapOverlayCommand}" CommandParameter="BottomRight"/>
-                    </MenuItem>
-                    <MenuItem Header="Overlay Studio…" Command="{Binding OpenOverlayStudioCommand}"/>
-                    <Separator/>
-                    <MenuItem Header="Hide" Click="OnHideClick"/>
-                    <MenuItem Header="Open FANZi" Command="{Binding ShowWindowCommand}"/>
-                </ContextMenu>
-            </Border.ContextMenu>
+        <Panel>
+            <!-- ═════ 1. EXPANDED / COMPACT CARD FORM ═════ -->
+            <Border x:Name="DragRoot"
+                    IsVisible="{Binding OverlayCardVisible, FallbackValue=True}"
+                    Width="280"
+                    Margin="{x:Static views:MiniOverlayWindow.ShadowMargin}"
+                    CornerRadius="18"
+                    BorderThickness="1.5"
+                    BorderBrush="{StaticResource AccentGradient}"
+                    Background="{StaticResource CardBackground}"
+                    BoxShadow="0 4 16 0 #802563EB, inset 0 1 0 0 #2BFFFFFF"
+                    Padding="12,10">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem x:Name="BallModeMenuItem" Header="● Minimize to Floating Ball Form" ToggleType="CheckBox" IsChecked="{Binding OverlayBallMode, Mode=TwoWay}"/>
+                        <MenuItem x:Name="CompactModeMenuItem" Header="Compact (gauges only)" ToggleType="CheckBox" IsChecked="{Binding OverlayCompact, Mode=TwoWay}"/>
+                        <MenuItem Header="Live Gaming HUD Strip (FPS &amp; Frame-Time)" ToggleType="CheckBox" IsChecked="{Binding OverlayGamingHudMode, Mode=TwoWay}"/>
+                        <MenuItem Header="⚙ Inline Overlay Settings" ToggleType="CheckBox" IsChecked="{Binding OverlaySettingsOpen, Mode=TwoWay}"/>
+                        <MenuItem Header="Always on top" ToggleType="CheckBox" IsChecked="{Binding OverlayTopmost, Mode=TwoWay}"/>
+                        <MenuItem Header="Transparent background" ToggleType="CheckBox" IsChecked="{Binding OverlayTransparent, Mode=TwoWay}"/>
+                        <MenuItem Header="Show">
+                            <MenuItem Header="CPU gauge" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpu, Mode=TwoWay}"/>
+                            <MenuItem Header="GPU gauge" ToggleType="CheckBox" IsChecked="{Binding OverlayShowGpu, Mode=TwoWay}"/>
+                            <MenuItem Header="CPU history sparkline" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpuHistory, Mode=TwoWay}"/>
+                            <MenuItem Header="Fan / pump RPM" ToggleType="CheckBox" IsChecked="{Binding OverlayShowFan, Mode=TwoWay}"/>
+                            <MenuItem Header="CPU load" ToggleType="CheckBox" IsChecked="{Binding OverlayShowCpuLoad, Mode=TwoWay}"/>
+                            <MenuItem Header="GPU load" ToggleType="CheckBox" IsChecked="{Binding OverlayShowGpuLoad, Mode=TwoWay}"/>
+                            <MenuItem Header="RAM usage" ToggleType="CheckBox" IsChecked="{Binding OverlayShowRam, Mode=TwoWay}"/>
+                            <MenuItem Header="Network ↓ / ↑" ToggleType="CheckBox" IsChecked="{Binding OverlayShowNetwork, Mode=TwoWay}"/>
+                            <MenuItem Header="Health score" ToggleType="CheckBox" IsChecked="{Binding OverlayShowHealth, Mode=TwoWay}"/>
+                            <MenuItem Header="Clock" ToggleType="CheckBox" IsChecked="{Binding OverlayShowClock, Mode=TwoWay}"/>
+                        </MenuItem>
+                        <MenuItem Header="Size">
+                            <MenuItem Header="Small (80 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="0.8"/>
+                            <MenuItem Header="Normal (100 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.0"/>
+                            <MenuItem Header="Large (125 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.25"/>
+                            <MenuItem Header="Huge (150 %)" Command="{Binding SetOverlayScaleCommand}" CommandParameter="1.5"/>
+                        </MenuItem>
+                        <MenuItem Header="Accent">
+                            <MenuItem Header="Ionity Blue" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Ionity Blue"/>
+                            <MenuItem Header="Neon Cyan" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Neon Cyan"/>
+                            <MenuItem Header="Aurora Green" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Aurora Green"/>
+                            <MenuItem Header="Ember" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Ember"/>
+                            <MenuItem Header="Royal Purple" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Royal Purple"/>
+                            <MenuItem Header="Gold" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Gold"/>
+                            <MenuItem Header="Stealth" Command="{Binding SetOverlayAccentCommand}" CommandParameter="Stealth"/>
+                            <MenuItem Header="RGB Sync (follows your lighting)" Command="{Binding SetOverlayAccentCommand}" CommandParameter="RGB Sync"/>
+                        </MenuItem>
+                        <MenuItem Header="Snap to corner">
+                            <MenuItem Header="Top left" Command="{Binding SnapOverlayCommand}" CommandParameter="TopLeft"/>
+                            <MenuItem Header="Top right" Command="{Binding SnapOverlayCommand}" CommandParameter="TopRight"/>
+                            <MenuItem Header="Bottom left" Command="{Binding SnapOverlayCommand}" CommandParameter="BottomLeft"/>
+                            <MenuItem Header="Bottom right" Command="{Binding SnapOverlayCommand}" CommandParameter="BottomRight"/>
+                        </MenuItem>
+                        <MenuItem Header="Overlay Studio…" Command="{Binding OpenOverlayStudioCommand}"/>
+                        <Separator/>
+                        <MenuItem Header="Hide" Click="OnHideClick"/>
+                        <MenuItem Header="Open FANZi" Command="{Binding ShowWindowCommand}"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
 
-            <!-- Rows space themselves with a top margin, so hidden rows add no gap -->
-            <StackPanel x:Name="OverlayContent" Spacing="0">
-                <!-- Header: glowing logo · accent title · clock · health pill · close -->
-                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
-                    <Panel Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center">
-                        <Ellipse Width="24" Height="24" Margin="-4" Fill="{StaticResource LogoGlow}"
-                                 IsHitTestVisible="False" Effect="blur(4)"/>
-                        <Image Source="/Assets/fanzi-icon.png" Width="18" Height="18" Opacity="0.98"
-                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                    </Panel>
-                    <TextBlock x:Name="OverlayTitle" Grid.Column="1" Text="IO-nity" FontSize="11" FontWeight="Black"
-                               Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2" x:Name="OverlayClockText" Text="{Binding OverlayClock}" FontSize="10" FontWeight="Bold"
-                               Foreground="#8EACD0" VerticalAlignment="Center" IsVisible="{Binding OverlayShowClock}"/>
-                    <Border Grid.Column="3" x:Name="HealthPill" Classes="pill" Padding="8,1" VerticalAlignment="Center"
-                            ToolTip.Tip="{Binding HealthSummary}" IsVisible="{Binding OverlayShowHealth}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="HEALTH" FontSize="8" FontWeight="Bold" LetterSpacing="1" Foreground="#6A8AAF" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="HealthText" controls:AnimatedNumber.Text="{Binding HealthScore}" FontSize="11" FontWeight="Black" VerticalAlignment="Center"/>
+                <StackPanel x:Name="OverlayContent" Spacing="0">
+                    <!-- Header: glowing logo · IO-nity · clock · health pill · ⚙ Settings · — Minimize to Ball · ✕ Close -->
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+                        <Panel Grid.Column="0" Width="16" Height="16" VerticalAlignment="Center">
+                            <Ellipse Width="24" Height="24" Margin="-4" Fill="{StaticResource LogoGlow}"
+                                     IsHitTestVisible="False" Effect="blur(4)"/>
+                            <Image Source="/Assets/fanzi-icon.png" Width="18" Height="18" Opacity="0.98"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                        </Panel>
+                        <TextBlock x:Name="OverlayTitle" Grid.Column="1" Text="IO-nity" FontSize="11" FontWeight="Black"
+                                   Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" x:Name="OverlayClockText" Text="{Binding OverlayClock}" FontSize="10" FontWeight="Bold"
+                                   Foreground="#8EACD0" VerticalAlignment="Center" IsVisible="{Binding OverlayShowClock}"/>
+                        <Border Grid.Column="3" x:Name="HealthPill" Classes="pill" Padding="7,1" VerticalAlignment="Center"
+                                ToolTip.Tip="{Binding HealthSummary}" IsVisible="{Binding OverlayShowHealth}">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Text="HEALTH" FontSize="7.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="#6A8AAF" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="HealthText" controls:AnimatedNumber.Text="{Binding HealthScore}" FontSize="10.5" FontWeight="Black" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Grid.Column="4" x:Name="OverlayGearButton" Classes="overlay-icon-btn" Content="⚙"
+                                Command="{Binding ToggleOverlaySettingsCommand}"
+                                ToolTip.Tip="Overlay Quick Settings"
+                                AutomationProperties.Name="Overlay settings"/>
+                        <Button Grid.Column="5" x:Name="MinimizeToBallButton" Classes="overlay-icon-btn" Content="—"
+                                Command="{Binding CollapseOverlayToBallCommand}"
+                                ToolTip.Tip="Minimize to Floating Ball Form (click ball to expand)"
+                                AutomationProperties.Name="Minimize overlay to ball"/>
+                        <Button Grid.Column="6" Classes="overlay-close" Content="✕" Click="OnHideClick" ToolTip.Tip="Hide overlay (Ctrl+O)"
+                                AutomationProperties.Name="Hide overlay"/>
+                    </Grid>
+
+                    <!-- Inline Overlay Quick Settings Drawer (collapsed by default so standard card height is preserved) -->
+                    <Border x:Name="OverlayInlineSettingsPanel"
+                            IsVisible="{Binding OverlaySettingsOpen, FallbackValue=False}"
+                            Margin="0,6,0,2" CornerRadius="11"
+                            Background="#EE060D1A" BorderBrush="#4438BDF8" BorderThickness="1" Padding="9,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="OVERLAY QUICK SETTINGS" FontSize="8.5" FontWeight="Black" LetterSpacing="1.2" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="● Ball Form" Command="{Binding CollapseOverlayToBallCommand}"
+                                        Classes="primary" Padding="8,2" FontSize="9.5" FontWeight="Bold"/>
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal">
+                                <CheckBox Content="Compact" IsChecked="{Binding OverlayCompact, Mode=TwoWay}" FontSize="10" Margin="0,0,10,2"/>
+                                <CheckBox Content="Gaming HUD" IsChecked="{Binding OverlayGamingHudMode, Mode=TwoWay}" FontSize="10" Margin="0,0,10,2"/>
+                                <CheckBox Content="Topmost" IsChecked="{Binding OverlayTopmost, Mode=TwoWay}" FontSize="10" Margin="0,0,10,2"/>
+                                <CheckBox Content="Glass" IsChecked="{Binding OverlayTransparent, Mode=TwoWay}" FontSize="10" Margin="0,0,4,2"/>
+                            </WrapPanel>
+                            <Grid ColumnDefinitions="46,*" ColumnSpacing="6">
+                                <TextBlock Text="ACCENT" Classes="overlay-label" FontSize="8"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding OverlayAccentNames}" SelectedItem="{Binding OverlayAccent, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" FontSize="10" Padding="6,2"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="46,*,34" ColumnSpacing="6">
+                                <TextBlock Text="SCALE" Classes="overlay-label" FontSize="8"/>
+                                <Slider Grid.Column="1" Minimum="0.8" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        Value="{Binding OverlayScale, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding OverlayScale, StringFormat='{}{0:P0}'}" FontSize="9.5" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Content="Open FANZi" Command="{Binding ShowWindowCommand}" Classes="ghost" HorizontalAlignment="Stretch" Padding="6,3" FontSize="9.5"/>
+                                <Button Grid.Column="1" Content="Overlay Studio ↗" Command="{Binding OpenOverlayStudioCommand}" Classes="ghost" HorizontalAlignment="Stretch" Padding="6,3" FontSize="9.5"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
-                    <Button Grid.Column="4" Classes="overlay-close" Content="✕" Click="OnHideClick" ToolTip.Tip="Hide overlay (Ctrl+O)"
-                            AutomationProperties.Name="Hide overlay"/>
-                </Grid>
 
-                <!-- v5.0 Live Gaming HUD Strip: FPS · Frame-Time ms · Watts · Ping · Profile -->
-                <Border IsVisible="{Binding OverlayGamingHudMode}" Margin="0,6,0,0" CornerRadius="10"
-                        Background="#CC060E1C" BorderBrush="#4438BDF8" BorderThickness="1" Padding="8,6">
-                    <StackPanel Spacing="5">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="LIVE GAMING HUD" FontSize="8.5" FontWeight="Black" LetterSpacing="1.5" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                            <Border Grid.Column="1" CornerRadius="5" Background="#1A34D399" Padding="5,1">
-                                <TextBlock Text="{Binding HudActiveProfileBadge}" FontSize="8.5" FontWeight="Black" Foreground="#34D399"/>
-                            </Border>
-                        </Grid>
-                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="FPS" FontSize="8" Foreground="#6080A6"/>
-                                <TextBlock Text="{Binding HudFpsText}" FontSize="11.5" FontWeight="Black" Foreground="#34D399"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="FRAME" FontSize="8" Foreground="#6080A6"/>
-                                <TextBlock Text="{Binding HudFrameTimeText}" FontSize="11" FontWeight="Black" Foreground="#38BDF8"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="POWER" FontSize="8" Foreground="#6080A6"/>
-                                <TextBlock Text="{Binding HudWattsText}" FontSize="11" FontWeight="Black" Foreground="#FBBF24"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="3">
-                                <TextBlock Text="PING" FontSize="8" Foreground="#6080A6"/>
-                                <TextBlock Text="{Binding HudPingText}" FontSize="11" FontWeight="Black" Foreground="#A78BFA"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
+                    <!-- v5.0 Live Gaming HUD Strip: FPS · Frame-Time ms · Watts · Ping · Profile -->
+                    <Border IsVisible="{Binding OverlayGamingHudMode}" Margin="0,6,0,0" CornerRadius="10"
+                            Background="#CC060E1C" BorderBrush="#4438BDF8" BorderThickness="1" Padding="8,6">
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="LIVE GAMING HUD" FontSize="8.5" FontWeight="Black" LetterSpacing="1.5" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" CornerRadius="5" Background="#1A34D399" Padding="5,1">
+                                    <TextBlock Text="{Binding HudActiveProfileBadge}" FontSize="8.5" FontWeight="Black" Foreground="#34D399"/>
+                                </Border>
+                            </Grid>
+                            <Grid ColumnDefinitions="0.95*,0.95*,1.15*,0.95*" ColumnSpacing="4">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="FPS" FontSize="8" Foreground="#6080A6"/>
+                                    <TextBlock Text="{Binding HudFpsText}" FontSize="11" FontWeight="Black" Foreground="#34D399" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="FRAME" FontSize="8" Foreground="#6080A6"/>
+                                    <TextBlock Text="{Binding HudFrameTimeText}" FontSize="11" FontWeight="Black" Foreground="#38BDF8" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="POWER" FontSize="8" Foreground="#6080A6"/>
+                                    <TextBlock Text="{Binding HudWattsText}" FontSize="11" FontWeight="Black" Foreground="#FBBF24" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3">
+                                    <TextBlock Text="PING" FontSize="8" Foreground="#6080A6"/>
+                                    <TextBlock Text="{Binding HudPingText}" FontSize="11" FontWeight="Black" Foreground="#A78BFA" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                <!-- Mini CPU / GPU gauges (UniformGrid: one visible gauge centres itself) -->
-                <UniformGrid x:Name="OverlayGauges" Rows="1" Margin="0,6,0,0" IsVisible="{Binding OverlayGaugesVisible}">
-                    <StackPanel Spacing="0" IsVisible="{Binding OverlayShowCpu}">
-                        <controls:ThermalGauge Value="{Binding CpuGaugeTempValue}"
-                                               Size="84" Thickness="7" Label="CPU" Unit="°C"/>
-                        <!-- Optional CPU temperature sparkline, last 5 min; tucked into the gauge's open bottom -->
-                        <controls:ThermalHistoryChart x:Name="CpuSparkline" ShowLabels="False" Height="20" Width="104"
-                                                      Margin="0,-6,0,0" StrokeThickness="1.5"
-                                                      HorizontalAlignment="Center"
-                                                      IsVisible="{Binding OverlaySparklineVisible}"
-                                                      History="{Binding History.CpuTemperature}"
-                                                      TimeWindow="0:5:0"
-                                                      Revision="{Binding HistoryRevision}"
-                                                      AutomationProperties.Name="CPU temperature, last 5 minutes"/>
-                    </StackPanel>
-                    <controls:ThermalGauge Value="{Binding GpuCoreTempValue}" VerticalAlignment="Top"
-                                           IsVisible="{Binding OverlayShowGpu}"
-                                           Size="84" Thickness="7" Label="GPU" Unit="°C"/>
-                </UniformGrid>
+                    <!-- Mini CPU / GPU gauges -->
+                    <UniformGrid x:Name="OverlayGauges" Rows="1" Margin="0,6,0,0" IsVisible="{Binding OverlayGaugesVisible}">
+                        <StackPanel Spacing="0" IsVisible="{Binding OverlayShowCpu}">
+                            <controls:ThermalGauge Value="{Binding CpuGaugeTempValue}"
+                                                   Size="84" Thickness="7" Label="CPU" Unit="°C"/>
+                            <controls:ThermalHistoryChart x:Name="CpuSparkline" ShowLabels="False" Height="20" Width="104"
+                                                          Margin="0,-6,0,0" StrokeThickness="1.5"
+                                                          HorizontalAlignment="Center"
+                                                          IsVisible="{Binding OverlaySparklineVisible}"
+                                                          History="{Binding History.CpuTemperature}"
+                                                          TimeWindow="0:5:0"
+                                                          Revision="{Binding HistoryRevision}"
+                                                          AutomationProperties.Name="CPU temperature, last 5 minutes"/>
+                        </StackPanel>
+                        <controls:ThermalGauge Value="{Binding GpuCoreTempValue}" VerticalAlignment="Top"
+                                               IsVisible="{Binding OverlayShowGpu}"
+                                               Size="84" Thickness="7" Label="GPU" Unit="°C"/>
+                    </UniformGrid>
 
-                <!-- Expanded rows (compact mode hides them): label · gradient bar · value -->
-                <StackPanel x:Name="OverlayBars" Spacing="6" Margin="0,6,0,0" IsVisible="{Binding !OverlayCompact}">
-                    <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayFanRowVisible}">
-                        <TextBlock Classes="overlay-label" Text="FAN/PUMP"/>
-                        <ProgressBar Grid.Column="1" Classes="thin" Maximum="3000" Value="{Binding CpuFanRpmValue}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding CpuFanRpmValue, StringFormat='{}{0:F0} RPM'}"/>
-                    </Grid>
-                    <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayCpuLoadRowVisible}">
-                        <TextBlock Classes="overlay-label" Text="CPU LOAD"/>
-                        <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding CpuLoadValue}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding CpuTotalLoad}"/>
-                    </Grid>
-                    <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayGpuLoadRowVisible}">
-                        <TextBlock Classes="overlay-label" Text="GPU LOAD"/>
-                        <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding GpuLoadValue}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding GpuLoad}"/>
-                    </Grid>
-                    <Grid x:Name="OverlayRamRow" ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayRamRowVisible}">
-                        <TextBlock Classes="overlay-label" Text="RAM"/>
-                        <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding RamUsedPercentValue}" VerticalAlignment="Center"
-                                     ToolTip.Tip="{Binding RamUsageText}"/>
-                        <TextBlock Grid.Column="2" Classes="overlay-value" Text="{Binding RamUsageText}"/>
-                    </Grid>
-                    <StackPanel x:Name="OverlayNetworkRow" Spacing="3" IsVisible="{Binding OverlayNetworkRowVisible}">
-                        <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8">
-                            <TextBlock Classes="overlay-label" Text="NET ↓"/>
-                            <ProgressBar Grid.Column="1" Classes="thin net-down" Maximum="{Binding NetworkManagerVm.PeakBps}"
-                                         Value="{Binding NetworkManagerVm.DownloadBps}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Classes="overlay-value" Foreground="#67E8F9" Text="{Binding NetworkManagerVm.TotalDownloadRate}"/>
+                    <!-- Expanded rows -->
+                    <StackPanel x:Name="OverlayBars" Spacing="6" Margin="0,6,0,0" IsVisible="{Binding !OverlayCompact}">
+                        <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayFanRowVisible}">
+                            <TextBlock Classes="overlay-label" Text="FAN/PUMP"/>
+                            <ProgressBar Grid.Column="1" Classes="thin" Maximum="3000" Value="{Binding CpuFanRpmValue}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding CpuFanRpmValue, StringFormat='{}{0:F0} RPM'}"/>
                         </Grid>
-                        <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8">
-                            <TextBlock Classes="overlay-label" Text="NET ↑"/>
-                            <ProgressBar Grid.Column="1" Classes="thin net-up" Maximum="{Binding NetworkManagerVm.PeakBps}"
-                                         Value="{Binding NetworkManagerVm.UploadBps}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Classes="overlay-value" Foreground="#C4B5FD" Text="{Binding NetworkManagerVm.TotalUploadRate}"/>
+                        <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayCpuLoadRowVisible}">
+                            <TextBlock Classes="overlay-label" Text="CPU LOAD"/>
+                            <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding CpuLoadValue}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding CpuTotalLoad}"/>
                         </Grid>
+                        <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayGpuLoadRowVisible}">
+                            <TextBlock Classes="overlay-label" Text="GPU LOAD"/>
+                            <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding GpuLoadValue}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Classes="overlay-value" controls:AnimatedNumber.Text="{Binding GpuLoad}"/>
+                        </Grid>
+                        <Grid x:Name="OverlayRamRow" ColumnDefinitions="64,*,72" ColumnSpacing="8" IsVisible="{Binding OverlayRamRowVisible}">
+                            <TextBlock Classes="overlay-label" Text="RAM"/>
+                            <ProgressBar Grid.Column="1" Classes="thin" Value="{Binding RamUsedPercentValue}" VerticalAlignment="Center"
+                                         ToolTip.Tip="{Binding RamUsageText}"/>
+                            <TextBlock Grid.Column="2" Classes="overlay-value" Text="{Binding RamUsageText}"/>
+                        </Grid>
+                        <StackPanel x:Name="OverlayNetworkRow" Spacing="3" IsVisible="{Binding OverlayNetworkRowVisible}">
+                            <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8">
+                                <TextBlock Classes="overlay-label" Text="NET ↓"/>
+                                <ProgressBar Grid.Column="1" Classes="thin net-down" Maximum="{Binding NetworkManagerVm.PeakBps}"
+                                             Value="{Binding NetworkManagerVm.DownloadBps}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Classes="overlay-value" Foreground="#67E8F9" Text="{Binding NetworkManagerVm.TotalDownloadRate}"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="64,*,72" ColumnSpacing="8">
+                                <TextBlock Classes="overlay-label" Text="NET ↑"/>
+                                <ProgressBar Grid.Column="1" Classes="thin net-up" Maximum="{Binding NetworkManagerVm.PeakBps}"
+                                             Value="{Binding NetworkManagerVm.UploadBps}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Classes="overlay-value" Foreground="#C4B5FD" Text="{Binding NetworkManagerVm.TotalUploadRate}"/>
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
+
+                    <TextBlock x:Name="OverlayHint" Text="Drag to move · — for Ball Form · ⚙ for Settings"
+                               Classes="muted" FontSize="9" HorizontalAlignment="Center" Margin="0,6,0,0"
+                               IsVisible="{Binding !OverlayCompact}"/>
                 </StackPanel>
+            </Border>
 
-                <TextBlock x:Name="OverlayHint" Text="Drag to move · right-click to customise"
-                           Classes="muted" FontSize="9" HorizontalAlignment="Center" Margin="0,6,0,0"
-                           IsVisible="{Binding !OverlayCompact}"/>
-            </StackPanel>
-        </Border>
+            <!-- ═════ 2. FLOATING BALL FORM (CLICK TO EXPAND · DRAG TO MOVE) ═════ -->
+            <Border x:Name="BallRoot"
+                    IsVisible="{Binding OverlayBallMode, FallbackValue=False}"
+                    Width="82" Height="82"
+                    Margin="{x:Static views:MiniOverlayWindow.ShadowMargin}"
+                    CornerRadius="999"
+                    BorderThickness="2.2"
+                    BorderBrush="{StaticResource AccentGradient}"
+                    Background="#F006101F"
+                    BoxShadow="0 4 16 0 #9938BDF8, inset 0 1 0 0 #35FFFFFF"
+                    Cursor="Hand"
+                    ToolTip.Tip="Click to expand IO-nity Overlay · Drag to move · Right-click for options">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="⤢ Expand Overlay Card" Command="{Binding ExpandOverlayFromBallCommand}"/>
+                        <MenuItem Header="⚙ Expand with Settings Open" Command="{Binding ToggleOverlaySettingsCommand}"/>
+                        <Separator/>
+                        <MenuItem Header="Snap to Top Right" Command="{Binding SnapOverlayCommand}" CommandParameter="TopRight"/>
+                        <MenuItem Header="Snap to Bottom Right" Command="{Binding SnapOverlayCommand}" CommandParameter="BottomRight"/>
+                        <MenuItem Header="Open Full FANZi App" Command="{Binding ShowWindowCommand}"/>
+                        <Separator/>
+                        <MenuItem Header="Hide Overlay" Click="OnHideClick"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <Panel>
+                    <!-- Subtle Ionity Fan Watermark -->
+                    <Image Source="/Assets/fanzi-icon.png" Width="54" Height="54" Opacity="0.14"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="1" IsHitTestVisible="False">
+                        <TextBlock x:Name="BallBrandText" Text="IO-nity" FontSize="8" FontWeight="Black" LetterSpacing="0.8"
+                                   Foreground="#38BDF8" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding OverlayBallTempText}" FontSize="18" FontWeight="Black"
+                                   Foreground="#F0F8FF" HorizontalAlignment="Center" Margin="0,-2,0,-1"/>
+                        <TextBlock Text="{Binding OverlayBallSubText}" FontSize="8.5" FontWeight="Bold"
+                                   Foreground="#86EFAC" HorizontalAlignment="Center"/>
+                        <Border Background="#2638BDF8" BorderBrush="#6638BDF8" BorderThickness="0.8"
+                                CornerRadius="999" Padding="6,0.5" Margin="0,2,0,0" HorizontalAlignment="Center">
+                            <TextBlock Text="⤢ EXPAND" FontSize="7" FontWeight="Black" Foreground="#BAE6FD"/>
+                        </Border>
+                    </StackPanel>
+                </Panel>
+            </Border>
+        </Panel>
     </LayoutTransformControl>
 </Window>

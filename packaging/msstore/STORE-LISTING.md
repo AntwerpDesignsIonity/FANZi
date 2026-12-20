@@ -49,14 +49,14 @@ Because FANZi reads hardware thermal sensors & fan controllers via LibreHardware
   > - **RGB Studio & App Coexistence**: Unified OpenRGB lighting control with Smart Ambient scenes, Typing FX, and peaceful per-device sharing with vendor apps and Windows Dynamic Lighting.
   > - **Thermal Bench & System Tools**: Repeatable all-core cooling benchmark with grading, plus disk optimiser, drive health, task/network/power monitors, and a customizable floating Mini Overlay.
   > - **Privacy-First**: Zero ads, zero tracking, zero mandatory accounts. All sensor history and settings stay locally on your PC.
-- **What's New in Version 1.0.0**:
-  > Initial Microsoft Store release of FANZi IO-nity featuring the Obsidian Studio Glass UI, precision telemetry gauges, AEDi Autopilot, Pump Guard, interactive Fan Curve Studio, Thermal Heatmap, RGB Studio, Thermal Bench, and floating Mini Overlay.
+- **What's New in Version 9.0.0**:
+  > Flagship v9.0.0 release of FANZi by Ionity: Signature Light Blue & Custom RGB running perimeter tracer, top-right Quick Settings & About Gear, Floating Ball Form overlay (1-click expand, minimize button & inline settings), 100% automated zero-lock Native Clipboard with smart Markdown/CSV transforms & Privacy Guard, Dual-Sensor CPU+VRM cooling safety guard, Universal Any-Board RGB sync, and 1-click automation dropdowns + carousels across all 12 tabs.
 - **Search Terms (7 max)**:
   `fan control`, `hardware monitor`, `cpu temperature`, `rgb control`, `gpu temp`, `cooling benchmark`, `pc telemetry`
 - **Privacy Policy URL**:
-  `https://github.com/AntwerpDesignsIonity/FANZi/blob/Root-Main/docs/CODE_SIGNING_POLICY.md#privacy-policy`
+  `https://www.ionity.co.za`
 - **Support / Website URL**:
-  `https://github.com/AntwerpDesignsIonity/FANZi`
+  `https://www.ionity.co.za`
 
 ---
 

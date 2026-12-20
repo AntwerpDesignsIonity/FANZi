@@ -139,6 +139,9 @@ public sealed class AppSettings
     /// <summary>Overlay layout: compact = header + gauges only, expanded = gauges + bars + sparkline; added in v5, default expanded.</summary>
     public bool OverlayCompact { get; set; }
 
+    /// <summary>v9.0 Floating Ball Form: collapses the desktop overlay into a circular glowing orb with 1-click expand.</summary>
+    public bool OverlayBallMode { get; set; }
+
     /// <summary>
     /// Running temperature line around the main window frame (blue cold, green stable, red hot); added in 4.1,
     /// default on. Older settings files lack the field, so they pick up the default without a migration step.

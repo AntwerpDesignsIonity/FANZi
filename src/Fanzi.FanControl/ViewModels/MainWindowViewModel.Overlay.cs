@@ -28,8 +28,17 @@ public partial class MainWindowViewModel
     [ObservableProperty] private bool _overlayShowNetwork = true;
     [ObservableProperty] private bool _overlayShowHealth = true;
     [ObservableProperty] private bool _overlayShowClock;
+    [ObservableProperty] private bool _overlayBallMode;
+    [ObservableProperty] private bool _overlaySettingsOpen;
     [ObservableProperty] private double _overlayScale = 1.0;
     [ObservableProperty] private string _overlayAccent = OverlayAccentModel.All[0].Name;
+
+    /// <summary>True when the full/compact card is shown; false when minimized into Floating Ball Form.</summary>
+    public bool OverlayCardVisible => !OverlayBallMode;
+
+    /// <summary>Compact readouts displayed inside the Floating Ball Form orb.</summary>
+    public string OverlayBallTempText => CpuGaugeTempValue is double ct ? $"{Math.Round(ct):F0}°C" : "—°C";
+    public string OverlayBallSubText => $"G {(GpuCoreTempValue is double gt ? $"{Math.Round(gt):F0}°" : "—")} · H{HealthScoreValue:F0}";
 
     /// <summary>Accent preset names for the Settings picker.</summary>
     public IReadOnlyList<string> OverlayAccentNames => OverlayAccentModel.Names;
@@ -69,6 +78,10 @@ public partial class MainWindowViewModel
     public IRelayCommand<string> SetOverlayScaleCommand { get; private set; } = null!;
     public IRelayCommand<string> SetOverlayAccentCommand { get; private set; } = null!;
     public IRelayCommand OpenOverlayStudioCommand { get; private set; } = null!;
+    public IRelayCommand CollapseOverlayToBallCommand { get; private set; } = null!;
+    public IRelayCommand ExpandOverlayFromBallCommand { get; private set; } = null!;
+    public IRelayCommand ToggleOverlayBallModeCommand { get; private set; } = null!;
+    public IRelayCommand ToggleOverlaySettingsCommand { get; private set; } = null!;
 
     /// <summary>Tab index of Settings (Dashboard … Alerts, Settings).</summary>
     public const int SettingsTabIndex = 11; // 12 tabs since 4.3 (Bench) — was still 10 and opened Alerts
@@ -95,6 +108,14 @@ public partial class MainWindowViewModel
             SelectedTabIndex = SettingsTabIndex;
             OverlayStudioRequested?.Invoke(this, EventArgs.Empty);
         });
+        CollapseOverlayToBallCommand = new RelayCommand(() => { OverlaySettingsOpen = false; OverlayBallMode = true; });
+        ExpandOverlayFromBallCommand = new RelayCommand(() => OverlayBallMode = false);
+        ToggleOverlayBallModeCommand = new RelayCommand(() => OverlayBallMode = !OverlayBallMode);
+        ToggleOverlaySettingsCommand = new RelayCommand(() =>
+        {
+            if (OverlayBallMode) OverlayBallMode = false;
+            OverlaySettingsOpen = !OverlaySettingsOpen;
+        });
         _memorySync = LiveSyncHub.Shared.Register("Memory", CollectMemoryAsync);
         ApplyMemory(SystemMemory.Read());
     }
@@ -112,6 +133,8 @@ public partial class MainWindowViewModel
     private void ApplyMemory(SystemMemory.Reading? reading)
     {
         OverlayClock = DateTime.Now.ToString("HH:mm");
+        OnPropertyChanged(nameof(OverlayBallTempText));
+        OnPropertyChanged(nameof(OverlayBallSubText));
         if (reading is not SystemMemory.Reading r) return;
         RamUsedPercentValue = Math.Round(r.UsedPercent, 1);
         RamUsageText = r.Display;
@@ -123,6 +146,8 @@ public partial class MainWindowViewModel
         OverlayShowGpuLoad = OverlayShowRam = OverlayShowNetwork = OverlayShowHealth = true;
         OverlayShowClock = false;
         OverlayCompact = false;
+        OverlayBallMode = false;
+        OverlaySettingsOpen = false;
         OverlayScale = 1.0;
         OverlayAccent = OverlayAccentModel.All[0].Name;
         OverlayTransparent = false;
@@ -142,6 +167,7 @@ public partial class MainWindowViewModel
         OverlayShowNetwork = _appSettings.OverlayShowNetwork;
         OverlayShowHealth = _appSettings.OverlayShowHealth;
         OverlayShowClock = _appSettings.OverlayShowClock;
+        OverlayBallMode = _appSettings.OverlayBallMode;
         OverlayScale = Math.Clamp(_appSettings.OverlayScale <= 0 ? 1.0 : _appSettings.OverlayScale, OverlayScaleMin, OverlayScaleMax);
         OverlayAccent = OverlayAccentModel.ByName(_appSettings.OverlayAccent).Name;
     }
@@ -173,6 +199,17 @@ public partial class MainWindowViewModel
     partial void OnOverlayShowNetworkChanged(bool value) { NotifyOverlayRows(); SaveOverlayStudio(s => s.OverlayShowNetwork = value); }
     partial void OnOverlayShowHealthChanged(bool value) => SaveOverlayStudio(s => s.OverlayShowHealth = value);
     partial void OnOverlayShowClockChanged(bool value) => SaveOverlayStudio(s => s.OverlayShowClock = value);
+
+    partial void OnOverlayBallModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(OverlayCardVisible));
+        OnPropertyChanged(nameof(OverlayBallTempText));
+        OnPropertyChanged(nameof(OverlayBallSubText));
+        SaveOverlayStudio(s => s.OverlayBallMode = value);
+    }
+
+    partial void OnOverlaySettingsOpenChanged(bool value)
+        => OverlayLayoutChanged?.Invoke(this, EventArgs.Empty);
 
     partial void OnOverlayScaleChanged(double value)
     {

@@ -466,6 +466,25 @@ public sealed class ScreenshotTests
             Capture(overlay, "overlay-custom.png", (int)overlay.Bounds.Width, (int)overlay.Bounds.Height);
             Assert.Equal(1.25, scope.Settings.LastSaved!.OverlayScale);
             Assert.Equal("Ember", scope.Settings.LastSaved!.OverlayAccent);
+
+            // v9.0: Minimize to Floating Ball Form + Click to Expand + Inline Settings Drawer
+            scope.Vm.OverlayScale = 1.0;
+            scope.Vm.OverlayAccent = "Ionity Blue";
+            scope.Vm.CollapseOverlayToBallCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(scope.Vm.OverlayBallMode);
+            Assert.True(overlay.FindControl<Border>("BallRoot")!.IsEffectivelyVisible);
+            Assert.False(overlay.FindControl<Border>("DragRoot")!.IsEffectivelyVisible);
+            Assert.Equal((int)(MiniOverlayWindow.BallSize + 2 * MiniOverlayWindow.ShadowMargin.Left), (int)overlay.Bounds.Width);
+            Capture(overlay, "overlay-ball.png", (int)overlay.Bounds.Width, (int)overlay.Bounds.Height);
+
+            // Expand from Ball & open Inline Settings Drawer
+            scope.Vm.ExpandOverlayFromBallCommand.Execute(null);
+            scope.Vm.ToggleOverlaySettingsCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(scope.Vm.OverlayBallMode);
+            Assert.True(overlay.FindControl<Border>("OverlayInlineSettingsPanel")!.IsEffectivelyVisible);
+            Capture(overlay, "overlay-settings.png", (int)overlay.Bounds.Width, (int)overlay.Bounds.Height);
         }
         finally
         {

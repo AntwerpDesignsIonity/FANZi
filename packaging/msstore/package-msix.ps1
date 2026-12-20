@@ -12,8 +12,8 @@ param(
     [string]$PackageName = "IonityGlobal.FANZibyIonity",
     [string]$Publisher = "CN=B9903C8B-906B-4173-BE4B-E62A17109211",
     [string]$PublisherDisplayName = "Ionity Global",
-    [string]$StoreVersion = "1.0.0.0",
-    [bool]$IncludeAllowElevation = $true,
+    [string]$StoreVersion = "9.0.0.0",
+    [bool]$IncludeAllowElevation = $false,
     [switch]$TestSign
 )
 
@@ -62,6 +62,7 @@ Write-Host "[1/4] Publishing self-contained win-x64 app for MSIX..." -Foreground
     -c Release `
     -r win-x64 `
     --self-contained true `
+    -p:StoreMsixBuild=true `
     -p:PublishSingleFile=false `
     -p:PublishReadyToRun=false `
     -p:DebugType=None `
@@ -144,7 +145,7 @@ $manifest = $manifest.Replace("__ELEVATION_CAPABILITY__", $elevationXml)
 Set-Content -Path (Join-Path $StageDir "AppxManifest.xml") -Value $manifest -Encoding UTF8
 
 # 5. Pack MSIX with MakeAppx
-$MsixName = "FANZi-IO-nity-v$StoreVersion-win-x64.msix"
+$MsixName = "FANZi-by-Ionity-v$StoreVersion-win-x64.msix"
 $MsixPath = Join-Path $OutDir $MsixName
 if (Test-Path $MsixPath) { Remove-Item -Force $MsixPath }
 

@@ -2240,6 +2240,7 @@
                                             <CheckBox Content="Health" IsChecked="{Binding OverlayShowHealth}" Margin="0,0,16,6"/>
                                             <CheckBox Content="Clock" IsChecked="{Binding OverlayShowClock}" Margin="0,0,16,6"/>
                                             <CheckBox Content="Compact (gauges only)" IsChecked="{Binding OverlayCompact}" Margin="0,0,16,6"/>
+                                            <CheckBox Content="Floating Ball Form (click orb to expand)" IsChecked="{Binding OverlayBallMode}" Margin="0,0,16,6"/>
                                         </WrapPanel>
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,*" ColumnSpacing="12">
                                             <TextBlock Text="Size" Foreground="#A0C0E0" FontSize="13" VerticalAlignment="Center"/>

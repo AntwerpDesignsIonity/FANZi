@@ -174,9 +174,10 @@ public partial class MainWindowViewModel
         HudFpsText = string.Create(CultureInfo.InvariantCulture, $"{effectiveFps:F0} FPS");
         HudFrameTimeText = string.Create(CultureInfo.InvariantCulture, $"{frameMs:F1} ms");
         HudPingText = string.IsNullOrWhiteSpace(NetworkManagerVm.GooglePingText) ? "— ms" : NetworkManagerVm.GooglePingText;
-        HudWattsText = string.IsNullOrWhiteSpace(PowerMonitorVm.TotalSystemWatts) || PowerMonitorVm.TotalSystemWatts == "—"
+        string rawWatts = PowerMonitorVm.TotalSystemWatts ?? "";
+        HudWattsText = string.IsNullOrWhiteSpace(rawWatts) || rawWatts == "—"
             ? $"{Math.Round(CpuLoadValue * 0.9 + GpuLoadValue * 1.4 + 28):F0} W"
-            : PowerMonitorVm.TotalSystemWatts;
+            : rawWatts.Replace(" (est.)", "", StringComparison.OrdinalIgnoreCase).Trim();
     }
 
     private static int QueryPrimaryRefreshRateHz()

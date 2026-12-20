@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Fanzi.FanControl.Models;
 using Fanzi.FanControl.Services;
 using Fanzi.FanControl.ViewModels;
@@ -15,9 +17,9 @@ using System.Runtime.Versioning;
 namespace Fanzi.FanControl.Views;
 
 /// <summary>
-/// Floating always-on-top mini overlay (v4 Overlay Studio). Sizes itself to its content, can be scaled and
-/// recoloured, remembers its position (clamped back onto a visible screen every time it is shown) and snaps
-/// to screen corners from the context menu.
+/// Floating always-on-top mini overlay (v9.0 Overlay Studio + Floating Ball Form). Sizes itself to its content,
+/// collapses into a circular glowing Ball Form (click to expand, drag to move), includes an inline Settings drawer,
+/// and remembers its clamped screen position.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public partial class MiniOverlayWindow : Window
@@ -25,20 +27,11 @@ public partial class MiniOverlayWindow : Window
     private static readonly TimeSpan PositionSaveDelay = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan RgbSyncInterval = TimeSpan.FromMilliseconds(66);
 
-    /// <summary>
-    /// Transparent ring around the card that only exists so the glow isn't clipped. It is part of the
-    /// window and would swallow clicks meant for whatever is behind it, so it equals the glow blur
-    /// radius and nothing more.
-    /// </summary>
     public static Thickness ShadowMargin { get; } = new(10);
-
-    /// <summary>Card width at 100 % (the window adds <see cref="ShadowMargin"/> on both sides).</summary>
     public const double CardWidth = 280;
-
-    /// <summary>Upper bound of the expanded window height at 100 % with every row on (layout tests).</summary>
+    public const double BallSize = 82;
     public const double ExpandedHeight = 360;
 
-    // Same navy as the cards; the transparent mode uses it with alpha from OverlayOpacity.
     private static readonly Color SurfaceColor = Color.FromRgb(0x0A, 0x12, 0x20);
 
     private readonly DispatcherTimer _positionSaveTimer;
@@ -48,6 +41,12 @@ public partial class MiniOverlayWindow : Window
     private bool _suppressPositionSave;
     private DateTime _lastRgbSync = DateTime.MinValue;
 
+    // Smart Drag vs Single-Click Expand state for Floating Ball Form
+    private bool _ballPointerDown;
+    private bool _ballDragging;
+    private PixelPoint _ballPressScreen;
+    private PixelPoint _ballStartWindowPos;
+
     public MiniOverlayWindow()
     {
         InitializeComponent();
@@ -56,6 +55,10 @@ public partial class MiniOverlayWindow : Window
         _positionSaveTimer.Tick += OnPositionSaveTimerTick;
 
         DragRoot.PointerPressed += OnDragRootPointerPressed;
+        BallRoot.PointerPressed += OnBallRootPointerPressed;
+        BallRoot.PointerMoved += OnBallRootPointerMoved;
+        BallRoot.PointerReleased += OnBallRootPointerReleased;
+
         PositionChanged += OnPositionChanged;
         DataContextChanged += OnDataContextChanged;
         Opened += OnOpened;
@@ -64,8 +67,75 @@ public partial class MiniOverlayWindow : Window
 
     private void OnDragRootPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Source is Visual v &&
+            (v.FindAncestorOfType<Button>() is not null ||
+             v.FindAncestorOfType<ToggleButton>() is not null ||
+             v.FindAncestorOfType<Slider>() is not null ||
+             v.FindAncestorOfType<ComboBox>() is not null))
+        {
+            return;
+        }
+        BeginMoveDrag(e);
+    }
+
+    private void OnBallRootPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            BeginMoveDrag(e);
+        {
+            _ballPointerDown = true;
+            _ballDragging = false;
+            _ballPressScreen = this.PointToScreen(e.GetPosition(this));
+            _ballStartWindowPos = Position;
+            e.Pointer.Capture(BallRoot);
+            e.Handled = true;
+        }
+    }
+
+    private void OnBallRootPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_ballPointerDown) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _ballPointerDown = false;
+            _ballDragging = false;
+            return;
+        }
+        var curScreen = this.PointToScreen(e.GetPosition(this));
+        int dx = curScreen.X - _ballPressScreen.X;
+        int dy = curScreen.Y - _ballPressScreen.Y;
+        if (!_ballDragging && (dx * dx + dy * dy) > 25)
+            _ballDragging = true;
+
+        if (_ballDragging)
+            Position = new PixelPoint(_ballStartWindowPos.X + dx, _ballStartWindowPos.Y + dy);
+    }
+
+    private void OnBallRootPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.Pointer.Captured == BallRoot)
+            e.Pointer.Capture(null);
+
+        bool wasClick = _ballPointerDown && !_ballDragging && e.InitialPressMouseButton == MouseButton.Left;
+        bool wasDrag = _ballDragging;
+        _ballPointerDown = false;
+        _ballDragging = false;
+
+        if (wasClick && _vm is not null)
+        {
+            _vm.OverlayBallMode = false;
+            e.Handled = true;
+        }
+        else if (wasDrag)
+        {
+            KeepOnScreen();
+            SavePosition();
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
     }
 
     private void OnHideClick(object? sender, RoutedEventArgs e)
@@ -93,7 +163,7 @@ public partial class MiniOverlayWindow : Window
         ApplyScale();
         ApplyAccent();
         UpdateHealthPill();
-        RestorePosition(); // estimate before the first show; OnOpened clamps again with the real size
+        RestorePosition();
     }
 
     private void Unhook()
@@ -126,6 +196,9 @@ public partial class MiniOverlayWindow : Window
             case nameof(MainWindowViewModel.OverlayAccent):
                 ApplyAccent();
                 break;
+            case nameof(MainWindowViewModel.OverlayBallMode):
+                Dispatcher.UIThread.Post(KeepOnScreen, DispatcherPriority.Loaded);
+                break;
         }
     }
 
@@ -134,7 +207,6 @@ public partial class MiniOverlayWindow : Window
         if (e.PropertyName != nameof(RgbControlViewModel.PreviewColor) || _vm is null || !IsVisible) return;
         if (!OverlayAccent.ByName(_vm.OverlayAccent).IsRgbSync) return;
 
-        // PreviewColor ticks at 30 fps; ~15 fps is plenty for a border tint.
         var now = DateTime.UtcNow;
         if (now - _lastRgbSync < RgbSyncInterval) return;
         _lastRgbSync = now;
@@ -148,13 +220,11 @@ public partial class MiniOverlayWindow : Window
     {
         _positionRestored = false;
         RestorePosition();
-        // Once more after the first layout pass, when SizeToContent has produced the real size.
         Dispatcher.UIThread.Post(() => { _positionRestored = false; RestorePosition(); }, DispatcherPriority.Loaded);
     }
 
     private void OnClosed(object? sender, EventArgs e)
     {
-        // Flush a pending (debounced) position save before letting go of the view model.
         if (_positionSaveTimer.IsEnabled)
         {
             _positionSaveTimer.Stop();
@@ -164,10 +234,6 @@ public partial class MiniOverlayWindow : Window
         Unhook();
     }
 
-    /// <summary>
-    /// Called after every Show: re-asserts Topmost (Windows can drop it after display changes) and pulls the
-    /// window back onto a screen if a monitor was unplugged or the resolution changed while it was hidden.
-    /// </summary>
     public void BringIntoView()
     {
         if (_vm?.OverlayTopmost == true)
@@ -180,11 +246,6 @@ public partial class MiniOverlayWindow : Window
 
     // ── Look ──────────────────────────────────────────────────────────────────
 
-    /// <summary>
-    /// The window stays transparent in both modes (so the rounded corners never show a square
-    /// backdrop); only the DragRoot surface changes: alpha tint when transparent, solid otherwise.
-    /// Solid colour with alpha avoids AcrylicBlur, which is broken on many Windows 11 builds.
-    /// </summary>
     private void ApplyTransparency()
     {
         if (_vm is null) return;
@@ -192,9 +253,11 @@ public partial class MiniOverlayWindow : Window
         Background = Brushes.Transparent;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
 
-        DragRoot.Background = _vm.OverlayTransparent
+        var brush = _vm.OverlayTransparent
             ? new SolidColorBrush(TemperatureColorScale.WithAlpha(SurfaceColor, Math.Clamp(_vm.OverlayOpacity, 0.1, 1.0)))
             : new SolidColorBrush(SurfaceColor);
+        DragRoot.Background = brush;
+        BallRoot.Background = brush;
     }
 
     private void ApplyScale()
@@ -205,7 +268,6 @@ public partial class MiniOverlayWindow : Window
         Dispatcher.UIThread.Post(KeepOnScreen, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Border gradient, glow and title in the chosen accent; RGB Sync uses the live effect colour.</summary>
     private void ApplyAccent()
     {
         if (_vm is null) return;
@@ -229,10 +291,15 @@ public partial class MiniOverlayWindow : Window
             GradientStops = { new GradientStop(start, 0), new GradientStop(end, 1) },
         };
         DragRoot.BorderBrush = gradient;
+        BallRoot.BorderBrush = gradient;
         OverlayTitle.Foreground = gradient;
-        DragRoot.BoxShadow = new BoxShadows(
+        BallBrandText.Foreground = gradient;
+
+        var shadows = new BoxShadows(
             new BoxShadow { Blur = 10, Color = glow },
             new[] { new BoxShadow { OffsetY = 1, Color = Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF), IsInset = true } });
+        DragRoot.BoxShadow = shadows;
+        BallRoot.BoxShadow = shadows;
     }
 
     private void UpdateHealthPill()
@@ -247,11 +314,8 @@ public partial class MiniOverlayWindow : Window
 
     // ── Position persistence ──────────────────────────────────────────────────
 
-    /// <summary>Current logical window size (falls back to a measure before the first layout pass).</summary>
     private Size CurrentLogicalSize()
     {
-        // SizeToContent: the content's desired size is the window size. Bounds lag behind (they still hold the
-        // platform's default size before the first layout), so they are only a fallback.
         if (Content is Control root)
         {
             root.Measure(Size.Infinity);
@@ -261,7 +325,6 @@ public partial class MiniOverlayWindow : Window
         return new Size(CardWidth + ShadowMargin.Left + ShadowMargin.Right, 240);
     }
 
-    /// <summary>Restores the saved position clamped onto a screen, or top-right of the primary screen.</summary>
     private void RestorePosition()
     {
         if (_vm is null || _positionRestored) return;
@@ -272,7 +335,6 @@ public partial class MiniOverlayWindow : Window
             var primary = screens?.Primary ?? screens?.All.FirstOrDefault();
             if (screens is null || primary is null) return;
 
-            // Each screen converts the logical size with its own scaling (mixed-DPI setups).
             var screenAreas = screens.All.Select(s => (s.WorkingArea, s.Scaling)).ToList();
 
             _suppressPositionSave = true;
@@ -290,7 +352,6 @@ public partial class MiniOverlayWindow : Window
         }
     }
 
-    /// <summary>Clamps the window fully onto the screen it is on (after resizes, scale changes and re-shows).</summary>
     private void KeepOnScreen()
     {
         try
@@ -342,8 +403,6 @@ public partial class MiniOverlayWindow : Window
     private void OnPositionChanged(object? sender, PixelPointEventArgs e)
     {
         if (_suppressPositionSave || _vm is null || !IsVisible) return;
-
-        // Debounce: dragging fires many events; save once the window has rested for 500 ms.
         _positionSaveTimer.Stop();
         _positionSaveTimer.Start();
     }
