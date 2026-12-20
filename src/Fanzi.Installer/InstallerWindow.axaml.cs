@@ -184,18 +184,19 @@ public partial class InstallerWindow : Window
             {
                 if (launchAfter)
                 {
-                    string launcherPath = Path.Combine(installPath, "Run_Ionity.exe");
-                    string exePath = File.Exists(launcherPath)
-                        ? launcherPath
-                        : Path.Combine(installPath, "Fanzi.FanControl.exe");
+                    string exePath = Path.Combine(installPath, "Fanzi.FanControl.exe");
                     if (File.Exists(exePath))
                     {
-                        Process.Start(new ProcessStartInfo
+                        try
                         {
-                            FileName = exePath,
-                            UseShellExecute = true,
-                            Verb = "runas"
-                        });
+                            Process.Start(new ProcessStartInfo
+                            {
+                                FileName = exePath,
+                                WorkingDirectory = installPath,
+                                UseShellExecute = true
+                            });
+                        }
+                        catch { }
                     }
                 }
                 Close();

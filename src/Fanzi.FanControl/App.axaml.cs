@@ -109,16 +109,26 @@ public partial class App : Application
 
             if (StartMinimizedFromArgs)
             {
+                // Launched by Windows logon task (--minimized): honour StartMinimized / tray mode.
                 MinimizeMainWindow(mainWindow, viewModel);
             }
             else
             {
-                // StartMinimized lives in settings, which load asynchronously — apply it once they're in.
-                viewModel.SettingsLoaded += (_, _) =>
+                // Direct user launch (Desktop shortcut, Start Menu, Installer): ALWAYS open visibly on desktop!
+                mainWindow.Opened += (_, _) => Dispatcher.UIThread.Post(() =>
                 {
-                    if (viewModel.StartMinimized)
-                        MinimizeMainWindow(mainWindow, viewModel);
-                };
+                    mainWindow.ShowInTaskbar = true;
+                    mainWindow.WindowState = WindowState.Normal;
+                    mainWindow.Activate();
+                });
+            }
+
+            // Ensure single-clicking or double-clicking the Tray Icon always restores the window cleanly on Win11
+            var trayIcons = TrayIcon.GetIcons(this);
+            if (trayIcons is { Count: > 0 })
+            {
+                trayIcons[0].Clicked += (_, _) =>
+                    Dispatcher.UIThread.Post(() => viewModel.ShowWindowCommand.Execute(null));
             }
 
             // v4: a newer FANZi build asks us to make way — shut down cleanly (fans restored in desktop.Exit).

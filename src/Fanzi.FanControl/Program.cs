@@ -73,7 +73,19 @@ sealed class Program
 
         try
         {
-            _showWindowEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWindowEventName);
+            if (OperatingSystem.IsWindows())
+            {
+                var security = new System.Security.AccessControl.EventWaitHandleSecurity();
+                security.AddAccessRule(new System.Security.AccessControl.EventWaitHandleAccessRule(
+                    new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null),
+                    System.Security.AccessControl.EventWaitHandleRights.Modify | System.Security.AccessControl.EventWaitHandleRights.Synchronize,
+                    System.Security.AccessControl.AccessControlType.Allow));
+                _showWindowEvent = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, ShowWindowEventName, out _, security);
+            }
+            else
+            {
+                _showWindowEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWindowEventName);
+            }
         }
         catch (Exception ex)
         {

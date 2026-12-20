@@ -399,6 +399,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (visible) ClearTrayAlert();
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindowAsync(nint hWnd, int nCmdShow);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(nint hWnd);
+
     private void ShowWindow()
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is not Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
@@ -410,9 +416,25 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         try
         {
+            window.ShowInTaskbar = true;
+            window.IsVisible = true;
             window.Show();
             window.WindowState = Avalonia.Controls.WindowState.Normal;
+
+            if (OperatingSystem.IsWindows() && window.TryGetPlatformHandle()?.Handle is { } hwnd && hwnd != nint.Zero)
+            {
+                const int SW_RESTORE = 9;
+                ShowWindowAsync(hwnd, SW_RESTORE);
+                SetForegroundWindow(hwnd);
+            }
+
+            // Brief Topmost pulse guarantees Windows 11 brings an elevated tray window in front of other apps
+            bool wasTopmost = window.Topmost;
+            window.Topmost = true;
             window.Activate();
+            window.Focus();
+            window.Topmost = wasTopmost;
+            SetWindowVisibility(true);
         }
         catch (InvalidOperationException ex)
         {
