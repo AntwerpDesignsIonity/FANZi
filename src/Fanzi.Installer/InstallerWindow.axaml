@@ -3,157 +3,246 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="using:Fanzi.Installer"
-        mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="520"
+        mc:Ignorable="d" d:DesignWidth="740" d:DesignHeight="760"
         x:Class="Fanzi.Installer.InstallerWindow"
-        Title="FANZI Installer"
-        Width="640" Height="640"
+        Title="FANZi by IONITY — Official Setup"
+        Width="740" Height="760"
         CanResize="True"
-        MinWidth="560" MinHeight="500"
+        MinWidth="660" MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="#050A12"
-        Icon="/Assets/ionity-logo.ico"
+        TransparencyLevelHint="AcrylicBlur, Blur, Transparent"
+        Background="Transparent"
+        SystemDecorations="None"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="32"
-        ExtendClientAreaChromeHints="NoChrome">
+        ExtendClientAreaChromeHints="NoChrome"
+        Icon="/Assets/fanzi-icon.ico">
+
+    <Window.Resources>
+        <LinearGradientBrush x:Key="IonityNeonBorder" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#CC00F5FF" Offset="0"/>
+            <GradientStop Color="#CC2563EB" Offset="0.35"/>
+            <GradientStop Color="#CC8B5CF6" Offset="0.72"/>
+            <GradientStop Color="#CC10B981" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="IonityWordmarkGrad" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#38BDF8" Offset="0"/>
+            <GradientStop Color="#60A5FA" Offset="0.48"/>
+            <GradientStop Color="#A78BFA" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="IonityActionGrad" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#2563EB" Offset="0"/>
+            <GradientStop Color="#0EA5E9" Offset="0.55"/>
+            <GradientStop Color="#7C3AED" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Resources>
 
     <Window.Styles>
         <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Background" Value="{StaticResource IonityActionGrad}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="20,10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderBrush" Value="#6693C5FD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Padding" Value="22,10"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#3B82F6"/>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="#331E293B"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="BorderBrush" Value="#33334155"/>
         </Style>
         <Style Selector="Button.secondary">
-            <Setter Property="Background" Value="#141E30"/>
-            <Setter Property="Foreground" Value="#A0C0E0"/>
+            <Setter Property="Background" Value="#BB0F1D35"/>
+            <Setter Property="Foreground" Value="#CBE0FA"/>
+            <Setter Property="BorderBrush" Value="#4438BDF8"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#1E3050"/>
+            <Setter Property="Background" Value="#DD193158"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="CheckBox">
-            <Setter Property="Foreground" Value="#A0C0E0"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#DCEBFF"/>
+            <Setter Property="FontSize" Value="12.5"/>
         </Style>
     </Window.Styles>
 
-    <Panel>
-        <!-- Titlebar -->
-        <Border x:Name="TitleBar" Height="32" VerticalAlignment="Top" ZIndex="100" Background="#050A12">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" Margin="12,0" VerticalAlignment="Center">
-                    <Image Source="/Assets/ionity-logo.png" Width="16" Height="16" Opacity="0.8"/>
-                    <TextBlock Text="FANZI Installer" FontSize="11" FontWeight="Bold" Foreground="#4A6A8F" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-                    <Button x:Name="MinimizeButton" Content="─" Background="Transparent" Foreground="#5A7FA8"
-                            FontSize="13" FontWeight="Bold" Padding="14,4" CornerRadius="0" ToolTip.Tip="Minimize"/>
-                    <Button x:Name="CloseButton" Content="✕" Background="Transparent" Foreground="#EF4444"
-                            FontSize="12" FontWeight="Bold" Padding="14,4" CornerRadius="0" ToolTip.Tip="Close"/>
-                </StackPanel>
+    <!-- Outer Translucent Glass Shell with Neon Ionity Perimeter Glow -->
+    <Border Margin="12" CornerRadius="18" ClipToBounds="True"
+            Background="#D0050B16"
+            BorderBrush="{StaticResource IonityNeonBorder}" BorderThickness="1.75"
+            BoxShadow="0 16 42 4 #CC000000, 0 0 24 1 #3838BDF8">
+        <Panel>
+            <!-- Translucent Ambient Backdrop + Transparent Ionity & FANZi Watermarks -->
+            <Image Source="/Assets/Backdrops/backdrop-dashboard.png" Stretch="UniformToFill" Opacity="0.26" IsHitTestVisible="False"/>
+            <Image Source="/Assets/ionity-logo.png" Width="320" Height="320" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                   Margin="0,0,-55,-55" Opacity="0.09" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <Image Source="/Assets/fanzi-icon.png" Width="220" Height="220" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   Margin="-45,45,0,0" Opacity="0.07" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <!-- ═══ ROW 0: DRAGGABLE TRANSLUCENT IONITY TITLEBAR ═══ -->
+                <Border Grid.Row="0" x:Name="TitleBar" Height="40" Background="#99040914" BorderBrush="#2838BDF8" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" Margin="14,0" VerticalAlignment="Center">
+                            <Image Source="/Assets/ionity-logo.png" Width="22" Height="22" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <Image Source="/Assets/fanzi-icon.png" Width="18" Height="18" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="IONITY GLOBAL (PTY) LTD  //  FANZi OFFICIAL SETUP" FontSize="10.5" FontWeight="Black" LetterSpacing="1.1" Foreground="#93C5FD" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" x:Name="WebsiteButton" Content="www.ionity.co.za ↗" Background="Transparent" Foreground="#38BDF8"
+                                FontSize="11" FontWeight="Bold" Padding="10,4" VerticalAlignment="Center" Cursor="Hand"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                            <Button x:Name="MinimizeButton" Content="─" Background="Transparent" Foreground="#94A3B8"
+                                    FontSize="13" FontWeight="Bold" Padding="14,6" CornerRadius="0" ToolTip.Tip="Minimize"/>
+                            <Button x:Name="CloseButton" Content="✕" Background="Transparent" Foreground="#F87171"
+                                    FontSize="12" FontWeight="Bold" Padding="14,6" CornerRadius="0" ToolTip.Tip="Close Setup"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ═══ ROW 1: PROMINENT IONITY BRANDED GLASS HEADER ═══ -->
+                <Border Grid.Row="1" Padding="26,16,26,14" Background="#88071122" BorderBrush="#2238BDF8" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <Panel Grid.Column="0" Width="68" Height="68" VerticalAlignment="Center">
+                            <Ellipse Width="72" Height="72" Margin="-2" Fill="#332563EB" IsHitTestVisible="False"/>
+                            <Image Source="/Assets/ionity-logo.png" Width="64" Height="64" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                        </Panel>
+                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="FANZi by IONITY" FontSize="26" FontWeight="Black" Foreground="{StaticResource IonityWordmarkGrad}" VerticalAlignment="Center"/>
+                                <Border Background="#2238BDF8" BorderBrush="#5538BDF8" BorderThickness="1" CornerRadius="7" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:InstallerWindow.VersionTag}" FontSize="11" FontWeight="Black" Foreground="#7DD3FC"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="AI Thermal Intelligence · CPU &amp; Motherboard Cooling Safety Guard · Universal Any-Board RGB"
+                                       FontSize="12" Foreground="#B4CCF0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{x:Static local:InstallerWindow.VersionBanner}" FontSize="10.5" Foreground="#6488B4"/>
+                        </StackPanel>
+                        <Image Grid.Column="2" Source="/Assets/fanzi-icon.png" Width="48" Height="48" Opacity="0.95" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                    </Grid>
+                </Border>
+
+                <!-- ═══ ROW 2: TRANSPARENT GLASS SETUP BODY (LOCATION + TERMS & CONDITIONS + OPTIONS) ═══ -->
+                <Border Grid.Row="2" Padding="26,14">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <Panel>
+                            <!-- STEP 1: SETUP CONFIGURATION (ALWAYS SHOWN — EVEN ON UPGRADES) -->
+                            <StackPanel x:Name="OptionsPanel" Spacing="12">
+
+                                <!-- Upgrade Notice (when existing install detected) -->
+                                <Border x:Name="UpgradeBanner" IsVisible="False" CornerRadius="11" Background="#AA0B2142" BorderBrush="#38BDF8" BorderThickness="1" Padding="12,8">
+                                    <TextBlock x:Name="UpgradeBannerText" TextWrapping="Wrap" Foreground="#E0F2FE" FontSize="11.5" FontWeight="SemiBold"/>
+                                </Border>
+
+                                <!-- 1. INSTALL LOCATION CARD (Editable Path + Browse + Free Space) -->
+                                <Border CornerRadius="13" Background="#AA081326" BorderBrush="#3338BDF8" BorderThickness="1" Padding="14,11">
+                                    <StackPanel Spacing="7">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="1. CHOOSE INSTALLATION LOCATION" FontSize="10.5" FontWeight="Black" LetterSpacing="1.1" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" x:Name="FreeSpaceText" Text="Checking drive space…" FontSize="10.5" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                            <TextBox Grid.Column="0" x:Name="InstallPathBox" Background="#CC050C1A" Foreground="#F0F6FF" BorderBrush="#284A7E" CornerRadius="9" Padding="11,8" FontSize="12.5"/>
+                                            <Button Grid.Column="1" x:Name="BrowseButton" Content="Browse…" Classes="secondary"/>
+                                            <Button Grid.Column="2" x:Name="ResetPathButton" Content="Default" Classes="secondary" ToolTip.Tip="Reset to C:\Program Files\FANZI"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 2. TERMS & CONDITIONS — USE AT YOUR OWN RISK (Mandatory Acceptance) -->
+                                <Border CornerRadius="13" Background="#AA081326" BorderBrush="#338B5CF6" BorderThickness="1" Padding="14,11">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="2. TERMS &amp; CONDITIONS — USE AT YOUR OWN RISK" FontSize="10.5" FontWeight="Black" LetterSpacing="1.1" Foreground="#C4B5FD"/>
+                                            <TextBlock Grid.Column="1" Text="Proprietary · Not Open Source" FontSize="10" FontWeight="Bold" Foreground="#94A3B8"/>
+                                        </Grid>
+                                        <Border CornerRadius="9" Background="#CC040914" BorderBrush="#243B64" BorderThickness="1" Padding="11,9" Height="132">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock TextWrapping="Wrap" FontSize="11.2" FontWeight="Bold" Foreground="#E2E8F0"
+                                                               Text="1. USE AT YOUR OWN RISK: FANZi by Ionity interacts directly with low-level hardware sensors, motherboard Super I/O &amp; EC fan headers, liquid cooling pumps, SMBus / USB HID RGB controllers, Windows power/ACPI policies, network firewall rules, and OS maintenance utilities. You install and use this software entirely at your own risk."/>
+                                                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="#94A3B8"
+                                                               Text="2. NO WARRANTY ('AS IS'): Provided strictly 'AS IS' without warranty of any kind, express or implied, including sensor accuracy, hardware compatibility, or fitness for any particular purpose."/>
+                                                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="#FCA5A5" FontWeight="SemiBold"
+                                                               Text="3. NOT RESPONSIBLE FOR CHANGES / LIMITATION OF LIABILITY: Under no circumstances shall Ionity Global (Pty) Ltd, Antwerp Designs, its founders, or developers be held liable or responsible for any hardware damage, overheating, fan/pump/RGB behavior, system instability, data loss, or configuration changes resulting from installing or using FANZi."/>
+                                                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="#94A3B8"
+                                                               Text="4. PROPRIETARY SOFTWARE &amp; PRIVACY: Owned exclusively by Ionity Global (Pty) Ltd (www.ionity.co.za — NOT Open Source). Zero forced tracking or personal data collection; cloud backup and KB-capped telemetry remain strictly opt-in."/>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Border>
+                                        <CheckBox x:Name="AcceptTermsCheck" IsChecked="False" FontWeight="Bold" Foreground="#F8FAFC"
+                                                  Content="I have read and accept the Terms &amp; Conditions (Use at my own risk — Ionity Global is not responsible for changes)"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 3. SYSTEM INTEGRATION & COMPONENT OPTIONS -->
+                                <Border CornerRadius="13" Background="#AA081326" BorderBrush="#263E68" BorderThickness="1" Padding="14,10">
+                                    <StackPanel Spacing="7">
+                                        <TextBlock Text="3. SHORTCUTS &amp; OPTIONAL COMPONENTS" FontSize="10.5" FontWeight="Black" LetterSpacing="1.1" Foreground="#7DD3FC"/>
+                                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="6">
+                                            <CheckBox Grid.Row="0" Grid.Column="0" x:Name="DesktopShortcutCheck" Content="Create Desktop shortcut" IsChecked="True"/>
+                                            <CheckBox Grid.Row="0" Grid.Column="1" x:Name="StartMenuCheck" Content="Create Start Menu shortcut" IsChecked="True"/>
+                                            <CheckBox Grid.Row="1" Grid.Column="0" x:Name="StartupCheck" Content="Start FANZi with Windows (Elevated)" IsChecked="False"/>
+                                            <CheckBox Grid.Row="1" Grid.Column="1" x:Name="LaunchAfterCheck" Content="Launch FANZi when setup finishes" IsChecked="True"/>
+                                            <CheckBox Grid.Row="2" Grid.Column="0" x:Name="InstallOpenRgbCheck" Content="Ensure OpenRGB engine (for RGB control)" IsChecked="True"/>
+                                            <CheckBox Grid.Row="2" Grid.Column="1" x:Name="InstallVcRedistCheck" Content="Ensure Visual C++ x64 runtime" IsChecked="True"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- STEP 2: LIVE INSTALLATION PROGRESS -->
+                            <StackPanel x:Name="ProgressPanel" IsVisible="False" Spacing="16" VerticalAlignment="Center" Margin="20,40">
+                                <Image Source="/Assets/ionity-logo.png" Width="72" Height="72" HorizontalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                <TextBlock x:Name="ProgressTitle" Text="Installing FANZi by IONITY…" FontSize="20" FontWeight="Black" Foreground="#F0F6FF" HorizontalAlignment="Center"/>
+                                <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="100" Value="0" Height="8" Foreground="#38BDF8" Background="#112240" CornerRadius="4"/>
+                                <TextBlock x:Name="ProgressStatus" Text="Preparing files…" FontSize="12.5" Foreground="#93C5FD" HorizontalAlignment="Center" TextAlignment="Center"/>
+                            </StackPanel>
+
+                            <!-- STEP 3: INSTALLATION COMPLETE -->
+                            <StackPanel x:Name="CompletePanel" IsVisible="False" Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16,24">
+                                <Border CornerRadius="44" Width="84" Height="84" Background="#2210B981" BorderBrush="#34D399" BorderThickness="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="✓" FontSize="42" FontWeight="Black" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="CompleteTitle" Text="FANZi by IONITY Installed!" FontSize="24" FontWeight="Black" Foreground="#F0F6FF" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="CompleteSubtitle" Text="FANZi is ready for AI thermal cooling, Safety Guard &amp; Universal RGB." FontSize="13" Foreground="#B4CCF0" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                <Border CornerRadius="8" Background="#AA091528" BorderBrush="#243E68" BorderThickness="1" Padding="12,6" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="InstallLocationLabel" FontSize="11.5" FontWeight="SemiBold" Foreground="#7DD3FC" HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <Border x:Name="WarningPanel" IsVisible="False" MaxWidth="560"
+                                        CornerRadius="10" Background="#CC1F1505" BorderBrush="#F59E0B" BorderThickness="1" Padding="14,12">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="⚠ Optional component note" FontSize="13" FontWeight="Bold" Foreground="#FBBF24"/>
+                                        <SelectableTextBlock x:Name="WarningText" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap"/>
+                                        <Button x:Name="OpenRgbDownloadButton" IsVisible="False" Content="Open OpenRGB download page"
+                                                Classes="secondary" HorizontalAlignment="Left" FontSize="12" Padding="12,6"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Panel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- ═══ ROW 3: TRANSLUCENT IONITY FOOTER + ACTION BUTTONS ═══ -->
+                <Border Grid.Row="3" Padding="26,13" Background="#AA050C18" BorderBrush="#2838BDF8" BorderThickness="0,1,0,0">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="© 2018-2026 Ionity Global (Pty) Ltd · Centurion, South Africa" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
+                            <TextBlock Text="www.ionity.co.za · ai@ionity.today · Requires Terms &amp; Conditions acceptance" FontSize="9.5" Foreground="#6484AA"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" x:Name="CancelButton" Content="Cancel" Classes="secondary"/>
+                        <Button Grid.Column="2" x:Name="InstallButton" Content="Accept &amp; Install FANZi" Classes="primary" MinWidth="185" IsEnabled="False"/>
+                    </Grid>
+                </Border>
             </Grid>
-        </Border>
-
-        <Grid Margin="0,32,0,0" RowDefinitions="Auto,*,Auto">
-            <!-- Header -->
-            <Border Grid.Row="0" Padding="32,24,32,20" Background="#080E18">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="16">
-                        <Image Source="/Assets/ionity-logo.png" Width="56" Opacity="0.95"/>
-                        <StackPanel Spacing="4" VerticalAlignment="Center">
-                            <TextBlock Text="FANZI" FontSize="32" FontWeight="Black" Foreground="#2563EB"/>
-                            <TextBlock Text="AI-Powered Fan Control &amp; RGB Lighting" FontSize="13" Foreground="#6A8AAF"/>
-                        </StackPanel>
-                    </StackPanel>
-                    <TextBlock Text="{x:Static local:InstallerWindow.VersionBanner}" FontSize="11" Foreground="#2A4060" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Content -->
-            <Border Grid.Row="1" Padding="32,20">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                  <Panel>
-                    <!-- Step 1: Options (visible before install) -->
-                    <StackPanel x:Name="OptionsPanel" Spacing="16">
-                        <TextBlock Text="Installation Options" FontSize="16" FontWeight="Bold" Foreground="#E8F0FF"/>
-
-                        <!-- 4.4: shown when an older FANZi is installed — upgrade in place -->
-                        <Border x:Name="UpgradeBanner" IsVisible="False" CornerRadius="10" Background="#0B2142" BorderBrush="#2563EB" BorderThickness="1" Padding="14,10">
-                            <TextBlock x:Name="UpgradeBannerText" TextWrapping="Wrap" Foreground="#BFDBFE" FontSize="12"/>
-                        </Border>
-
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Install Location:" Foreground="#6A8AAF" FontSize="12"/>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <TextBox x:Name="InstallPathBox" Background="#0A1220" Foreground="#E8F0FF" BorderBrush="#1A2845" CornerRadius="8" Padding="10,8" FontSize="12"/>
-                                <Button Grid.Column="1" x:Name="BrowseButton" Content="Browse" Classes="secondary"/>
-                            </Grid>
-                        </StackPanel>
-
-                        <Border CornerRadius="12" Background="#0A1220" BorderBrush="#1A2845" BorderThickness="1" Padding="16,14">
-                            <StackPanel Spacing="10">
-                                <CheckBox x:Name="DesktopShortcutCheck" Content="Create Desktop shortcut" IsChecked="True"/>
-                                <CheckBox x:Name="StartMenuCheck" Content="Create Start Menu entry" IsChecked="True"/>
-                                <CheckBox x:Name="StartupCheck" Content="Start FANZI with Windows" IsChecked="False"/>
-                                <CheckBox x:Name="LaunchAfterCheck" Content="Launch FANZI after installation" IsChecked="True"/>
-                                <CheckBox x:Name="InstallOpenRgbCheck" Content="Download and install OpenRGB (required for RGB lighting control)" IsChecked="True"/>
-                                <CheckBox x:Name="InstallVcRedistCheck" Content="Install Visual C++ runtime (required for hardware sensor access)" IsChecked="True"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border CornerRadius="8" Background="#060C14" Padding="12,8">
-                            <TextBlock TextWrapping="Wrap" Foreground="#3A5A80" FontSize="11"
-                                       Text="FANZI requires administrator privileges for hardware sensor access. The installer will place files in Program Files and optionally register startup entries."/>
-                        </Border>
-                    </StackPanel>
-
-                    <!-- Step 2: Progress (visible during install) -->
-                    <StackPanel x:Name="ProgressPanel" IsVisible="False" Spacing="14" VerticalAlignment="Center">
-                        <TextBlock x:Name="ProgressTitle" Text="Installing FANZI..." FontSize="18" FontWeight="Bold" Foreground="#E8F0FF" HorizontalAlignment="Center"/>
-                        <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="100" Value="0" Height="6" Foreground="#2563EB" CornerRadius="3" Margin="0,8"/>
-                        <TextBlock x:Name="ProgressStatus" Text="Preparing..." FontSize="12" Foreground="#6A8AAF" HorizontalAlignment="Center"/>
-                    </StackPanel>
-
-                    <!-- Step 3: Complete (visible after install) -->
-                    <StackPanel x:Name="CompletePanel" IsVisible="False" Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Border CornerRadius="50" Width="80" Height="80" Background="#0A1A10" HorizontalAlignment="Center">
-                            <TextBlock Text="✓" FontSize="40" FontWeight="Black" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock x:Name="CompleteTitle" Text="Installation Complete!" FontSize="22" FontWeight="Black" Foreground="#E8F0FF" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="CompleteSubtitle" Text="FANZI has been installed successfully." FontSize="13" Foreground="#6A8AAF" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
-                        <TextBlock x:Name="InstallLocationLabel" FontSize="11" Foreground="#3A5A80" HorizontalAlignment="Center"/>
-
-                        <!-- Amber warning: optional components (OpenRGB, VC++ runtime) that failed.
-                             Filled once after all steps finish so nothing overwrites it. -->
-                        <Border x:Name="WarningPanel" IsVisible="False" MaxWidth="520"
-                                CornerRadius="10" Background="#1F1505" BorderBrush="#F59E0B" BorderThickness="1" Padding="14,12">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="⚠ Some components need attention" FontSize="13" FontWeight="Bold" Foreground="#FBBF24"/>
-                                <SelectableTextBlock x:Name="WarningText" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap"/>
-                                <Button x:Name="OpenRgbDownloadButton" IsVisible="False" Content="Open OpenRGB download page"
-                                        Classes="secondary" HorizontalAlignment="Left" FontSize="12" Padding="12,6"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                  </Panel>
-                </ScrollViewer>
-            </Border>
-
-            <!-- Footer -->
-            <Border Grid.Row="2" Padding="32,14" Background="#080E18" BorderBrush="#1A2845" BorderThickness="0,1,0,0">
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                    <TextBlock Grid.Column="0" Text="© 2018-2026 Ionity Global (Pty) Ltd · WWW.IONITY.CO.ZA · AI@IONITY.TODAY" FontSize="10" Foreground="#9FD8FF" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" x:Name="CancelButton" Content="Cancel" Classes="secondary"/>
-                    <Button Grid.Column="2" x:Name="InstallButton" Content="Install" Classes="primary" MinWidth="120"/>
-                </Grid>
-            </Border>
-        </Grid>
-    </Panel>
+        </Panel>
+    </Border>
 </Window>

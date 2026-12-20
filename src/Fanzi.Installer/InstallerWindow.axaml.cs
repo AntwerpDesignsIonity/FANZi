@@ -26,7 +26,9 @@ public partial class InstallerWindow : Window
     public static string AppVersion { get; } =
         typeof(InstallerWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    public static string VersionBanner { get; } = $"Version {AppVersion} — © 2018-2026 Ionity Global Pty Ltd";
+    public static string VersionTag { get; } = $"v{AppVersion} · x64";
+
+    public static string VersionBanner { get; } = $"Version {AppVersion} — Proprietary © 2018-2026 Ionity Global (Pty) Ltd (www.ionity.co.za)";
 
     private const string OpenRgbDownloadPageUrl = "https://openrgb.org/releases.html";
 
@@ -60,6 +62,16 @@ public partial class InstallerWindow : Window
         InstallButton.Click += OnInstallClicked;
         CancelButton.Click += (_, _) => Close();
         BrowseButton.Click += OnBrowseClicked;
+        if (this.FindControl<Button>("ResetPathButton") is { } resetBtn)
+            resetBtn.Click += (_, _) => InstallPathBox.Text = DefaultInstallPath;
+        if (this.FindControl<Button>("WebsiteButton") is { } webBtn)
+            webBtn.Click += (_, _) => OpenUrl("https://www.ionity.co.za");
+        if (this.FindControl<CheckBox>("AcceptTermsCheck") is { } termsChk)
+        {
+            termsChk.IsCheckedChanged += (_, _) => InstallButton.IsEnabled = termsChk.IsChecked == true;
+        }
+        InstallPathBox.TextChanged += (_, _) => RefreshFreeSpaceLabel();
+        RefreshFreeSpaceLabel();
         OpenRgbDownloadButton.Click += (_, _) => OpenUrl(OpenRgbDownloadPageUrl);
 
         if (this.FindControl<Border>("TitleBar") is { } titleBar)
@@ -106,12 +118,37 @@ public partial class InstallerWindow : Window
             _ => $"A newer FANZi ({existing.Version}) is installed in {existing.Path}. Continuing replaces it with {AppVersion}; your settings are kept.",
         };
         UpgradeBanner.IsVisible = true;
-        InstallButton.Content = cmp < 0 ? "Upgrade" : cmp == 0 ? "Repair" : "Install anyway";
-        ProgressTitle.Text = cmp < 0 ? $"Upgrading FANZi {existing.Version} → {AppVersion}..." : "Installing FANZI...";
+        InstallButton.Content = cmp < 0 ? $"Accept & Upgrade to v{AppVersion}" : cmp == 0 ? "Accept & Repair Install" : "Accept & Install";
+        ProgressTitle.Text = cmp < 0 ? $"Upgrading FANZi {existing.Version} → {AppVersion}…" : "Installing FANZi by IONITY…";
+    }
+
+    private void RefreshFreeSpaceLabel()
+    {
+        try
+        {
+            string candidate = InstallPathBox.Text?.Trim() ?? DefaultInstallPath;
+            string? root = Path.GetPathRoot(candidate);
+            if (!string.IsNullOrWhiteSpace(root))
+            {
+                var di = new DriveInfo(root);
+                if (di.IsReady && this.FindControl<TextBlock>("FreeSpaceText") is { } freeTxt)
+                {
+                    double freeGb = di.AvailableFreeSpace / (1024.0 * 1024 * 1024);
+                    freeTxt.Text = $"{freeGb:F1} GB free on {di.Name}";
+                    return;
+                }
+            }
+        }
+        catch { }
+        if (this.FindControl<TextBlock>("FreeSpaceText") is { } fallback)
+            fallback.Text = "~160 MB required";
     }
 
     private async void OnInstallClicked(object? sender, RoutedEventArgs e)
     {
+        if (AcceptTermsCheck.IsChecked != true)
+            return;
+
         string installPath = InstallPathBox.Text?.Trim() ?? DefaultInstallPath;
         bool desktopShortcut = DesktopShortcutCheck.IsChecked == true;
         bool startMenu = StartMenuCheck.IsChecked == true;
@@ -268,7 +305,7 @@ public partial class InstallerWindow : Window
 
         UpdateProgress(20, "Extracting FANZI from installer...");
 
-        if (!TryExtractEmbeddedFanzi(installPath))
+        if (!TryExtractEmbeddedFanzi(installPath, UpdateProgress))
         {
             UpdateProgress(25, "Embedded payload not found, looking for app folder...");
             string? sourceDir = FindSourceFiles();
@@ -451,18 +488,50 @@ public partial class InstallerWindow : Window
         public void Report(string value) => report(value);
     }
 
-    // ── Embedded FANZI extraction ─────────────────────────────────────────────
+    // ── Embedded FANZI extraction (Full Zip Payload + Single-File Fallback) ───
 
-    private static bool TryExtractEmbeddedFanzi(string installPath)
+    internal static bool TryExtractEmbeddedFanzi(string installPath, Action<int, string>? progress = null)
     {
         var asm = typeof(InstallerWindow).Assembly;
+        Directory.CreateDirectory(installPath);
+        ExistingInstall.StopRunningFanzi();
+
+        using var zipStream = asm.GetManifestResourceStream("FanziPayload.zip");
+        if (zipStream is not null)
+        {
+            using var archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Read);
+            int total = Math.Max(1, archive.Entries.Count);
+            int idx = 0;
+            foreach (var entry in archive.Entries)
+            {
+                idx++;
+                if (string.IsNullOrEmpty(entry.Name))
+                {
+                    Directory.CreateDirectory(Path.Combine(installPath, entry.FullName));
+                    continue;
+                }
+                string destPath = Path.GetFullPath(Path.Combine(installPath, entry.FullName));
+                string fullInstallRoot = Path.GetFullPath(installPath);
+                if (!destPath.StartsWith(fullInstallRoot, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
+                ExistingInstall.ReplaceFile(destPath, target =>
+                {
+                    using var entryStream = entry.Open();
+                    using var fs = File.Create(target);
+                    entryStream.CopyTo(fs);
+                });
+                if (idx % 20 == 0 || idx == total)
+                    progress?.Invoke(20 + (int)Math.Round((idx * 25.0) / total), $"Extracting FANZi files ({idx}/{total})…");
+            }
+            return true;
+        }
+
         using var stream = asm.GetManifestResourceStream("Fanzi.FanControl.exe");
         if (stream is null) return false;
 
-        Directory.CreateDirectory(installPath);
         string outPath = Path.Combine(installPath, "Fanzi.FanControl.exe");
-        ExistingInstall.StopRunningFanzi();
-
         ExistingInstall.ReplaceFile(outPath, target =>
         {
             using var fs = File.Create(target);
@@ -498,17 +567,15 @@ public partial class InstallerWindow : Window
     // ── Windows registration ──────────────────────────────────────────────────
 
     [SupportedOSPlatform("windows")]
-    private static void RegisterWindowsApp(string installPath, bool desktopShortcut, bool startMenu, bool startup)
+    internal static void RegisterWindowsApp(string installPath, bool desktopShortcut, bool startMenu, bool startup)
     {
         string exePath = Path.Combine(installPath, "Fanzi.FanControl.exe");
-        string launcherPath = Path.Combine(installPath, "Run_Ionity.exe");
-        string targetPath = File.Exists(launcherPath) ? launcherPath : exePath;
 
         using var uninstallKey = Registry.LocalMachine.CreateSubKey(
             @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FANZI");
-        uninstallKey.SetValue("DisplayName", "FANZI — AI-Powered Fan Control");
+        uninstallKey.SetValue("DisplayName", "FANZi by IONITY — AI Thermal Intelligence & RGB");
         uninstallKey.SetValue("DisplayVersion", AppVersion);
-        uninstallKey.SetValue("Publisher", "Ionity Global Pty Ltd");
+        uninstallKey.SetValue("Publisher", "Ionity Global (Pty) Ltd");
         uninstallKey.SetValue("InstallLocation", installPath);
         uninstallKey.SetValue("DisplayIcon", exePath);
         uninstallKey.SetValue("UninstallString", $"\"{Path.Combine(installPath, "uninstall.bat")}\"");
@@ -519,10 +586,7 @@ public partial class InstallerWindow : Window
         if (desktopShortcut)
         {
             string userDesktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            string publicDesktop = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
-
-            CreateShortcut(exePath, Path.Combine(userDesktop, "FANZI.lnk"), iconPath: exePath);
-            try { CreateShortcut(exePath, Path.Combine(publicDesktop, "FANZI.lnk"), iconPath: exePath); } catch { }
+            CreateShortcut(exePath, Path.Combine(userDesktop, "FANZi by IONITY.lnk"), iconPath: exePath);
         }
 
         if (startMenu)
@@ -530,16 +594,28 @@ public partial class InstallerWindow : Window
             string startMenuDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "FANZI");
             Directory.CreateDirectory(startMenuDir);
-            CreateShortcut(exePath, Path.Combine(startMenuDir, "FANZI.lnk"), iconPath: exePath);
+            CreateShortcut(exePath, Path.Combine(startMenuDir, "FANZi by IONITY.lnk"), iconPath: exePath);
             CreateShortcut(Path.Combine(installPath, "uninstall.bat"),
-                Path.Combine(startMenuDir, "Uninstall FANZI.lnk"), iconPath: exePath);
+                Path.Combine(startMenuDir, "Uninstall FANZi.lnk"), iconPath: exePath);
         }
 
-        if (startup)
+        // Remove legacy HKCU Run entry and register elevated Scheduled Task when Startup is ticked
+        try
         {
             using var runKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
-            runKey?.SetValue("FANZI", $"\"{targetPath}\" --minimized");
+            runKey?.DeleteValue("FANZI", throwOnMissingValue: false);
         }
+        catch { }
+
+        try
+        {
+            string args = startup
+                ? $"/Create /F /RL HIGHEST /SC ONLOGON /TN \"FANZI\" /TR \"'{exePath}' --minimized\""
+                : "/Delete /F /TN \"FANZI\"";
+            using var st = Process.Start(new ProcessStartInfo("schtasks", args) { CreateNoWindow = true, UseShellExecute = false });
+            st?.WaitForExit(5000);
+        }
+        catch { }
     }
 
     [SupportedOSPlatform("windows")]

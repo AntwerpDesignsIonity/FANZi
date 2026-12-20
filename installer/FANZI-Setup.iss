@@ -2,14 +2,14 @@
 ; Produces: FANZI-Setup-x64.exe
 ; Requires: Inno Setup 6.x (https://jrsoftware.org/isinfo.php)
 
-#define MyAppName "FANZI"
+#define MyAppName "FANZi by IONITY"
 #ifndef MyAppVersion
-#define MyAppVersion "7.3.0"
+#define MyAppVersion "7.3.1"
 #endif
-#define MyAppPublisher "Antwerp Designs — Johan Wilhelm van Antwerp"
+#define MyAppPublisher "Ionity Global (Pty) Ltd — www.ionity.co.za"
 #define MyAppURL "https://www.ionity.co.za"
 #define MyAppExeName "Fanzi.FanControl.exe"
-#define MyAppDescription "AI-Powered Fan Control & RGB Lighting"
+#define MyAppDescription "AI Thermal Intelligence, Cooling Safety Guard & Universal RGB"
 
 [Setup]
 AppId={{A7E8F2C4-1B3D-4F6E-9A0C-2D5E8F1B3C7A}
@@ -20,11 +20,13 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\{#MyAppName}
-DefaultGroupName={#MyAppName}
+DefaultDirName={autopf}\FANZI
+DefaultGroupName=FANZI
+DisableWelcomePage=no
+DisableDirPage=no
 AllowNoIcons=yes
-LicenseFile=..\LICENSE
-InfoBeforeFile=..\docs\TERMS_AND_CONDITIONS.md
+LicenseFile=..\docs\TERMS_AND_CONDITIONS.md
+InfoBeforeFile=..\LICENSE
 OutputDir=..\publish\installer
 OutputBaseFilename=FANZI-Setup-{#MyAppVersion}-x64
 SetupIconFile=..\src\Fanzi.FanControl\Assets\fanzi-icon.ico

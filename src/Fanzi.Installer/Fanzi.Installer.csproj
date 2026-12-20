@@ -10,12 +10,12 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <ApplicationIcon>..\Fanzi.FanControl\Assets\ionity-logo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Product>FANZI Installer</Product>
-    <Company>Antwerp Designs</Company>
-    <Authors>Johan Wilhelm van Antwerp</Authors>
+    <Product>FANZi by IONITY Setup</Product>
+    <Company>Ionity Global (Pty) Ltd</Company>
+    <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
     <Copyright>© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd. All Rights Reserved. Proprietary.</Copyright>
-    <Description>FANZI Installer — AI-Powered Fan Control &amp; RGB Lighting</Description>
-    <Version>7.3.0</Version>
+    <Description>FANZi by IONITY Official Setup — AI Thermal Intelligence, Cooling Safety Guard &amp; Universal RGB</Description>
+    <Version>7.3.1</Version>
     <AssemblyName>FANZI-Installer</AssemblyName>
   </PropertyGroup>
 
@@ -36,9 +36,11 @@
     <Compile Include="..\Fanzi.FanControl\Services\OpenRgb\*.cs" Link="Shared\OpenRgb\%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Bundle the published Fanzi.FanControl.exe inside the installer as an
-       embedded resource so the installer is a true single-file deliverable. -->
+  <!-- Bundle the full published win-x64 application payload zip inside the single-file .exe installer -->
   <ItemGroup>
+    <EmbeddedResource Include="..\..\publish\payload\FanziPayload.zip"
+                      Condition="Exists('..\..\publish\payload\FanziPayload.zip')"
+                      LogicalName="FanziPayload.zip" />
     <EmbeddedResource Include="..\..\publish\app\Fanzi.FanControl.exe"
                       Condition="Exists('..\..\publish\app\Fanzi.FanControl.exe')"
                       LogicalName="Fanzi.FanControl.exe" />

@@ -17,18 +17,26 @@ public sealed record ExistingInstall(string Path, string Version, bool StartsWit
     {
         foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            try
+            foreach (var subKey in new[]
             {
-                using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
-                using var key = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FANZI");
-                if (key?.GetValue("InstallLocation") is not string path || string.IsNullOrWhiteSpace(path)) continue;
-                if (!Directory.Exists(path)) continue;
-                string version = key.GetValue("DisplayVersion") as string ?? "0.0.0";
-                return new ExistingInstall(path, version, HasRunEntry());
-            }
-            catch
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FANZI",
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{A7E8F2C4-1B3D-4F6E-9A0C-2D5E8F1B3C7A}_is1"
+            })
             {
-                // A locked-down registry is not a reason to fail the install.
+                try
+                {
+                    using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                    using var key = hklm.OpenSubKey(subKey);
+                    if (key?.GetValue("InstallLocation") is not string rawPath || string.IsNullOrWhiteSpace(rawPath)) continue;
+                    string path = rawPath.TrimEnd('\\', '/');
+                    if (!Directory.Exists(path)) continue;
+                    string version = key.GetValue("DisplayVersion") as string ?? "0.0.0";
+                    return new ExistingInstall(path, version, HasRunEntry());
+                }
+                catch
+                {
+                    // A locked-down registry is not a reason to fail the install.
+                }
             }
         }
         return null;
