@@ -30,10 +30,17 @@
                     </Grid>
                     <Carousel SelectedIndex="{Binding BenchCarouselIndex}">
                         <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
-                        <TextBlock Text="Slide 1 · Cooler Efficiency Test — Measures baseline idle °C, stresses all cores at below-normal priority (so your PC stays smooth), and scores thermal rise + cooldown speed." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
-                        <TextBlock Text="Slide 2 · Built-in 95 °C Hardware Safety Cutoff — Automatically aborts stress threads if CPU approaches 95 °C while Safety Guard ramps cooling." FontSize="10.5" Foreground="#86EFAC" TextWrapping="Wrap"/>
-                        <TextBlock Text="Slide 3 · Before &amp; After Fan Curve Proof — Export CSV telemetry runs to Documents\FANZi\Thermal Bench to compare Quiet Cool vs Boost curves." FontSize="10.5" Foreground="#7DD3FC" TextWrapping="Wrap"/>
+                        <TextBlock Text="• Cooler Efficiency Score — Measures idle °C, stresses all cores safely, and grades thermal rise + cooldown speed." FontSize="11" FontWeight="SemiBold" Foreground="#E8F0FF" TextWrapping="Wrap"/>
+                        <TextBlock Text="• Automatic 95 °C Safety Cutoff — Aborts stress threads immediately if CPU reaches 95 °C while Safety Guard ramps fans." FontSize="11" FontWeight="SemiBold" Foreground="#86EFAC" TextWrapping="Wrap"/>
+                        <TextBlock Text="• Export CSV Proof — Compare Quiet Cool vs Performance fan curves with saved CSV runs." FontSize="11" FontWeight="SemiBold" Foreground="#7DD3FC" TextWrapping="Wrap"/>
                     </Carousel>
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                        <Button Content="↔ Adjust Fan Curve" Command="{Binding JumpRelationCommand}" CommandParameter="tab:1" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Per-Core Heatmap" Command="{Binding JumpRelationCommand}" CommandParameter="tab:2" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Power Wattage Cap" Command="{Binding JumpRelationCommand}" CommandParameter="tab:6" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Overheat Alerts" Command="{Binding JumpRelationCommand}" CommandParameter="tab:10" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

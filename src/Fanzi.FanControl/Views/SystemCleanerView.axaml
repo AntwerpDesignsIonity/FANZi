@@ -51,6 +51,13 @@
                             <Button Grid.Column="1" Content="Optimise C:" Command="{Binding OptimiseDriveCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
                         </Grid>
                     </Carousel>
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                        <Button Content="↔ Folder-Tree (Large Files)" Command="{Binding JumpRelationCommand}" CommandParameter="tools:sec:2" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ RAM Hogs (Tasks)" Command="{Binding JumpRelationCommand}" CommandParameter="tab:4" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Compact Hiberfil (Power)" Command="{Binding JumpRelationCommand}" CommandParameter="tab:6" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Disk S.M.A.R.T. &amp; Repair" Command="{Binding JumpRelationCommand}" CommandParameter="tools:sec:0" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

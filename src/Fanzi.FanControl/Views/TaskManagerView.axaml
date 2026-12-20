@@ -47,9 +47,9 @@
                 </Border>
                 <Border Grid.Column="3" Classes="tile" Padding="12,9">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="FILTER &amp; SORT" Classes="label-caps" LetterSpacing="1"/>
-                        <TextBox Watermark="Search process or title..." Text="{Binding Filter, Mode=TwoWay}" FontSize="11.5"
-                                 Background="#081320" Foreground="#C4D8F4" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,4"/>
+                        <TextBlock Text="QUICK CATEGORY (NO TYPING)" Classes="label-caps" LetterSpacing="0.8"/>
+                        <ComboBox ItemsSource="{Binding V9TaskPresets}" SelectedIndex="{Binding V9TaskPresetIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11" Padding="8,3"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -68,12 +68,19 @@
                     <Carousel SelectedIndex="{Binding TasksCarouselIndex}">
                         <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Text="Slide 1 · Instant Working-Set Compactor — Select heavy processes below and click ⚡ Trim RAM to reclaim memory without closing apps." FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                            <Button Grid.Column="1" Content="⚡ Trim Selected" Command="{Binding TrimSelectedRamCommand}" Classes="primary" Padding="9,3" FontSize="10"/>
+                            <TextBlock Text="• Working-Set Compactor — Select heavy processes below and click ⚡ Trim RAM to reclaim memory instantly." FontSize="10.5" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="• Trim Selected" Command="{Binding TrimSelectedRamCommand}" Classes="primary" Padding="9,3" FontSize="10"/>
                         </Grid>
-                        <TextBlock Text="Slide 2 · Freeze &amp; Resume — Temporarily suspend background launchers (❄ Freeze) while gaming or rendering, then ▶ Resume cleanly." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
-                        <TextBlock Text="Slide 3 · Priority Booster — Elevate active games or render engines to High CPU priority directly from the bottom dock." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                        <TextBlock Text="• Freeze &amp; Resume — Suspend background launchers (❄ Freeze) while gaming, then ▶ Resume cleanly." FontSize="10.5" Foreground="#86EFAC"/>
+                        <TextBlock Text="• Direct NetLimiter Bridge — Click ↔ Cap in NetLimiter below to throttle any selected process without typing." FontSize="10.5" Foreground="#7DD3FC"/>
                     </Carousel>
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                        <Button Content="↔ Cap Selected in NetLimiter" Command="{Binding SendSelectedToNetLimiterCommand}" Classes="primary" Padding="9,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ System Cleaner RAM" Command="{Binding JumpRelationCommand}" CommandParameter="tab:7" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Stay-Awake Detector (Power)" Command="{Binding JumpRelationCommand}" CommandParameter="tab:6" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Startup Apps (Tools)" Command="{Binding JumpRelationCommand}" CommandParameter="tools:sec:11" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

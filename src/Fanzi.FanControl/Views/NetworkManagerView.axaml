@@ -70,20 +70,28 @@
                     <Carousel SelectedIndex="{Binding NetCarouselIndex}">
                         <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                            <StackPanel><TextBlock Text="Slide 1 · Latency &amp; Mbps Throughput Check" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Measure live Google 8.8.8.8 ping, jitter, packet loss &amp; download/upload Mbps." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
-                            <Button Grid.Column="1" Content="Ping Google" Command="{Binding PingGoogleCommand}" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
-                            <Button Grid.Column="2" Content="Speed Test" Command="{Binding RunSpeedTestCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <StackPanel><TextBlock Text="• Latency &amp; Mbps Check — 1-click Google 8.8.8.8 ping, jitter &amp; live Mbps test." FontSize="11" FontWeight="SemiBold" Foreground="#E8F0FF"/></StackPanel>
+                            <Button Grid.Column="1" Content="• Ping Google" Command="{Binding PingGoogleCommand}" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Content="• Speed Test" Command="{Binding RunSpeedTestCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <StackPanel><TextBlock Text="Slide 2 · NetLimiter Per-App QoS &amp; Firewall" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Throttle background updaters in kbps/Mbps via Windows Policy QoS or block outbound access instantly." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
-                            <Button Grid.Column="1" Content="Traffic &amp; QoS" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="• Per-App QoS &amp; Firewall — Pick any active app from the dropdown below to cap kbps/Mbps or block internet." FontSize="11" FontWeight="SemiBold" Foreground="#86EFAC" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="• Traffic &amp; QoS" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="0" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                            <StackPanel><TextBlock Text="Slide 3 · LAN/Wi-Fi Advisor &amp; Radio Switchboard" FontSize="11.5" FontWeight="Bold" Foreground="#C4B5FD"/><TextBlock Text="Discover LAN devices, switch Static IP / Secure DNS, or toggle Wi-Fi &amp; Bluetooth radios." FontSize="10.5" Foreground="#88A8CC"/></StackPanel>
-                            <Button Grid.Column="1" Content="Advisor" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
-                            <Button Grid.Column="2" Content="Radios" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2" Classes="primary" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="• LAN Scanner &amp; Radios — Discover Wi-Fi/LAN devices, set DNS, or toggle Wi-Fi &amp; Bluetooth." FontSize="11" FontWeight="SemiBold" Foreground="#C4B5FD" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="• Advisor" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="1" Classes="ghost" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Content="• Radios" Command="{Binding SelectNetworkSectionCommand}" CommandParameter="2" Classes="primary" Padding="9,4" FontSize="10.5" VerticalAlignment="Center"/>
                         </Grid>
                     </Carousel>
+                    <!-- Direct Cross-Tab Relations -->
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                        <Button Content="↔ Tasks &amp; Processes" Command="{Binding JumpRelationCommand}" CommandParameter="tab:4" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Power &amp; Stay-Awake" Command="{Binding JumpRelationCommand}" CommandParameter="tab:6" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Flush DNS (Cleaner)" Command="{Binding JumpRelationCommand}" CommandParameter="tab:7" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ OS Network Repair" Command="{Binding JumpRelationCommand}" CommandParameter="tools:sec:1" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 
@@ -175,16 +183,17 @@
                         <Button Grid.Column="2" Content="Clear All Limits" Command="{Binding ClearAllLimitsCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
                     </Grid>
 
-                    <!-- Controls Row -->
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                        <TextBox Grid.Column="0" Watermark="App exe (e.g. chrome.exe, steam.exe)" Text="{Binding RateLimitAppName, Mode=TwoWay}"
-                                 Background="#081320" Foreground="#C4D8F4" BorderBrush="#1E3A60" CornerRadius="8" Padding="10,6"/>
-                        <NumericUpDown Grid.Column="1" Value="{Binding RateLimitKbps, Mode=TwoWay}" Minimum="64" Maximum="1000000" Increment="256"
-                                       Width="132" FormatString="0 'kbps'" Background="#081320" Foreground="#C4D8F4"/>
-                        <Button Grid.Column="2" Content="⚡ Apply Limit" Command="{Binding ApplyRateLimitCommand}" Classes="primary" Padding="12,6" FontWeight="Bold"/>
-                        <Button Grid.Column="3" Content="⛔ Block" Command="{Binding BlockAppCommand}" Classes="danger" Padding="12,6" FontWeight="Bold"
-                                ToolTip.Tip="Block all inbound &amp; outbound traffic for this running app via Windows Firewall"/>
-                        <Button Grid.Column="4" Content="Remove" Command="{Binding RemoveRateLimitCommand}" Classes="ghost" Padding="12,6"/>
+                    <!-- Zero-Typing App & Bandwidth Dropdowns + Optional Custom Row -->
+                    <Grid ColumnDefinitions="1.15*,1.15*,0.85*,Auto,Auto,Auto" ColumnSpacing="7">
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding DetectedNetAppsDropdown}" SelectedIndex="{Binding SelectedNetAppDropdownIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11" ToolTip.Tip="Pick any live running app in 1 click — zero typing required!"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding QuickCapDropdownItems}" SelectedIndex="{Binding SelectedQuickCapIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11" ToolTip.Tip="Apply instant bandwidth cap or firewall block in 1 click"/>
+                        <TextBox Grid.Column="2" Watermark="Or custom .exe" Text="{Binding RateLimitAppName, Mode=TwoWay}"
+                                 Background="#081320" Foreground="#C4D8F4" BorderBrush="#1E3A60" CornerRadius="8" Padding="8,5" FontSize="11"/>
+                        <Button Grid.Column="3" Content="⚡ Limit" Command="{Binding ApplyRateLimitCommand}" Classes="primary" Padding="10,5" FontWeight="Bold" FontSize="11"/>
+                        <Button Grid.Column="4" Content="⛔ Block" Command="{Binding BlockAppCommand}" Classes="danger" Padding="10,5" FontWeight="Bold" FontSize="11"/>
+                        <Button Grid.Column="5" Content="Remove" Command="{Binding RemoveRateLimitCommand}" Classes="ghost" Padding="9,5" FontSize="11"/>
                     </Grid>
 
                     <!-- Quick Speed Presets -->

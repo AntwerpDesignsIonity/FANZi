@@ -47,6 +47,13 @@
                             <Button Grid.Column="1" Content="Scan Blockers" Command="{Binding DetectStayAwakeProcessesCommand}" Classes="primary" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
                         </Grid>
                     </Carousel>
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                        <Button Content="↔ Quiet Cool Fans" Command="{Binding JumpRelationCommand}" CommandParameter="tab:1" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Wattage Sensors" Command="{Binding JumpRelationCommand}" CommandParameter="tab:2" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Active Processes (Tasks)" Command="{Binding JumpRelationCommand}" CommandParameter="tab:4" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        <Button Content="↔ Battery Health Lab" Command="{Binding JumpRelationCommand}" CommandParameter="tools:sec:12" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 
@@ -117,6 +124,8 @@
                 <Border Grid.Column="1" Classes="tile" Padding="14,12">
                     <StackPanel Spacing="9">
                         <TextBlock Text="SLEEP, DISPLAY &amp; HIBERNATE TIMERS (AC PLUGGED + BATTERY DC)" Classes="label-caps" FontSize="11"/>
+                        <ComboBox ItemsSource="{Binding QuickSleepTimerPresets}" SelectedIndex="{Binding SelectedSleepPresetIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11" ToolTip.Tip="Apply a complete AC/DC sleep schedule in 1 click — zero typing required"/>
                         <Grid ColumnDefinitions="*,100,100" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
                             <TextBlock Grid.Row="0" Grid.Column="0" Text="Timeout (0 = Never)" Foreground="#5A7899" FontSize="10" FontWeight="Bold"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="AC (Plugged)" Foreground="#38BDF8" FontSize="10" FontWeight="Bold"/>

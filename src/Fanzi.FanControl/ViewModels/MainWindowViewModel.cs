@@ -86,6 +86,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (OmniVm.IsOmniActive) OmniVm.ActiveFolder = "";
         if (value == ToolsTabIndex) _ = ToolsVm.EnsureLoadedAsync();
+        HandleV9TabChanged(value);
     }
     public SmartFanCurveEngine AiEngine => _aiEngine;
 
@@ -360,6 +361,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         RgbControl = rgbControl;
         OmniVm.NavigateCoreTabCallback = idx => SelectedTabIndex = idx;
         OmniVm.OpenStudioCallback = key => OpenLiveStudioCommand.Execute(key);
+        WireV9CrossTabRelationsAndMarioAudio();
         WireAlerts();
         _ = SafeExecuteAsync(RefreshDiskProfilesAsync, "Refresh profile list");
 

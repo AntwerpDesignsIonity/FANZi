@@ -9,6 +9,7 @@ using Fanzi.FanControl.Models;
 using Fanzi.FanControl.Services;
 using Fanzi.FanControl.ViewModels;
 using System;
+using System.Linq;
 using System.Runtime.Versioning;
 
 namespace Fanzi.FanControl.Views;
@@ -51,8 +52,53 @@ public partial class MainWindow : Window
 
         DataContextChanged += (_, _) => AttachToasts(DataContext as MainWindowViewModel);
 
+        // v9.0: Mouse-Following Sensing Aura (sss.ionity.co.za / ambient.js) + Ionity Mario Sound FX (mario.js)
+        PointerMoved += OnWindowPointerMovedForAuraAndMario;
+        PointerExited += (_, _) => this.FindControl<Fanzi.FanControl.Controls.MouseSensingAuraControl>("MouseAuraLayer")?.ClearPointer();
+        AddHandler(PointerPressedEvent, OnGlobalPointerPressedForMarioSfx, RoutingStrategies.Bubble, handledEventsToo: true);
+
         // Bubbling handler: a focused control that uses the key itself (text box, curve editor) wins.
         KeyDown += OnWindowKeyDown;
+    }
+
+    // ── Mouse-Following Sensing Aura + Ionity Mario Hover/Click Relations ──
+    private Control? _lastHoveredInteractive;
+
+    private void OnWindowPointerMovedForAuraAndMario(object? sender, PointerEventArgs e)
+    {
+        if (this.FindControl<Fanzi.FanControl.Controls.MouseSensingAuraControl>("MouseAuraLayer") is { } aura)
+            aura.UpdatePointer(e.GetPosition(this));
+
+        if (e.Source is Visual vis)
+        {
+            Control? interactive = vis.FindAncestorOfType<Button>(includeSelf: true)
+                ?? (Control?)vis.FindAncestorOfType<ComboBox>(includeSelf: true)
+                ?? (Control?)vis.FindAncestorOfType<TabItem>(includeSelf: true)
+                ?? vis.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b =>
+                    b.Classes.Contains("hud-tile") || b.Classes.Contains("tile"));
+
+            if (interactive is not null && !ReferenceEquals(interactive, _lastHoveredInteractive))
+            {
+                _lastHoveredInteractive = interactive;
+                MarioSoundService.PlayHoverCoin();
+            }
+            else if (interactive is null)
+            {
+                _lastHoveredInteractive = null;
+            }
+        }
+    }
+
+    private void OnGlobalPointerPressedForMarioSfx(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Source is Visual vis &&
+            (vis.FindAncestorOfType<Button>(includeSelf: true) is not null ||
+             vis.FindAncestorOfType<ComboBox>(includeSelf: true) is not null ||
+             vis.FindAncestorOfType<CheckBox>(includeSelf: true) is not null))
+        {
+            MarioSoundService.Play("jump", 0.45, noStopImportant: true);
+        }
     }
 
     // ── Keyboard shortcuts (Ctrl+1…9 tabs, Ctrl+O overlay, F5 refresh, F1 help) ────

@@ -391,16 +391,21 @@
         <Setter Property="BorderBrush" Value="#1B2E4E"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BoxShadow" Value="inset 0 1 0 0 #18FFFFFF"/>
+        <Setter Property="RenderTransform" Value="translateY(0px)"/>
         <Setter Property="Transitions">
             <Transitions>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
-                <BrushTransition Property="Background" Duration="0:0:0.2"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut"/>
             </Transitions>
         </Setter>
     </Style>
     <Style Selector="Border.stat-tile:pointerover">
-        <Setter Property="BorderBrush" Value="#3A609A"/>
-        <Setter Property="Background" Value="#E0122240"/>
+        <Setter Property="BorderBrush" Value="#5538BDF8"/>
+        <Setter Property="Background" Value="#EA132648"/>
+        <Setter Property="BoxShadow" Value="0 6 20 0 #3838BDF8, inset 0 1 0 0 #30FFFFFF"/>
+        <Setter Property="RenderTransform" Value="translateY(-2px)"/>
     </Style>
     <Style Selector="TextBlock.metric-value.stat">
         <Setter Property="FontSize" Value="24"/>
@@ -433,7 +438,8 @@
         </Setter>
     </Style>
     <Style Selector="Border.tile:pointerover">
-        <Setter Property="BorderBrush" Value="#2E4E80"/>
+        <Setter Property="BorderBrush" Value="#4838BDF8"/>
+        <Setter Property="BoxShadow" Value="0 6 22 0 #2E38BDF8, inset 0 1 0 0 #28FFFFFF"/>
     </Style>
 
     <!-- Vector icon well inside section/card headers -->
@@ -953,18 +959,21 @@
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="BoxShadow" Value="inset 0 1 0 0 #1CFFFFFF"/>
+        <Setter Property="RenderTransform" Value="translateY(0px)"/>
         <Setter Property="Transitions">
             <Transitions>
-                <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
-                <BrushTransition Property="Background" Duration="0:0:0.2"/>
-                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                <BrushTransition Property="Background" Duration="0:0:0.18"/>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut"/>
             </Transitions>
         </Setter>
     </Style>
     <Style Selector="Border.hud-tile:pointerover">
-        <Setter Property="BorderBrush" Value="#4B83E8"/>
-        <Setter Property="Background" Value="#E0142544"/>
-        <Setter Property="BoxShadow" Value="0 0 14 0 #332563EB, inset 0 1 0 0 #2BFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#38BDF8"/>
+        <Setter Property="Background" Value="#EC152B4E"/>
+        <Setter Property="BoxShadow" Value="0 6 20 0 #4438BDF8, inset 0 1 0 0 #38FFFFFF"/>
+        <Setter Property="RenderTransform" Value="translateY(-2px)"/>
     </Style>
     <Style Selector="TextBlock.hud-label">
         <Setter Property="FontSize" Value="9.5"/>

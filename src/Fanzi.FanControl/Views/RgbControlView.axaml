@@ -339,16 +339,23 @@
                         </Grid>
                         <Carousel SelectedIndex="{Binding RgbCarouselIndex}">
                             <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
-                            <StackPanel><TextBlock Text="Slide 1 · Any-Board SMBus + Windows 11 Dynamic Lighting" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF"/><TextBlock Text="Automatically unlocks Gigabyte, ASUS, MSI, ASRock &amp; Maxsun SMBus detectors and syncs Windows 11 LampArray peripherals in one click." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
+                            <TextBlock Text="• Any-Board SMBus + Windows 11 Sync — Unlocks Gigabyte, ASUS, MSI, ASRock &amp; Maxsun headers in 1 click." FontSize="11" FontWeight="SemiBold" Foreground="#E8F0FF" TextWrapping="Wrap"/>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <StackPanel><TextBlock Text="Slide 2 · Thermal Guardian Live Heatmap" FontSize="11.5" FontWeight="Bold" Foreground="#86EFAC"/><TextBlock Text="Let your RAM, ARGB strips, GPU &amp; border line shift smoothly from cool cyan to hot crimson based on live CPU/GPU heat." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
-                                <Button Grid.Column="1" Content="Thermal Sync" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="ThermalSync" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="• Thermal Heatmap Lighting — Shifts RAM, ARGB &amp; border aura from cyan to crimson with CPU/GPU temps." FontSize="11" FontWeight="SemiBold" Foreground="#86EFAC" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <Button Grid.Column="1" Content="• Thermal Sync" Command="{Binding ApplyStudioSceneCommand}" CommandParameter="ThermalSync" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <StackPanel><TextBlock Text="Slide 3 · Hardware Self-Test Cycle" FontSize="11.5" FontWeight="Bold" Foreground="#C4B5FD"/><TextBlock Text="Cycles Red → Green → Blue → White across every connected zone to verify 100% LED &amp; ARGB header coverage." FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap"/></StackPanel>
-                                <Button Grid.Column="1" Content="⚡ Test All LEDs" Command="{Binding TestRgbCommand}" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="• Hardware LED Sweep — Cycles R → G → B → White across all zones to verify header wiring." FontSize="11" FontWeight="SemiBold" Foreground="#C4B5FD" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <Button Grid.Column="1" Content="• Test All LEDs" Command="{Binding TestRgbCommand}" Classes="rgb-outline" Padding="10,4" FontSize="10.5" VerticalAlignment="Center"/>
                             </Grid>
                         </Carousel>
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                            <Button Content="↔ Fans Thermal Curve" Command="{Binding JumpRelationCommand}" CommandParameter="tab:1" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ CPU/GPU Sensors" Command="{Binding JumpRelationCommand}" CommandParameter="tab:2" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ Border Aura Settings" Command="{Binding JumpRelationCommand}" CommandParameter="tab:11" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ Per-Game Auto-Profiles" Command="{Binding JumpRelationCommand}" CommandParameter="studio:auto-profiles" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -148,6 +148,7 @@ public sealed partial class LocalQaServerService : IDisposable
                     {
                         string mime = rel.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) ? "image/x-icon"
                             : rel.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? "image/jpeg"
+                            : rel.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ? "audio/wav"
                             : "image/png";
                         await WriteResponseAsync(stream, 200, mime, asset, ct, cacheControl: "public, max-age=3600");
                         return;
@@ -1277,9 +1278,9 @@ input[type=text], input[type=number], input[type=password], select{
     <!-- ═══ EXACT v5.2.0 CUSTOM TITLEBAR ═══ -->
     <header class="titlebar">
       <div class="tb-left">
-        <div class="ionity-halo"><img src="/assets/ionity-logo.png" alt="IONITY"/></div>
-        <img class="tb-fanzi-ico" src="/assets/fanzi-icon.png" alt="FANZi"/>
-        <span class="tb-wordmark">FANZi by IONITY</span>
+        <div class="ionity-halo" style="width:56px;height:56px"><img src="/assets/ionity-logo.png" alt="IONITY" style="width:52px;height:52px"/></div>
+        <img class="tb-fanzi-ico" src="/assets/fanzi-icon.png" alt="FANZi" style="width:26px;height:26px"/>
+        <span class="tb-wordmark" style="font-size:18px">FANZi by IONITY</span>
         <span class="ver-pill">__APP_SHORT__</span>
         <a href="https://www.ionity.co.za" target="_blank" rel="noopener" class="tb-btn" style="text-decoration:none;color:#93C5FD">ionity.co.za ↗</a>
       </div>
@@ -1289,11 +1290,7 @@ input[type=text], input[type=number], input[type=password], select{
       </div>
       <div class="tb-right">
         <span class="thermal-chip" id="tbThermalChip">● 42°C STABLE</span>
-        <button class="tb-btn" onclick="focusAediSearch()">⌘ Ctrl+K</button>
-        <button class="tb-btn green" onclick="switchTab('dash'); showToast('Live HUD Active','7-Tile Telemetry HUD &amp; Circular Gauges active.')">◈ HUD</button>
-        <button class="tb-btn violet" onclick="openTourModal()">✦ Tour</button>
-        <button class="tb-btn overlay" onclick="switchTab('settings')">▣ Overlay</button>
-        <button class="tb-btn" id="gearBtn" onclick="toggleGearPopup()" title="Quick Settings, Running Border Line &amp; About Ionity Global" style="display:inline-flex;align-items:center;gap:5px;border-color:#38BDF8;color:#E0F2FE"><img src="/assets/Icons/ionity-settings.png" style="width:14px;height:14px" alt=""/>⚙ Settings</button>
+        <button class="tb-btn overlay" id="gearBtn" onclick="toggleGearPopup()" title="Gear Menu — Ctrl+K, Gaming HUD, Visual Tour, Overlay, Mario SFX &amp; Border Aura" style="display:inline-flex;align-items:center;gap:7px;padding:7px 14px;font-size:12px;font-weight:900;border-color:#38BDF8"><img src="/assets/Icons/ionity-settings.png" style="width:20px;height:20px" alt=""/>Gear &amp; Tools ▾</button>
         <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7292B8;padding:0 4px">
           SCALE <input type="range" id="scaleSlider" min="80" max="135" step="5" value="100" style="width:52px;accent-color:#38BDF8" oninput="setViewportScale()"/>
           <b id="scaleLbl" style="color:#E8F0FF">100%</b>
@@ -1301,14 +1298,35 @@ input[type=text], input[type=number], input[type=password], select{
       </div>
     </header>
 
-    <!-- ═══ v9.0 FLOATING SETTINGS GEAR POPOVER (BORDER LINE CHOOSER · QUICK AUTOMATION · ABOUT) ═══ -->
-    <aside id="gearPopover" style="display:none;position:fixed;right:18px;top:62px;width:415px;z-index:260;background:linear-gradient(165deg,rgba(8,18,36,.98),rgba(5,11,22,.99));border:1.5px solid #38BDF8;border-radius:16px;padding:14px;flex-direction:column;gap:10px;box-shadow:0 18px 46px rgba(0,0,0,.85),0 0 24px rgba(56,189,248,.28)">
+    <!-- ═══ v9.0 ENLARGED GEAR DROPDOWN (CONSOLIDATES CTRL+K, HUD, TOUR, OVERLAY, MARIO SFX & BORDER AURA) ═══ -->
+    <aside id="gearPopover" style="display:none;position:fixed;right:18px;top:66px;width:445px;max-height:84vh;overflow-y:auto;z-index:260;background:linear-gradient(165deg,rgba(8,18,36,.98),rgba(5,11,22,.99));border:1.5px solid #38BDF8;border-radius:16px;padding:14px;flex-direction:column;gap:10px;box-shadow:0 18px 46px rgba(0,0,0,.85),0 0 28px rgba(56,189,248,.34)">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px">
-          <img src="/assets/Icons/ionity-settings.png" style="width:18px;height:18px" alt=""/>
-          <span class="lbl-caps" style="color:#7DD3FC">QUICK SETTINGS · BORDER LINE · ABOUT v__APP_VERSION__</span>
+          <img src="/assets/Icons/ionity-settings.png" style="width:21px;height:21px" alt=""/>
+          <span class="lbl-caps" style="color:#7DD3FC">GEAR MENU · OVERLAYS · MARIO SFX · AURA v__APP_VERSION__</span>
         </div>
         <button class="btn ghost sm" onclick="toggleGearPopup()">✕</button>
+      </div>
+      <div class="card" style="background:rgba(7,15,30,.92);padding:10px 12px">
+        <div class="lbl-caps">QUICK TOOLS &amp; OVERLAYS (CONSOLIDATED UNDER GEAR)</div>
+        <div class="grid2" style="gap:6px;margin-top:4px">
+          <button class="btn ghost sm" onclick="toggleGearPopup(); focusAediSearch()">⌘ Command Palette (Ctrl+K)</button>
+          <button class="btn ghost sm" onclick="toggleGearPopup(); switchTab('dash'); showToast('Live HUD Active','7-Tile Telemetry HUD active.')">◈ Live Gaming HUD</button>
+          <button class="btn ghost sm" onclick="toggleGearPopup(); openTourModal()">✦ 4-Step Visual Tour</button>
+          <button class="btn sm" onclick="toggleGearPopup(); switchTab('settings')">▣ Overlay &amp; Ball Form</button>
+        </div>
+      </div>
+      <div class="card" style="background:rgba(7,15,30,.92);padding:10px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;font-weight:800">🍄 Ionity Super Mario SFX &amp; Mouse Aura</span>
+          <label style="font-size:11px;color:#86EFAC"><input type="checkbox" id="marioSfxChk" checked onchange="window.IonityMario?.setEnabled(this.checked)"/> SFX ON</label>
+        </div>
+        <div class="row" style="margin-top:5px">
+          <button class="btn ghost sm" data-sfx="coin" onclick="window.IonityMario?.play('coin',0.6)">🪙 Coin</button>
+          <button class="btn ghost sm" data-sfx="powerup" onclick="window.IonityMario?.play('powerup',0.65)">🍄 Power-Up</button>
+          <button class="btn ghost sm" data-sfx="1up" onclick="window.IonityMario?.play('oneup',0.65)">⭐ 1-Up</button>
+          <button class="btn ghost sm" data-sfx="pipe" onclick="window.IonityMario?.play('pipe',0.65)">🟢 Pipe</button>
+        </div>
       </div>
       <div class="card" style="background:rgba(7,15,30,.9);padding:10px 12px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -3307,6 +3325,52 @@ setInterval(loadStatus, 5000);
     </div>
   </div>
 </div>
+<div id="mouseSensingSpotlight" style="position:fixed;inset:0;pointer-events:none;z-index:240;background:radial-gradient(280px circle at var(--mx,-500px) var(--my,-500px),rgba(56,189,248,0.13),rgba(0,180,216,0.04) 45%,transparent 100%)"></div>
+<script>
+(() => {
+  const spot = document.getElementById('mouseSensingSpotlight');
+  window.addEventListener('pointermove', e => {
+    if (spot) { spot.style.setProperty('--mx', e.clientX + 'px'); spot.style.setProperty('--my', e.clientY + 'px'); }
+  }, { passive: true });
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const FILES = {
+    coin:'/assets/Sfx/smb_coin.wav', jump:'/assets/Sfx/smb_jump-small.wav',
+    powerup:'/assets/Sfx/smb_powerup.wav', appear:'/assets/Sfx/smb_powerup_appears.wav',
+    bump:'/assets/Sfx/smb_bump.wav', stomp:'/assets/Sfx/smb_stomp.wav',
+    oneup:'/assets/Sfx/smb_1-up.wav', pipe:'/assets/Sfx/smb_pipe.wav'
+  };
+  let ctx=null, master=null, armed=false, enabled=true, lastHover=0, lastEl=null;
+  const buffers={};
+  function arm(){
+    if (armed) return;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.16; master.connect(ctx.destination); armed = true;
+    Object.entries(FILES).forEach(([k,u]) => fetch(u).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(d=>{buffers[k]=d;}).catch(()=>{}));
+  }
+  function play(name, vol=0.55){
+    if (!enabled || !armed || !ctx || !buffers[name]) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buffers[name]; g.gain.value = vol; s.connect(g); g.connect(master); s.start(0);
+  }
+  document.addEventListener('pointerdown', arm, { once: true });
+  document.addEventListener('pointerover', e => {
+    if (!enabled) return;
+    const el = e.target.closest && e.target.closest('button,select,.hud-tile,.tab-btn,.sr-btn');
+    if (!el || el === lastEl || performance.now() - lastHover < 85) return;
+    lastHover = performance.now(); lastEl = el; arm(); play('coin', 0.35);
+  }, { passive: true });
+  document.addEventListener('click', e => {
+    arm(); if (!enabled) return;
+    const el = e.target.closest && e.target.closest('button,select,.tab-btn,.sr-btn');
+    if (!el) return;
+    if (el.classList.contains('tab-btn')) play('pipe', 0.5);
+    else play(el.dataset.sfx || 'jump', 0.5);
+  }, true);
+  window.IonityMario = { play, setEnabled: st => { enabled = st; if(st){ arm(); play('coin',0.5); } } };
+})();
+</script>
 </body>
 </html>
 """;

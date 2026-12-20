@@ -36,7 +36,7 @@ public sealed class NeonRgbEdgeFrame : Control
     public static readonly StyledProperty<string> CustomAccentHexProperty =
         AvaloniaProperty.Register<NeonRgbEdgeFrame, string>(nameof(CustomAccentHex), "#38BDF8");
 
-    public const double GlowWidth = 10.0;
+    public const double GlowWidth = 22.0;
     public const double MaxFps = 50.0;
     private const double SampleSpacing = 10.0;
 
@@ -288,13 +288,14 @@ public sealed class NeonRgbEdgeFrame : Control
             var array = stops.ToArray();
             var start = new RelativePoint(0, 0.5, RelativeUnit.Relative);
             var end = new RelativePoint(1, 0.5, RelativeUnit.Relative);
-            _lineBrush[i, 0] = new ImmutableLinearGradientBrush(array, 0.90, startPoint: start, endPoint: end);
-            _lineBrush[i, 1] = new ImmutableLinearGradientBrush(array, 0.36 * glow, startPoint: start, endPoint: end);
-            _lineBrush[i, 2] = new ImmutableLinearGradientBrush(array, 0.16 * glow, startPoint: start, endPoint: end);
+            _lineBrush[i, 0] = new ImmutableLinearGradientBrush(array, 0.96, startPoint: start, endPoint: end);
+            _lineBrush[i, 1] = new ImmutableLinearGradientBrush(array, 0.46 * glow, startPoint: start, endPoint: end);
+            // shoutitnow.live / WISP inward blooming aura along the perimeter
+            _lineBrush[i, 2] = new ImmutableLinearGradientBrush(array, 0.24 * glow, startPoint: start, endPoint: end);
         }
 
-        double[] widths = { _thickness, _thickness + 3.5, _thickness + GlowWidth };
-        double[] opacity = { 0.90, 0.36 * glow, 0.16 * glow };
+        double[] widths = { _thickness, _thickness + 4.5, _thickness + GlowWidth };
+        double[] opacity = { 0.96, 0.44 * glow, 0.22 * glow };
         for (int c = 0; c < 4; c++)
         {
             var col = SampleModeColor(Frac((_arcStart[c] + _arcLength / 2) / _perimeter), _phase, ColorMode, CustomAccentHex);

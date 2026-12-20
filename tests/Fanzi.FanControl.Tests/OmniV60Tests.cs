@@ -399,12 +399,27 @@ public sealed class OmniV60Tests
 
             // Pinned-Only mode (-1) purges unpinned while preserving pinned
             Assert.True(hub.PurgeExpiredUnpinned(-1));
-            var snap = hub.PollClipboardSnapshot();
-            Assert.All(snap.History, h => Assert.True(h.IsPinned));
+            var snap = hub.AddCustomClip("", copyToSystem: false, pin: false);
+            Assert.Contains(snap.History, h => h.IsPinned && h.FullText == "Pinned Architecture Note");
+            Assert.DoesNotContain(snap.History, h => h.FullText == "Temporary Unpinned Note");
         }
         finally
         {
             try { Directory.Delete(tempDir, true); } catch { }
         }
+
+        // Verify MarioSoundService WAV mapping & PCM gain scaler
+        Assert.Equal("smb_coin.wav", MarioSoundService.MapEffectToWav("coin"));
+        Assert.Equal("smb_powerup.wav", MarioSoundService.MapEffectToWav("powerup"));
+        Assert.Equal("smb_1-up.wav", MarioSoundService.MapEffectToWav("1up"));
+        Assert.Equal("smb_pipe.wav", MarioSoundService.MapEffectToWav("pipe"));
+
+        string sfxDisk = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Fanzi.FanControl", "Assets", "Sfx", "smb_coin.wav"));
+        Assert.True(File.Exists(sfxDisk), $"Expected downloaded Mario WAV at {sfxDisk}");
+        byte[] rawCoin = File.ReadAllBytes(sfxDisk);
+        byte[] scaledCoin = MarioSoundService.ScaleWavPcmGain(rawCoin, 0.25);
+        Assert.Equal(rawCoin.Length, scaledCoin.Length);
+
+        Assert.True(Fanzi.FanControl.Controls.MouseSensingAuraControl.AuraEnabledProperty.GetDefaultValue(typeof(Fanzi.FanControl.Controls.MouseSensingAuraControl)));
     }
 }

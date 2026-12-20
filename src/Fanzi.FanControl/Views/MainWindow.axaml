@@ -17,7 +17,7 @@
         MinHeight="780"
         Background="#04070E"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="56"
+        ExtendClientAreaTitleBarHeightHint="64"
         ExtendClientAreaChromeHints="NoChrome"
         Classes.reduce-motion="{Binding ReduceMotion}">
 
@@ -56,45 +56,43 @@
                Opacity="0.05" IsHitTestVisible="False" ZIndex="0"
                RenderOptions.BitmapInterpolationMode="HighQuality"/>
 
-        <!-- ═══════════════ CUSTOM TITLEBAR (v5.2 + v7.0 ALL-INCLUSIVE) ═══════════════ -->
-        <Border x:Name="TitleBar" Height="56" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
+        <!-- ═══════════════ CUSTOM TITLEBAR (ENLARGED IONITY LOGO + UNIFIED LARGE GEAR DROPDOWN) ═══════════════ -->
+        <Border x:Name="TitleBar" Height="64" VerticalAlignment="Top" ZIndex="200" IsHitTestVisible="True">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Color="#F4081020" Offset="0"/>
-                    <GradientStop Color="#F0050A14" Offset="1"/>
+                    <GradientStop Color="#F6081122" Offset="0"/>
+                    <GradientStop Color="#F2050A14" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <Panel>
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="14,0" VerticalAlignment="Center">
-                    <!-- BIG flagship IONITY logo top-left with luminous neon halo -->
-                    <Panel Width="48" Height="48" VerticalAlignment="Center">
-                        <Ellipse Width="58" Height="58" Margin="-5" Fill="{StaticResource LogoGlow}" Opacity="0.95"
-                                 IsHitTestVisible="False" Effect="blur(9)"/>
-                        <Image Source="/Assets/ionity-logo.png" Width="44" Height="44" Opacity="1.0"
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" Margin="14,0" VerticalAlignment="Center">
+                    <!-- ENLARGED flagship IONITY logo top-left (56×56 inside 60×60 glowing halo) -->
+                    <Panel Width="60" Height="60" VerticalAlignment="Center">
+                        <Ellipse Width="68" Height="68" Margin="-4" Fill="{StaticResource LogoGlow}" Opacity="1.0"
+                                 IsHitTestVisible="False" Effect="blur(11)"/>
+                        <Image Source="/Assets/ionity-logo.png" Width="56" Height="56" Opacity="1.0"
                                RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Panel>
-                    <Image Source="/Assets/fanzi-icon.png" Width="24" Height="24" Opacity="0.98" VerticalAlignment="Center"
+                    <Image Source="/Assets/fanzi-icon.png" Width="26" Height="26" Opacity="0.98" VerticalAlignment="Center"
                            RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                    <TextBlock Text="FANZi by IONITY" FontSize="16.5" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
-                    <Border CornerRadius="6" Background="#121E36" BorderBrush="#233960" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
-                        <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="#7A9EC8"/>
+                    <TextBlock Text="FANZi by IONITY" FontSize="18" FontWeight="Black" Foreground="{StaticResource AccentGradient}" VerticalAlignment="Center"/>
+                    <Border CornerRadius="6" Background="#121E36" BorderBrush="#233960" BorderThickness="1" Padding="7,1.5" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Static services:AppVersion.ShortLabel}" FontSize="10" FontWeight="Bold" Foreground="#7A9EC8"/>
                     </Border>
                     <Button Content="ionity.co.za ↗" Command="{Binding OpenIonityWebsiteCommand}" CommandParameter="home"
-                            Classes="ghost" Padding="7,2" CornerRadius="7" FontSize="9.5" FontWeight="SemiBold" Foreground="#93C5FD" VerticalAlignment="Center"
+                            Classes="ghost" Padding="8,2.5" CornerRadius="7" FontSize="10" FontWeight="SemiBold" Foreground="#93C5FD" VerticalAlignment="Center"
                             ToolTip.Tip="Open Ionity Global Official Portal (https://www.ionity.co.za)"/>
-                    <!-- Shown only when a newer release is published; jumps to Settings → Updates -->
                     <Button x:Name="UpdateBadge" IsVisible="{Binding IsUpdateAvailable}" Command="{Binding ShowUpdatesCommand}"
                             ToolTip.Tip="{Binding UpdateTooltip}" Content="{Binding UpdateBadgeText}"
                             Classes="primary" FontSize="10" FontWeight="SemiBold"
                             Padding="8,2" CornerRadius="9" VerticalAlignment="Center" Cursor="Hand"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Classes="live-beacon" Width="5" Height="5" Fill="#38BDF8" VerticalAlignment="Center"/>
-                    <TextBlock Text="AI THERMAL INTELLIGENCE" FontSize="10" FontWeight="Bold" LetterSpacing="2" Foreground="#4E7099" VerticalAlignment="Center"/>
+                    <Ellipse Classes="live-beacon" Width="5.5" Height="5.5" Fill="#38BDF8" VerticalAlignment="Center"/>
+                    <TextBlock Text="AI THERMAL INTELLIGENCE" FontSize="10.5" FontWeight="Bold" LetterSpacing="2" Foreground="#567DA8" VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="0,0,4,0" VerticalAlignment="Center">
-                    <!-- 4.1: names the colour of the running thermal frame (blue cold · green stable · red hot) -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" Margin="0,0,6,0" VerticalAlignment="Center">
                     <Border x:Name="ThermalFrameChip" IsVisible="{Binding ThermalFrameEnabled}"
                             CornerRadius="10" Padding="9,3" Margin="0,0,10,0" BorderThickness="1" VerticalAlignment="Center"
                             Background="{Binding FrameTemperatureValue, Converter={x:Static conv:ThermalFrameColorConverter.Instance}, ConverterParameter=soft}"
@@ -114,35 +112,16 @@
                                        VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <!-- v5.0/v7.0: Global Command Palette (Ctrl+K), Live Gaming HUD (Ctrl+G), Built-in Live Visual Tour -->
-                    <Button Command="{Binding ToggleCommandPaletteCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Open Global Command Palette (Ctrl+K) — jump to any tool or setting">
-                        <TextBlock Text="⌘ Ctrl+K" FontSize="10.5" FontWeight="Bold" Foreground="#93C5FD"/>
-                    </Button>
-                    <Button Command="{Binding ToggleGamingHudCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Toggle Live Gaming HUD Strip (FPS · Frame-Time · Watts · Ping) (Ctrl+G)">
-                        <TextBlock Text="◈ HUD" FontSize="10.5" FontWeight="Bold" Foreground="#34D399"/>
-                    </Button>
-                    <Button Command="{Binding StartVisualTourCommand}" Classes="ghost" Padding="8,4" CornerRadius="8" Margin="0,0,5,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Launch 4-step Built-in Live Visual Tour">
-                        <TextBlock Text="✦ Tour" FontSize="10.5" FontWeight="Bold" Foreground="#A78BFA"/>
-                    </Button>
-                    <!-- v4: one-click mini overlay (also Ctrl+O, tray menu and Settings → Overlay Studio) -->
-                    <Button x:Name="OverlayTitleButton" Command="{Binding ToggleMiniOverlayCommand}"
-                            Classes="title-overlay" Classes.active="{Binding MiniOverlayVisible}"
-                            Padding="10,4" CornerRadius="9" Margin="0,0,6,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Show / hide the mini overlay (Ctrl+O) — right-click it to customise"
-                            AutomationProperties.Name="Toggle the mini overlay">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="▣" FontSize="11" FontWeight="Black" VerticalAlignment="Center"/>
-                            <TextBlock Text="Overlay" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <!-- ENLARGED Settings Gear Dropdown Button (consolidates Ctrl+K, HUD, Tour, Overlay, Mario SFX & Border Aura) -->
+                    <Button x:Name="SettingsGearButton" Command="{Binding ToggleSettingsGearCommand}"
+                            Classes="title-overlay" Classes.active="{Binding ShowSettingsGearPopup}"
+                            Padding="13,6" CornerRadius="10" Margin="0,0,8,0" VerticalAlignment="Center"
+                            ToolTip.Tip="Open Gear Dropdown — Ctrl+K Palette, Gaming HUD, Visual Tour, Overlay / Ball, Mario Sounds &amp; Border Aura"
+                            AutomationProperties.Name="Quick Settings and Tools Dropdown">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Image Source="/Assets/Icons/ionity-settings.png" Width="21" Height="21" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="Gear ▾" FontSize="12" FontWeight="Black" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Button>
-                    <!-- v9.0: Quick Settings Gear & About Popover Trigger -->
-                    <Button x:Name="SettingsGearButton" Command="{Binding ToggleSettingsGearCommand}" Classes="win-ctrl" Padding="8,4"
-                            ToolTip.Tip="Quick Settings, Running Border Line Chooser &amp; About Ionity Global"
-                            AutomationProperties.Name="Quick Settings and About">
-                        <Image Source="/Assets/Icons/ionity-settings.png" Width="15" Height="15" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Button>
                     <!-- Window Controls -->
                     <Button x:Name="HelpButton" Content="?" Command="{Binding ToggleHelpCommand}" Classes="win-ctrl" FontSize="13" FontWeight="Black"
@@ -189,7 +168,7 @@
         </Border>
 
         <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
-        <Panel IsVisible="{Binding !IsLoading}" Margin="0,56,0,0">
+        <Panel IsVisible="{Binding !IsLoading}" Margin="0,64,0,0">
             <!-- 4.6: the side-bar column sizes to its content: 280 px open, a 44 px rail when minimised -->
             <Grid ColumnDefinitions="*,Auto" Margin="46,10,12,18" ColumnSpacing="10">
 
@@ -1984,6 +1963,9 @@
                                         <StackPanel Orientation="Horizontal" Spacing="10">
                                             <TextBlock Text="Warn above" Foreground="#6A8AAF" FontSize="12" VerticalAlignment="Center"/>
                                             <NumericUpDown Value="{Binding CpuWarningThresholdDegrees, Mode=TwoWay}" Minimum="30" Maximum="110" Increment="1" Width="110" Foreground="#E8F0FF" Background="#0A1220" FontSize="12" FormatString="0 '°C'"/>
+                                            <ComboBox ItemsSource="{Binding AlertThresholdPresets}" SelectedIndex="{Binding SelectedAlertThresholdIndex, Mode=TwoWay}" MinWidth="240" FontSize="11"/>
+                                            <Button Content="↔ Tune Fans" Command="{Binding JumpRelationCommand}" CommandParameter="tab:1" Classes="ghost" Padding="9,4" FontSize="10.5"/>
+                                            <Button Content="↔ Live Sensors" Command="{Binding JumpRelationCommand}" CommandParameter="tab:2" Classes="ghost" Padding="9,4" FontSize="10.5"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -2544,44 +2526,37 @@
                     <!-- Search + Quick Ping + Live Telemetry Pulse (eliminates empty vertical void) -->
                     <Border Grid.Row="1" Classes="card" CornerRadius="16" Padding="13,12">
                         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
-                            <!-- Top: Search & Quick Ping -->
-                            <StackPanel Grid.Row="0" Spacing="8">
-                                <TextBox Text="{Binding AediQuery, Mode=TwoWay}" Watermark="Search or type command..."
-                                         Padding="10,7" FontSize="12">
-                                    <TextBox.KeyBindings>
-                                        <KeyBinding Gesture="Return" Command="{Binding AediSearchCommand}"/>
-                                    </TextBox.KeyBindings>
-                                </TextBox>
-                                <Button Command="{Binding AediSearchCommand}" Classes="primary"
-                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,7" FontSize="11.5">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <PathIcon Width="12" Height="12" Foreground="#FFFFFF"
-                                                  Data="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/>
-                                        <TextBlock Text="Search AEDi" FontWeight="Bold" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                            <!-- Top: Zero-Typing 1-Click AEDi Dropdown + Clickable Bullet Points -->
+                            <StackPanel Grid.Row="0" Spacing="7">
+                                <ComboBox ItemsSource="{Binding AediInstantDropdownItems}" SelectedIndex="{Binding SelectedAediInstantIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" FontSize="11" Padding="9,5"
+                                          ToolTip.Tip="Zero typing required — pick any 1-click automated AEDi action"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+                                    <TextBox Grid.Column="0" Text="{Binding AediQuery, Mode=TwoWay}" Watermark="Optional filter..."
+                                             Padding="9,5" FontSize="11.5">
+                                        <TextBox.KeyBindings>
+                                            <KeyBinding Gesture="Return" Command="{Binding AediSearchCommand}"/>
+                                        </TextBox.KeyBindings>
+                                    </TextBox>
+                                    <Button Grid.Column="1" Content="Go" Command="{Binding AediSearchCommand}" Classes="primary" Padding="11,5" FontSize="11" FontWeight="Bold"/>
+                                </Grid>
 
-                                <!-- Welcome / Status -->
-                                <TextBlock Text="{Binding AediWelcome}" FontSize="10.5" Foreground="#6082AA" TextWrapping="Wrap" LineHeight="15"/>
-
-                                <!-- 4.8 AEDi AI Smart Modes & Diagnostics -->
-                                <StackPanel Spacing="6" Margin="0,2,0,0">
-                                    <TextBlock Text="AEDi AI COMMANDS" Classes="label-caps" FontSize="9" LetterSpacing="1.5"/>
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="5">
-                                        <Button Grid.Column="0" Content="Auto-Tune" Command="{Binding AediAutoTuneCommand}" Classes="primary" Padding="6,5" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-                                        <Button Grid.Column="1" Content="Analyze PC" Command="{Binding AediAnalyzeSystemCommand}" Classes="ghost" Padding="6,5" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-                                    </Grid>
+                                <!-- Clickable Bullet-Point Diagnostics (Zero Prose Wall) -->
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="• Click any bullet or tab pill to automate instantly:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC"/>
                                     <WrapPanel>
-                                        <Button Content="Whisper" Command="{Binding AediQuickModeCommand}" CommandParameter="Whisper" Classes="ping-chip"/>
-                                        <Button Content="Balanced" Command="{Binding AediQuickModeCommand}" CommandParameter="Balanced" Classes="ping-chip"/>
-                                        <Button Content="Boost" Command="{Binding AediQuickModeCommand}" CommandParameter="Boost" Classes="ping-chip"/>
-                                        <Button Content="Max Cool" Command="{Binding AediQuickModeCommand}" CommandParameter="MaxCool" Classes="ping-chip"/>
+                                        <Button Content="• Auto-Tune Cooling" Command="{Binding AediAutoTuneCommand}" Classes="ping-chip"/>
+                                        <Button Content="• Audit PC Health" Command="{Binding AediAnalyzeSystemCommand}" Classes="ping-chip"/>
+                                        <Button Content="• Whisper -15°C" Command="{Binding AediQuickModeCommand}" CommandParameter="Whisper" Classes="ping-chip"/>
+                                        <Button Content="• Balanced" Command="{Binding AediQuickModeCommand}" CommandParameter="Balanced" Classes="ping-chip"/>
+                                        <Button Content="• Boost FPS" Command="{Binding AediQuickModeCommand}" CommandParameter="Boost" Classes="ping-chip"/>
+                                        <Button Content="• Max Cool" Command="{Binding AediQuickModeCommand}" CommandParameter="MaxCool" Classes="ping-chip"/>
                                     </WrapPanel>
                                 </StackPanel>
 
-                                <!-- Quick Commands -->
-                                <StackPanel Spacing="6" Margin="0,2,0,0">
-                                    <TextBlock Text="QUICK PING" Classes="label-caps" FontSize="9" LetterSpacing="1.5"/>
+                                <!-- Direct Cross-Tab Relations -->
+                                <StackPanel Spacing="5" Margin="0,1,0,0">
+                                    <TextBlock Text="↔ DIRECT TAB RELATIONS" Classes="label-caps" FontSize="9" LetterSpacing="1.4"/>
                                     <WrapPanel>
                                         <Button Content="Dashboard" Command="{Binding AediNavigateCommand}" CommandParameter="0" Classes="ping-chip"/>
                                         <Button Content="Fans" Command="{Binding AediNavigateCommand}" CommandParameter="1" Classes="ping-chip"/>
@@ -3165,23 +3140,76 @@
             </Border>
         </Panel>
 
-        <!-- ═══════════════ v9.0 TOP-RIGHT SETTINGS GEAR POPOVER (QUICK SETTINGS, BORDER LINE & ABOUT) ═══════════════ -->
+        <!-- ═══════════════ v9.0 ENLARGED TOP-RIGHT GEAR DROPDOWN (CTRL+K, HUD, TOUR, OVERLAY, MARIO SFX, BORDER AURA & ABOUT) ═══════════════ -->
         <Border x:Name="QuickSettingsGearPanel" IsVisible="{Binding ShowSettingsGearPopup}" ZIndex="272"
-                HorizontalAlignment="Right" VerticalAlignment="Top" Width="430" Margin="0,58,16,0"
-                Classes="card-accent" Padding="16,14"
-                BoxShadow="0 16 40 4 #DD000000, 0 0 24 0 #3838BDF8">
-            <StackPanel Spacing="10">
+                HorizontalAlignment="Right" VerticalAlignment="Top" Width="455" MaxHeight="760" Margin="0,66,14,0"
+                Classes="card-accent" Padding="15,13"
+                BoxShadow="0 18 44 6 #EE000000, 0 0 28 2 #4838BDF8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="9">
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Image Grid.Column="0" Source="/Assets/Icons/ionity-settings.png" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="QUICK SETTINGS · BORDER LINE · ABOUT" FontSize="12" FontWeight="Black" LetterSpacing="1.1" Foreground="#7DD3FC" VerticalAlignment="Center"/>
+                    <Image Grid.Column="0" Source="/Assets/Icons/ionity-settings.png" Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="GEAR MENU · OVERLAYS · MARIO SFX · AURA" FontSize="12" FontWeight="Black" LetterSpacing="1.0" Foreground="#7DD3FC" VerticalAlignment="Center"/>
                     <Button Grid.Column="2" Content="✕" Command="{Binding ToggleSettingsGearCommand}" Classes="ghost" Padding="8,2" FontSize="11"/>
                 </Grid>
 
-                <!-- 1. Running Border Line Chooser -->
+                <!-- 0. Consolidated Top-Bar Tools & Overlays (Ctrl+K, HUD, Tour, Overlay Card & Floating Ball) -->
+                <Border Background="#071122" BorderBrush="#2638BDF8" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <StackPanel Spacing="7">
+                        <ComboBox ItemsSource="{Binding GearQuickLaunchItems}" SelectedIndex="{Binding SelectedGearQuickLaunchIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11.5" Padding="10,5"/>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="7" RowSpacing="6">
+                            <Button Grid.Row="0" Grid.Column="0" Command="{Binding LaunchFromGearCommand}" CommandParameter="palette" Classes="ghost" HorizontalAlignment="Stretch" Padding="10,6">
+                                <TextBlock Text="⌘ Command Palette (Ctrl+K)" FontSize="11" FontWeight="Bold" Foreground="#93C5FD"/>
+                            </Button>
+                            <Button Grid.Row="0" Grid.Column="1" Command="{Binding LaunchFromGearCommand}" CommandParameter="hud" Classes="ghost" HorizontalAlignment="Stretch" Padding="10,6">
+                                <TextBlock Text="◈ Live Gaming HUD" FontSize="11" FontWeight="Bold" Foreground="#34D399"/>
+                            </Button>
+                            <Button Grid.Row="1" Grid.Column="0" Command="{Binding LaunchFromGearCommand}" CommandParameter="tour" Classes="ghost" HorizontalAlignment="Stretch" Padding="10,6">
+                                <TextBlock Text="✦ 4-Step Visual Tour" FontSize="11" FontWeight="Bold" Foreground="#A78BFA"/>
+                            </Button>
+                            <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="5">
+                                <Button Grid.Column="0" Command="{Binding LaunchFromGearCommand}" CommandParameter="overlay" Classes="primary" HorizontalAlignment="Stretch" Padding="8,6">
+                                    <TextBlock Text="▣ Overlay" FontSize="11" FontWeight="Bold"/>
+                                </Button>
+                                <Button Grid.Column="1" Command="{Binding LaunchFromGearCommand}" CommandParameter="ball" Classes="ghost" HorizontalAlignment="Stretch" Padding="8,6">
+                                    <TextBlock Text="● Ball" FontSize="11" FontWeight="Bold" Foreground="#7DD3FC"/>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 1. Ionity Super Mario Sound FX & Mouse-Following Sensing Aura -->
+                <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <StackPanel Spacing="7">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                            <CheckBox Grid.Column="0" Content="🍄 Mario SFX" IsChecked="{Binding MarioSoundEnabled, Mode=TwoWay}" FontSize="11"/>
+                            <CheckBox Grid.Column="1" Content="🪙 Hover Coin" IsChecked="{Binding MarioHoverCoinEnabled, Mode=TwoWay}" FontSize="11"/>
+                            <CheckBox Grid.Column="2" Content="✨ Mouse Aura" IsChecked="{Binding MouseFollowAuraEnabled, Mode=TwoWay}" FontSize="11"/>
+                        </Grid>
+                        <ComboBox ItemsSource="{Binding MarioSoundPackOptions}" SelectedIndex="{Binding MarioSoundPackIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" FontSize="11"/>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="SFX Volume" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" Minimum="0" Maximum="1.0" Value="{Binding MarioSoundVolume, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding MarioSoundVolumeText}" FontSize="10.5" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Test:" FontSize="10" Foreground="#7292B8" VerticalAlignment="Center" Margin="0,0,6,3"/>
+                            <Button Content="🪙 Coin" Command="{Binding PlayMarioSampleCommand}" CommandParameter="coin" Classes="ghost" Padding="8,3" FontSize="10" Margin="0,0,5,3"/>
+                            <Button Content="🍄 Power-Up" Command="{Binding PlayMarioSampleCommand}" CommandParameter="powerup" Classes="ghost" Padding="8,3" FontSize="10" Margin="0,0,5,3"/>
+                            <Button Content="⭐ 1-Up" Command="{Binding PlayMarioSampleCommand}" CommandParameter="1up" Classes="ghost" Padding="8,3" FontSize="10" Margin="0,0,5,3"/>
+                            <Button Content="🟢 Pipe" Command="{Binding PlayMarioSampleCommand}" CommandParameter="pipe" Classes="ghost" Padding="8,3" FontSize="10" Margin="0,0,5,3"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Glowing Edge Aura & Running Border Line Chooser -->
                 <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,9">
                     <StackPanel Spacing="7">
                         <Grid ColumnDefinitions="*,155" ColumnSpacing="8">
-                            <TextBlock Grid.Column="0" Text="Running Border Line" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="Edge Aura &amp; Border Line" FontSize="11.5" FontWeight="Bold" Foreground="#E8F0FF" VerticalAlignment="Center"/>
                             <ComboBox Grid.Column="1" ItemsSource="{Binding NeonFrameStyles}" SelectedItem="{Binding NeonFrameStyle, Mode=TwoWay}" FontSize="11" HorizontalAlignment="Stretch"/>
                         </Grid>
                         <WrapPanel Orientation="Horizontal">
@@ -3200,7 +3228,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 2. Smart Automation Switches -->
+                <!-- 3. Smart Automation Switches -->
                 <Border Background="#071122" BorderBrush="#1E3860" BorderThickness="1" CornerRadius="10" Padding="11,9">
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="5">
                         <CheckBox Grid.Row="0" Grid.Column="0" Content="Safety Guard Armed" IsChecked="{Binding SafetyGuardEnabled, Mode=TwoWay}" FontSize="11"/>
@@ -3212,11 +3240,11 @@
                     </Grid>
                 </Border>
 
-                <!-- 3. About FANZi v9.0 — Ionity Global (Pty) Ltd -->
+                <!-- 4. About FANZi v9.0 — Ionity Global (Pty) Ltd -->
                 <Border Background="#071122" BorderBrush="#2838BDF8" BorderThickness="1" CornerRadius="10" Padding="11,9">
                     <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Image Source="/Assets/ionity-logo.png" Width="22" Height="22"/>
+                            <Image Source="/Assets/ionity-logo.png" Width="24" Height="24"/>
                             <TextBlock Text="FANZi IO-nity Flagship · Ionity Global (Pty) Ltd" FontSize="11.5" FontWeight="Black" Foreground="#E8F0FF" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="© 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd · Centurion, South Africa" FontSize="10" Foreground="#94A3B8"/>
@@ -3229,7 +3257,13 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+            </ScrollViewer>
         </Border>
+
+        <!-- ═══════════════ sss.ionity.co.za MOUSE-FOLLOWING SENSING AURA & CONSTELLATION ═══════════════ -->
+        <controls:MouseSensingAuraControl x:Name="MouseAuraLayer" ZIndex="250" IsHitTestVisible="False"
+                                          AuraEnabled="{Binding MouseFollowAuraEnabled}"
+                                          AccentHex="{Binding BorderCustomColorHex}"/>
 
         <!-- ═══════════════ THERMAL WATCHDOG EMERGENCY BANNER (5.0) ═══════════════ -->
         <Border IsVisible="{Binding IsThermalEmergencyActive}" ZIndex="275" VerticalAlignment="Top" HorizontalAlignment="Center"

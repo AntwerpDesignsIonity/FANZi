@@ -340,6 +340,10 @@ public sealed class ScreenshotTests
             Dispatcher.UIThread.RunJobs();
             Capture(window, "dashboard-pullout-open.png", 1400, 960);
             scope.Vm.OmniVm.IsSidebarOpen = false;
+            scope.Vm.ShowSettingsGearPopup = true;
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "dashboard-gear-open.png", 1400, 960);
+            scope.Vm.ShowSettingsGearPopup = false;
             Dispatcher.UIThread.RunJobs();
         }
         finally

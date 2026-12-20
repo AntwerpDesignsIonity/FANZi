@@ -98,6 +98,7 @@
                     </Grid>
                     <!-- v9.0 4-Slide Featured Studios Carousel -->
                     <Border Background="#071122" BorderBrush="#1B345C" BorderThickness="1" CornerRadius="10" Padding="11,8">
+                        <StackPanel Spacing="5">
                         <Carousel SelectedIndex="{Binding ToolsCarouselIndex}">
                             <Carousel.PageTransition><PageSlide Duration="0:00:00.22" Orientation="Horizontal"/></Carousel.PageTransition>
                             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
@@ -125,6 +126,14 @@
                                 <Button Grid.Column="3" Content="Omni Hub" Command="{Binding SelectToolsSectionCommand}" CommandParameter="15" Classes="ghost" Padding="9,3" FontSize="10" VerticalAlignment="Center"/>
                             </Grid>
                         </Carousel>
+                        <WrapPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <TextBlock Text="↔ Relations:" FontSize="10" FontWeight="Bold" Foreground="#7DD3FC" VerticalAlignment="Center" Margin="0,0,8,2"/>
+                            <Button Content="↔ System Cleaner" Command="{Binding JumpRelationCommand}" CommandParameter="tab:7" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ Network &amp; NetLimiter" Command="{Binding JumpRelationCommand}" CommandParameter="tab:5" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ Power &amp; Sleep" Command="{Binding JumpRelationCommand}" CommandParameter="tab:6" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                            <Button Content="↔ Tasks &amp; RAM" Command="{Binding JumpRelationCommand}" CommandParameter="tab:4" Classes="ghost" Padding="8,2" FontSize="10" Margin="0,0,5,2"/>
+                        </WrapPanel>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
@@ -1426,12 +1435,14 @@
                                 <Button Grid.Column="2" Content="Copy Viewer" Command="{Binding CopyViewerToClipboardCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
                             </Grid>
 
-                            <!-- Quick Add / Pin / Wipe + Search Filter -->
-                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-                                <TextBox Grid.Column="0" Text="{Binding ToolsClipboardInput, Mode=TwoWay}" Watermark="Type or paste snippet to save &amp; pin into FANZi Clipboard..."/>
-                                <Button Grid.Column="1" Content="Copy" Command="{Binding SaveToolsClipCommand}" CommandParameter="copy" Classes="primary" Padding="10,5" FontSize="11"/>
-                                <Button Grid.Column="2" Content="📌 Pin" Command="{Binding SaveToolsClipCommand}" CommandParameter="pin" Classes="ghost" Padding="10,5" FontSize="11"/>
-                                <Button Grid.Column="3" Content="Wipe Unpinned" Command="{Binding ClearToolsClipboardCommand}" Classes="danger" Padding="10,5" FontSize="11"/>
+                            <!-- Zero-Typing Ready Snippet Dropdown + Optional Custom Input -->
+                            <Grid ColumnDefinitions="1.1*,*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding QuickClipboardTemplates}" SelectedIndex="{Binding SelectedClipTemplateIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" FontSize="11" ToolTip.Tip="Insert &amp; pin ready snippets in 1 click — zero typing required"/>
+                                <TextBox Grid.Column="1" Text="{Binding ToolsClipboardInput, Mode=TwoWay}" Watermark="Or optional custom text..."/>
+                                <Button Grid.Column="2" Content="Copy" Command="{Binding SaveToolsClipCommand}" CommandParameter="copy" Classes="primary" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="3" Content="📌 Pin" Command="{Binding SaveToolsClipCommand}" CommandParameter="pin" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="4" Content="Wipe Unpinned" Command="{Binding ClearToolsClipboardCommand}" Classes="danger" Padding="10,5" FontSize="11"/>
                             </Grid>
 
                             <Grid ColumnDefinitions="*,240" ColumnSpacing="8">

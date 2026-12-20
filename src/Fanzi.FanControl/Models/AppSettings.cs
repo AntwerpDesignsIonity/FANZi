@@ -257,6 +257,15 @@ public sealed class AppSettings
     /// <summary>7.3: Universal Any-Board Global RGB sync (drives OpenRGB SMBus/HID + Windows Dynamic Lighting + Neon Frame together).</summary>
     public bool GlobalRgbAnyBoardSync { get; set; } = true;
 
+    /// <summary>9.0: Ionity Super-Mario &amp; Cyber UI sound effects (hover coin, click jump, boost power-up, clean 1-up, tab pipe).</summary>
+    public bool MarioSoundEnabled { get; set; } = true;
+    public bool MarioHoverCoinEnabled { get; set; } = true;
+    public string MarioSoundPack { get; set; } = "MarioPack";
+    public double MarioSoundVolume { get; set; } = 0.28;
+
+    /// <summary>9.0: Mouse-following sensing aura &amp; readout spotlight (sss.ionity.co.za / ambient.js style).</summary>
+    public bool MouseFollowAuraEnabled { get; set; } = true;
+
     /// <summary>4.6: SMTP password protected with Windows DPAPI ("dpapi:…"); never clear text. Null = not saved.</summary>
     public string? SmtpPasswordProtected { get; set; }
 
