@@ -1391,20 +1391,22 @@
                 <StackPanel Spacing="14" IsVisible="{Binding IsClipboardSection}">
                     <Border Classes="card" Padding="16,14">
                         <StackPanel Spacing="10">
-                            <!-- Header Row: Auto-Capture Live Toggle + Privacy Guard + Smart Category Badge + Actions -->
-                            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <TextBlock Text="NATIVE FANZi AUTOMATED CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
-                                    <Border Background="#102C24" BorderBrush="#10B981" BorderThickness="1" CornerRadius="999" Padding="8,2" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding ToolsClipboardAutoBadge}" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
-                                    </Border>
-                                </StackPanel>
-                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ToolsClipboardAutoCapture, Mode=TwoWay}" OnContent="Auto-Sync" OffContent="Paused" FontSize="10.5" VerticalAlignment="Center"/>
-                                <CheckBox Grid.Column="2" Content="Privacy Guard" IsChecked="{Binding ToolsClipboardPrivacyGuard, Mode=TwoWay}" FontSize="10.5" Foreground="#93C5FD" VerticalAlignment="Center"
+                            <!-- Header Row 1: Title + Live Badge + Format Pill + Sync Button (zero overlap at 1100-1400px) -->
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Text="NATIVE FANZi AUTOMATED CLIPBOARD" Classes="label-caps" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <Border Grid.Column="1" Background="#102C24" BorderBrush="#10B981" BorderThickness="1" CornerRadius="999" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ToolsClipboardAutoBadge}" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
+                                </Border>
+                                <Border Grid.Column="2" Classes="pill" VerticalAlignment="Center"><TextBlock Text="{Binding ToolsClipboardFormat}" FontSize="10.5" Foreground="#93C5FD"/></Border>
+                                <Button Grid.Column="3" Content="↻ Sync Now" Command="{Binding RefreshToolsClipboardCommand}" Classes="primary" Padding="10,4" FontSize="10.5"/>
+                            </Grid>
+
+                            <!-- Header Row 2: Master Automation Toggles + Export -->
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                                <ToggleSwitch Grid.Column="0" IsChecked="{Binding ToolsClipboardAutoCapture, Mode=TwoWay}" OnContent="Auto-Capture Ctrl+C" OffContent="Paused" FontSize="10.5" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="1" Content="Privacy Guard (Skip Keys)" IsChecked="{Binding ToolsClipboardPrivacyGuard, Mode=TwoWay}" FontSize="10.5" Foreground="#93C5FD" VerticalAlignment="Center"
                                           ToolTip.Tip="Automatically skips saving API keys, tokens, and secrets to disk history."/>
-                                <Border Grid.Column="3" Classes="pill" VerticalAlignment="Center"><TextBlock Text="{Binding ToolsClipboardFormat}" FontSize="10.5" Foreground="#93C5FD"/></Border>
-                                <Button Grid.Column="4" Content="💾 Export .MD" Command="{Binding ExportToolsClipboardCommand}" Classes="ghost" Padding="9,5" FontSize="10.5" ToolTip.Tip="Export clipboard history to Documents\FANZi Exports"/>
-                                <Button Grid.Column="5" Content="↻ Sync Now" Command="{Binding RefreshToolsClipboardCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
+                                <Button Grid.Column="3" Content="💾 Export .MD" Command="{Binding ExportToolsClipboardCommand}" Classes="ghost" Padding="10,4" FontSize="10.5" ToolTip.Tip="Export clipboard history to Documents\FANZi Exports"/>
                             </Grid>
 
                             <!-- Automation Rules Row: On-Copy Auto-Format Dropdown + Auto-Expiry Dropdown -->
