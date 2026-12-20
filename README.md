@@ -461,7 +461,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Committers, reviewers and approvers: [Johan Wilhelm van Antwerp](https://github.com/AntwerpDesignsIonity)
 - Signed binaries are built only by GitHub Actions from this repository; every signing request is approved by hand.
 - Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user
-  or the person installing or operating it. Details: **[docs/CODE_SIGNING_POLICY.md](docs/CODE_SIGNING_POLICY.md)**.
+  or the person installing or operating it. Details: **[https://ionity.co.za/fanzi-privacy/#privacy-policy](https://ionity.co.za/fanzi-privacy/#privacy-policy)** and **[docs/CODE_SIGNING_POLICY.md](docs/CODE_SIGNING_POLICY.md)**.
 
 ---
 

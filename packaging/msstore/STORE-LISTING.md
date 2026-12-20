@@ -54,25 +54,23 @@ Because FANZi reads hardware thermal sensors & fan controllers via LibreHardware
 - **Search Terms (7 max)**:
   `fan control`, `hardware monitor`, `cpu temperature`, `rgb control`, `gpu temp`, `cooling benchmark`, `pc telemetry`
 - **Privacy Policy URL**:
-  `https://www.ionity.co.za`
+  `https://ionity.co.za/fanzi-privacy/#privacy-policy`
 - **Support / Website URL**:
-  `https://www.ionity.co.za`
+  `https://ionity.co.za/software/#fanzi`
 
 ---
 
-## 3. Notes for Certification (Paste into Partner Center)
+## 3. Notes for Certification (Paste into Partner Center — `allowElevation` Removed!)
 
-> FANZi IO-nity is a hardware thermal monitoring, fan control, and RGB lighting utility.
+> FANZi by Ionity v9.0 is a desktop hardware monitoring, thermal telemetry, fan curve, and RGB lighting utility for Windows 10/11.
 >
-> **Why `runFullTrust` and `allowElevation` are declared**:
-> Reading motherboard Super I/O fan headers, CPU/GPU core thermal sensors, and SMBus/HID RGB controllers requires communicating with hardware kernel interfaces (LibreHardwareMonitor / PawnIO) and local OpenRGB SDK (`127.0.0.1:6742`). Elevation is requested solely for low-level hardware telemetry and fan PWM control—never for writing to system directories.
+> **Resolution of 10.6.3 Capabilities (`allowElevation` removed)**:
+> Per certification feedback, the restricted `allowElevation` capability has been completely removed from `AppxManifest.xml` (only standard Desktop Bridge `runFullTrust` is declared), and the application manifest now runs cleanly at standard user level (`asInvoker`) with zero UAC elevation required to launch or use the app.
 >
 > **Testing instructions**:
-> 1. Launch FANZi IO-nity (approve UAC when prompted to enable full hardware sensor access).
-> 2. The Dashboard displays live CPU/GPU thermal gauges, system health score, AEDi Autopilot, and real-time thermal history charts.
-> 3. Use the navigation tabs to inspect Fans (interactive curve editor + Pump Guard), Sensors (per-core thermal heatmap), RGB Studio, Thermal Bench, Tools, and Settings.
-> 4. Press `Ctrl+O` or click "Overlay" in the title bar to toggle the floating Mini Overlay.
-> 5. No sign-in is required; optional Google Drive profile sync is strictly opt-in.
+> 1. Launch FANZi by Ionity directly from the Start Menu (launches immediately as standard user — no login and no UAC prompt).
+> 2. Inspect Dashboard (live CPU/GPU/RAM/Health gauges, AEDi Autopilot & Quick-Start Carousel), Fans, Sensors, RGB Studio, Network, Power, Cleaner, Tools (automated Live Clipboard, TreeSize, 7-Zip), Thermal Bench, and Settings.
+> 3. Click `Gear ▾` → `▣ Overlay` or `● Ball` to test the floating desktop telemetry card and 1-click expandable Ball Form.
 
 ---
 

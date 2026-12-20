@@ -30,6 +30,8 @@ All team members use multi-factor authentication for GitHub and SignPath.
 
 ## Privacy policy
 
+> **Public Canonical URL (Microsoft Store & Web):** https://ionity.co.za/fanzi-privacy/#privacy-policy
+
 This program will not transfer any information to other networked systems unless specifically requested by the user or the
 person installing or operating it.
 
