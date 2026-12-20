@@ -77,7 +77,7 @@
                             <Image Source="/Assets/Icons/ionity-tools.png" Width="28" Height="28" VerticalAlignment="Center"
                                    RenderOptions.BitmapInterpolationMode="HighQuality"/>
                             <StackPanel>
-                                <TextBlock Text="Tools &amp; Maintenance Hub" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
+                                <TextBlock DataContext="{x:Static svc:LocalizationService.Instance}" x:DataType="svc:LocalizationService" Text="{Binding ToolsTitle}" Classes="h1" FontSize="20" TextWrapping="Wrap"/>
                                 <TextBlock Text="Format Master, Folder-Tree, 7-Zip, Clipboard Viewer, Resolution &amp; DPI, Capture, OS Diagnostics, BIOS, USB &amp; Safe Mode"
                                            Foreground="#5A7899" FontSize="11" TextWrapping="Wrap"/>
                             </StackPanel>

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
+             xmlns:svc="using:Fanzi.FanControl.Services"
              x:Class="Fanzi.FanControl.Views.SystemCleanerView"
              x:DataType="vm:SystemCleanerViewModel">
     <Panel>
@@ -13,7 +14,7 @@
                     <Image Source="/Assets/Icons/ionity-cleaner.png" Width="28" Height="28" VerticalAlignment="Center"
                            RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     <StackPanel>
-                        <TextBlock Text="System Cleaner &amp; Optimiser" Classes="h1" FontSize="22"/>
+                        <TextBlock DataContext="{x:Static svc:LocalizationService.Instance}" x:DataType="svc:LocalizationService" Text="{Binding CleanerTitle}" Classes="h1" FontSize="22"/>
                         <TextBlock Text="Cache cleaning, RAM trim, browser caches, prefetch, Windows update cache, and more" Foreground="#5A7899" FontSize="11"/>
                     </StackPanel>
                 </StackPanel>

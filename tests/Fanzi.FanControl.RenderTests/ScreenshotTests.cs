@@ -345,6 +345,20 @@ public sealed class ScreenshotTests
             Capture(window, "dashboard-gear-open.png", 1400, 960);
             scope.Vm.ShowSettingsGearPopup = false;
             Dispatcher.UIThread.RunJobs();
+
+            // 9.1: Verify Universal Multi-Language live zero-restart switching (Afrikaans & German)
+            scope.Vm.SelectLanguageCodeCommand.Execute("af");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Paneelbord", scope.Vm.Loc.TabDashboard);
+            Capture(window, "dashboard-afrikaans.png", 1400, 960);
+
+            scope.Vm.SelectLanguageCodeCommand.Execute("de");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Übersicht", scope.Vm.Loc.TabDashboard);
+            Capture(window, "dashboard-german.png", 1400, 960);
+
+            scope.Vm.UseSystemLanguageCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
         }
         finally
         {

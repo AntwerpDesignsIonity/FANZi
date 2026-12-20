@@ -1188,6 +1188,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         _suppressProfileSync = true;
         try
         {
+            InitLanguageFromSettings(_appSettings);
             StartWithWindows = _appSettings.StartWithWindows;
             ThermalFrameEnabled = _appSettings.ThermalFrameEnabled;
             UseBiosFanControl = _appSettings.FanBiosControl;

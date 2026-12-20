@@ -266,6 +266,9 @@ public sealed class AppSettings
     /// <summary>9.0: Mouse-following sensing aura &amp; readout spotlight (sss.ionity.co.za / ambient.js style).</summary>
     public bool MouseFollowAuraEnabled { get; set; } = true;
 
+    /// <summary>9.1: Universal multi-language preference ("auto" = auto-detect OS language, or ISO code e.g. "en", "af", "de", "fr", "es", "zh-CN", "ja").</summary>
+    public string LanguagePreference { get; set; } = "auto";
+
     /// <summary>4.6: SMTP password protected with Windows DPAPI ("dpapi:…"); never clear text. Null = not saved.</summary>
     public string? SmtpPasswordProtected { get; set; }
 
@@ -332,6 +335,7 @@ public sealed class AppSettings
         DynamicLightingTakenOver ??= new();
         if (RgbSmbusPolicy is not ("Auto" or "Vendor" or "Fanzi")) RgbSmbusPolicy = "Auto";
         if (AutopilotGoal is not ("Quiet" or "Balanced" or "Cool")) AutopilotGoal = "Balanced";
+        LanguagePreference = Fanzi.FanControl.Services.LocalizationService.NormalizePreferenceCode(LanguagePreference);
         SmtpHost ??= string.Empty;
         SmtpUser ??= string.Empty;
         if (SmtpPort is < 1 or > 65535) SmtpPort = 587;

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Fanzi.FanControl.ViewModels"
+             xmlns:svc="using:Fanzi.FanControl.Services"
              x:Class="Fanzi.FanControl.Views.ThermalBenchView"
              x:DataType="vm:ThermalBenchViewModel">
     <ScrollViewer Classes="tab-scroll">
@@ -9,7 +10,7 @@
             <!-- Header -->
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Thermal Bench" Classes="h1"/>
+                    <TextBlock DataContext="{x:Static svc:LocalizationService.Instance}" x:DataType="svc:LocalizationService" Text="{Binding BenchTitle}" Classes="h1"/>
                     <TextBlock Text="A repeatable cooling benchmark: all cores at 100 %, then watch how far the temperature climbs, how fast the fans answer and how quickly it recovers. Bench, change the fan curve, bench again."
                                TextWrapping="Wrap" Foreground="#4A6A8F" FontSize="11" MaxWidth="760"/>
                 </StackPanel>

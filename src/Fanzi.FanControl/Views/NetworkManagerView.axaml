@@ -13,7 +13,7 @@
                     <Image Source="/Assets/Icons/ionity-network.png" Width="28" Height="28" VerticalAlignment="Center"
                            RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     <StackPanel>
-                        <TextBlock Text="Network Manager &amp; Bandwidth Limiter" Classes="h1"/>
+                        <TextBlock DataContext="{x:Static svc:LocalizationService.Instance}" x:DataType="svc:LocalizationService" Text="{Binding NetworkTitle}" Classes="h1"/>
                         <TextBlock Text="{Binding LastUpdated}" Foreground="#4A6A8F" FontSize="11"/>
                     </StackPanel>
                 </StackPanel>
