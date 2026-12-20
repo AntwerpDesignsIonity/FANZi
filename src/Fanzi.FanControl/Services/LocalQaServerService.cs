@@ -524,11 +524,31 @@ public sealed partial class LocalQaServerService : IDisposable
                 }
                 return new { ok = false, message = "Unknown power action." };
 
-            // ── NATIVE FANZi CLIPBOARD & LIVE VIEWER ──
+            // ── NATIVE FANZi AUTOMATED CLIPBOARD & LIVE VIEWER ──
             case "/api/sys/clipboard":
                 if (method == "POST")
                 {
                     string cAct = Str("action", "poll");
+                    if (cAct == "auto-poll")
+                    {
+                        bool changed = _sysHub.TryAutoPollClipboard(
+                            Str("autoRule", "AsIs"),
+                            Str("privacyGuard", "true") != "false",
+                            Int("expireMin", 0),
+                            out var autoSnap,
+                            out var autoNote);
+                        return new { ok = true, changed, message = autoNote, clipboard = changed ? autoSnap : _sysHub.PollClipboardSnapshot() };
+                    }
+                    if (cAct == "transform")
+                    {
+                        var trRes = _sysHub.TransformAndCopyClipboard(Str("text", ""), Str("mode", "TsvToMarkdown"), true);
+                        return new { ok = trRes.Ok, message = trRes.Message, clipboard = trRes.Snapshot };
+                    }
+                    if (cAct == "export")
+                    {
+                        var ex = _sysHub.ExportHistoryMarkdown();
+                        return new { ok = ex.Ok, message = ex.Message, filePath = ex.FilePath, clipboard = _sysHub.PollClipboardSnapshot() };
+                    }
                     if (cAct == "copy" || cAct == "pin")
                         return new { ok = true, clipboard = _sysHub.AddCustomClip(Str("text", ""), true, cAct == "pin") };
                     if (cAct == "restore")
@@ -2140,20 +2160,48 @@ input[type=text], input[type=number], input[type=password], select{
                     </div>
                   </div>
 
-                  <!-- Tool Sub: Clipboard Viewer -->
+                  <!-- Tool Sub: Automated Clipboard Viewer -->
                   <div class="tool-sub active" id="toolSub-clip">
                     <div class="card">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <div class="lbl-caps">NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER</div>
-                        <div class="row"><span class="badge" id="clipFormatBadge">Ready</span><button class="btn sm" onclick="loadClipboard()">↻ Refresh Live Clipboard</button></div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <div class="row">
+                          <div class="lbl-caps">NATIVE FANZi AUTOMATED CLIPBOARD &amp; LIVE VIEWER</div>
+                          <span class="badge ok" id="clipAutoStateBadge">● AUTO-SYNC LIVE</span>
+                        </div>
+                        <div class="row">
+                          <label style="font-size:11px;color:#93C5FD;display:flex;align-items:center;gap:4px"><input type="checkbox" id="clipAutoChk" checked onchange="toggleClipAutoSync()"/> Auto-Capture Ctrl+C</label>
+                          <label style="font-size:11px;color:#93C5FD;display:flex;align-items:center;gap:4px"><input type="checkbox" id="clipPrivChk" checked/> Privacy Guard</label>
+                          <span class="badge" id="clipFormatBadge">Auto-Watching</span>
+                          <button class="btn ghost sm" onclick="clipAct('export')">💾 Export .MD</button>
+                          <button class="btn sm" onclick="loadClipboard()">↻ Sync Now</button>
+                        </div>
                       </div>
-                      <div class="clip-box" id="clipPreviewBox">Click "Refresh Live Clipboard" to read the live Windows clipboard.</div>
+                      <div class="row" style="margin-top:6px">
+                        <select id="clipAutoRuleSel" style="flex:1">
+                          <option value="AsIs">⚡ On Copy: Auto-Capture Live (Keep Original)</option>
+                          <option value="CleanText">🧹 On Copy: Auto-Clean Spaces &amp; Tracking URLs</option>
+                          <option value="TsvToMarkdown">📊 On Copy: Auto-Convert Tabs/Table → Markdown Table</option>
+                          <option value="BulletSummary">• On Copy: Auto-Format Rows → Bullet Summary</option>
+                        </select>
+                        <select id="clipTransformSel" style="flex:1">
+                          <option value="TsvToMarkdown">📊 Transform: Tabs / Spreadsheet → Markdown Table</option>
+                          <option value="BulletSummary">• Transform: Rows → Clean Bullet Summary</option>
+                          <option value="CleanText">🧹 Transform: Clean Spaces &amp; Tracking URLs</option>
+                          <option value="TsvToCsv">📄 Transform: Tabs / Spreadsheet → CSV</option>
+                          <option value="JsonPretty">{ } Transform: Pretty-Print JSON</option>
+                          <option value="ExtractEntities">🔗 Transform: Extract URLs, Emails &amp; Figures</option>
+                        </select>
+                        <button class="btn sm" onclick="transformClipboardNow()">⚡ Auto-Transform &amp; Copy</button>
+                      </div>
+                      <textarea class="clip-box" id="clipPreviewBox" style="width:100%;min-height:105px;resize:vertical;font-family:Consolas,monospace">(Auto-Capture active — anything you Ctrl+C appears here automatically)</textarea>
                       <div class="row">
-                        <input type="text" id="clipTextIn" style="flex:1" placeholder="Type text to save into FANZi Clipboard..."/>
+                        <input type="text" id="clipTextIn" style="flex:1" placeholder="Type or paste snippet to save &amp; pin into FANZi Clipboard..."/>
                         <button class="btn sm" onclick="clipAct('copy')">Copy</button>
-                        <button class="btn ghost sm" onclick="clipAct('pin')">Pin</button>
-                        <button class="btn danger sm" onclick="clipAct('clear')">Wipe All</button>
+                        <button class="btn ghost sm" onclick="clipAct('pin')">📌 Pin</button>
+                        <button class="btn danger sm" onclick="clipAct('clear')">Wipe Unpinned</button>
+                        <input type="text" id="clipSearchIn" style="width:190px" placeholder="🔍 Filter history..." oninput="loadClipboard()"/>
                       </div>
+                      <div class="status-bar ok" id="clipStatusMsg">● Auto-Capture active — watching Windows Ctrl+C every 1.5s without locking clipboard.</div>
                       <div class="list-box" id="clipHistoryList"></div>
                     </div>
                   </div>
@@ -3138,22 +3186,52 @@ async function powerAct(payload){
 
 function renderClipboard(d){
   const clip = d.clipboard || {};
-  document.getElementById('clipFormatBadge').textContent = `${clip.format || 'Empty'} · ${clip.sizeChars || 0} chars`;
-  document.getElementById('clipPreviewBox').textContent = clip.currentText || clip.preview || '(Clipboard is currently empty)';
-  const hist = clip.history || [];
+  const cat = clip.category || clip.format || 'Empty';
+  document.getElementById('clipFormatBadge').textContent = `${cat} · ${clip.sizeChars || 0} chars`;
+  const box = document.getElementById('clipPreviewBox');
+  if (box && document.activeElement !== box) {
+    box.value = clip.currentText || clip.preview || '(Clipboard is currently empty)';
+  }
+  if (d.message) {
+    const sm = document.getElementById('clipStatusMsg');
+    if (sm) sm.textContent = d.message;
+  }
+  const q = (val('clipSearchIn') || '').trim().toLowerCase();
+  const hist = (clip.history || []).filter(h => !q || (h.fullText||'').toLowerCase().includes(q) || (h.category||'').toLowerCase().includes(q));
   document.getElementById('clipHistoryList').innerHTML = hist.length ? hist.map(h => `
     <div class="list-row">
-      <div style="min-width:0"><b>${h.isPinned?'★ ':''}${esc(h.preview)}</b><div style="font-size:10px;color:#7292B8">${esc(h.capturedAt)}</div></div>
+      <div style="min-width:0"><b>${h.isPinned?'📌 ':''}${esc(h.preview)}</b><div style="font-size:10px;color:#7292B8">${esc(h.category||'Text')} · ${h.sizeChars||0} chars · ${esc(h.capturedAt)}</div></div>
       <div class="row">
         <button class="btn ghost sm" onclick="clipItemAct('restore','${esc(h.id)}')">Copy</button>
-        <button class="btn ghost sm" onclick="clipItemAct('pin-toggle','${esc(h.id)}')">${h.isPinned?'Unpin':'Pin'}</button>
+        <button class="btn ghost sm" onclick="clipItemAct('pin-toggle','${esc(h.id)}')">${h.isPinned?'Pinned':'Pin'}</button>
         <button class="btn danger sm" onclick="clipItemAct('delete','${esc(h.id)}')">Del</button>
       </div>
-    </div>`).join('') : '<div class="status-bar">Clipboard history is empty.</div>';
+    </div>`).join('') : '<div class="status-bar">No matching clipboard history items.</div>';
+}
+function toggleClipAutoSync(){
+  const on = document.getElementById('clipAutoChk')?.checked !== false;
+  const b = document.getElementById('clipAutoStateBadge');
+  if (b) { b.textContent = on ? '● AUTO-SYNC LIVE' : '⏸ PAUSED'; b.className = on ? 'badge ok' : 'badge warn'; }
+}
+async function transformClipboardNow(){
+  const mode = val('clipTransformSel') || 'TsvToMarkdown';
+  const text = val('clipPreviewBox');
+  try { renderClipboard(await fetchJson('/api/sys/clipboard','POST',{action:'transform',mode,text})); } catch(e){}
 }
 async function loadClipboard(){ try { renderClipboard(await fetchJson('/api/sys/clipboard')); } catch (e) {} }
-async function clipAct(action){ try { renderClipboard(await fetchJson('/api/sys/clipboard','POST',{action,text:val('clipTextIn')})); if(action!=='clear') document.getElementById('clipTextIn').value=''; } catch (e) {} }
+async function clipAct(action){ try { renderClipboard(await fetchJson('/api/sys/clipboard','POST',{action,text:val('clipTextIn')})); if(action==='copy'||action==='pin') document.getElementById('clipTextIn').value=''; } catch (e) {} }
 async function clipItemAct(action, id){ try { renderClipboard(await fetchJson('/api/sys/clipboard','POST',{action,id})); } catch (e) {} }
+setInterval(async () => {
+  if (document.getElementById('clipAutoChk')?.checked === false) return;
+  try {
+    const r = await fetchJson('/api/sys/clipboard','POST',{
+      action:'auto-poll',
+      autoRule: val('clipAutoRuleSel') || 'AsIs',
+      privacyGuard: document.getElementById('clipPrivChk')?.checked !== false ? 'true' : 'false'
+    });
+    if (r.changed) renderClipboard(r);
+  } catch(e){}
+}, 1500);
 
 function renderRadios(d){
   const conns = d.connections || [];

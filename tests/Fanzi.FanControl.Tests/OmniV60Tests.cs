@@ -363,4 +363,48 @@ public sealed class OmniV60Tests
         int dword = Fanzi.FanControl.Services.Rgb.UniversalRgbGlobalService.ToDynamicLightingArgbDword(new Fanzi.FanControl.Models.RgbColor(56, 189, 248), 1.0);
         Assert.Equal(unchecked((int)0xFF38BDF8u), dword);
     }
+
+    [Fact]
+    public void AutomatedClipboardEngine_ClassifiesTransformsExportsAndGuardsSecrets()
+    {
+        string tsvSample = "Domain\tVerified Data & Notes\tPhase 3 Connection\nAll 28 Systems\tSaved R500k/yr & R1,314,000/yr\tWave 1-4 onboarding";
+        Assert.Equal("Table / TSV", SystemControlHubService.ClassifyClipboardContent("Text", tsvSample));
+        Assert.Equal("Secret / Key", SystemControlHubService.ClassifyClipboardContent("Text", "sk-1234567890abcdefghijklmnop"));
+        Assert.Equal("JSON", SystemControlHubService.ClassifyClipboardContent("Text", "{\"ok\":true}"));
+
+        string md = SystemControlHubService.TransformTextStatic(tsvSample, "TsvToMarkdown", out _);
+        Assert.Contains("| Domain | Verified Data & Notes | Phase 3 Connection |", md);
+        Assert.Contains("| --- | --- | --- |", md);
+
+        string cleaned = SystemControlHubService.TransformTextStatic("https://www.ionity.co.za/?utm_source=test&fbclid=123   hello   world", "CleanText", out _);
+        Assert.DoesNotContain("utm_source", cleaned);
+        Assert.DoesNotContain("fbclid", cleaned);
+
+        string entities = SystemControlHubService.TransformTextStatic("Contact ai@ionity.today or https://www.ionity.co.za saving R500k/yr", "ExtractEntities", out _);
+        Assert.Contains("ai@ionity.today", entities);
+        Assert.Contains("https://www.ionity.co.za", entities);
+        Assert.Contains("R500k/yr", entities);
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "fanzi_autoclip_" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            using var hub = new SystemControlHubService(tempDir);
+            hub.AddCustomClip("Pinned Architecture Note", copyToSystem: false, pin: true);
+            hub.AddCustomClip("Temporary Unpinned Note", copyToSystem: false, pin: false);
+            string exportPath = Path.Combine(tempDir, "export.md");
+            var ex = hub.ExportHistoryMarkdown(exportPath);
+            Assert.True(ex.Ok);
+            Assert.True(File.Exists(exportPath));
+            Assert.Contains("Pinned Architecture Note", File.ReadAllText(exportPath));
+
+            // Pinned-Only mode (-1) purges unpinned while preserving pinned
+            Assert.True(hub.PurgeExpiredUnpinned(-1));
+            var snap = hub.PollClipboardSnapshot();
+            Assert.All(snap.History, h => Assert.True(h.IsPinned));
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
 }

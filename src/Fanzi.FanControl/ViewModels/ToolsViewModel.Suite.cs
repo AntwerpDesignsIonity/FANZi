@@ -1118,23 +1118,209 @@ public sealed partial class ToolsViewModel
     }
 
     // ══════════════════════════════════════════════════════════════════════════
-    // 13 & 14. NATIVE CLIPBOARD VIEWER & SCREEN RESOLUTION / WINDOWS DPI SCALE
+    // 13 & 14. NATIVE AUTOMATED CLIPBOARD ENGINE & SCREEN RESOLUTION / DPI SCALE
     // ══════════════════════════════════════════════════════════════════════════
+    private Avalonia.Threading.DispatcherTimer? _clipboardAutoTimer;
+    private List<ClipboardHistoryEntry> _allClipboardHistoryCache = new();
+
     public ObservableCollection<ClipboardHistoryEntry> ToolsClipboardHistory { get; } = new();
-    [ObservableProperty] private string _toolsClipboardFormat = "Ready";
-    [ObservableProperty] private string _toolsClipboardPreview = "Click 'Refresh Viewer' to inspect the live Windows clipboard.";
+
+    public IReadOnlyList<string> ToolsClipboardAutoRules { get; } = new[]
+    {
+        "⚡ On Copy: Auto-Capture Live (Keep Original)",
+        "🧹 On Copy: Auto-Clean Spaces & Tracking URLs",
+        "📊 On Copy: Auto-Convert Tabs/Table → Markdown",
+        "• On Copy: Auto-Format Rows → Bullet Summary"
+    };
+
+    public IReadOnlyList<string> ToolsClipboardExpireOptions { get; } = new[]
+    {
+        "🕒 History: Keep Last 50 + Pinned",
+        "⏱ Auto-Wipe Unpinned: 15 min",
+        "⏱ Auto-Wipe Unpinned: 60 min",
+        "📌 Pinned Only (Zero Unpinned History)"
+    };
+
+    public IReadOnlyList<string> ToolsClipboardTransformOptions { get; } = new[]
+    {
+        "🧹 Clean Extra Spaces & Tracking URLs",
+        "📊 Convert Tabs / Table → Markdown Table",
+        "📄 Convert Tabs / Table → CSV",
+        "• Format Rows → Executive Bullet List",
+        "{ } Pretty-Print / Format JSON",
+        "🔗 Extract URLs, Emails & Figures"
+    };
+
+    [ObservableProperty] private bool _toolsClipboardAutoCapture = true;
+    [ObservableProperty] private bool _toolsClipboardPrivacyGuard = true;
+    [ObservableProperty] private int _toolsClipboardAutoRuleIndex;
+    [ObservableProperty] private int _toolsClipboardExpireIndex;
+    [ObservableProperty] private int _toolsClipboardTransformIndex = 1;
+    [ObservableProperty] private string _toolsClipboardSearch = "";
+    [ObservableProperty] private string _toolsClipboardFormat = "Auto-Watching";
+    [ObservableProperty] private string _toolsClipboardPreview = "(Auto-Capture active — anything you Ctrl+C appears here automatically)";
     [ObservableProperty] private string _toolsClipboardInput = "";
-    [ObservableProperty] private string _toolsClipboardStatus = "FANZi Clipboard tracks text, files & images locally with persistent pins.";
+    [ObservableProperty] private string _toolsClipboardStatus = "● AUTO-CAPTURE ON — Watching Windows Ctrl+C live (zero-lock Win32 sequence monitor).";
+
+    public string ToolsClipboardAutoBadge => ToolsClipboardAutoCapture ? "● AUTO-SYNC LIVE" : "⏸ PAUSED";
+
+    partial void OnToolsClipboardAutoCaptureChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ToolsClipboardAutoBadge));
+        if (_clipboardAutoTimer is not null)
+        {
+            if (value) _clipboardAutoTimer.Start();
+            else _clipboardAutoTimer.Stop();
+        }
+        ToolsClipboardStatus = value
+            ? "● AUTO-CAPTURE ON — Automatically capturing every Ctrl+C in the background."
+            : "⏸ Auto-Capture paused — click '↻ Sync Now' or re-enable Auto-Capture.";
+    }
+
+    partial void OnToolsClipboardSearchChanged(string value) => RebuildFilteredToolsClipboardHistory();
+
+    partial void OnToolsClipboardExpireIndexChanged(int value)
+    {
+        _toolsSysHub.PurgeExpiredUnpinned(GetAutoExpireMinutes());
+        RefreshToolsClipboard();
+    }
+
+    private string GetSelectedAutoRuleCode() => ToolsClipboardAutoRuleIndex switch
+    {
+        1 => "CleanText",
+        2 => "TsvToMarkdown",
+        3 => "BulletSummary",
+        _ => "AsIs"
+    };
+
+    private int GetAutoExpireMinutes() => ToolsClipboardExpireIndex switch
+    {
+        1 => 15,
+        2 => 60,
+        3 => -1,
+        _ => 0
+    };
+
+    private string GetSelectedTransformMode() => ToolsClipboardTransformIndex switch
+    {
+        0 => "CleanText",
+        1 => "TsvToMarkdown",
+        2 => "TsvToCsv",
+        3 => "BulletSummary",
+        4 => "JsonPretty",
+        5 => "ExtractEntities",
+        _ => "CleanText"
+    };
+
+    private void EnsureClipboardAutomationWatcher()
+    {
+        if (_clipboardAutoTimer is not null) return;
+        if (Environment.GetEnvironmentVariable("FANZI_RENDER_TESTS") == "1") return;
+
+        // Initial seed of existing clipboard + saved persistent history
+        try { RefreshToolsClipboard(); } catch { }
+
+        _clipboardAutoTimer = new Avalonia.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(850)
+        };
+        _clipboardAutoTimer.Tick += (_, _) =>
+        {
+            if (!ToolsClipboardAutoCapture) return;
+            try
+            {
+                if (_toolsSysHub.TryAutoPollClipboard(
+                    GetSelectedAutoRuleCode(),
+                    ToolsClipboardPrivacyGuard,
+                    GetAutoExpireMinutes(),
+                    out var snap,
+                    out var autoNote))
+                {
+                    ApplyToolsClipboardSnapshot(snap, autoNote);
+                }
+            }
+            catch { }
+        };
+        if (ToolsClipboardAutoCapture)
+            _clipboardAutoTimer.Start();
+    }
+
+    private void ApplyToolsClipboardSnapshot(ClipboardSnapshot snap, string? customNote = null)
+    {
+        ToolsClipboardFormat = $"{snap.Category} · {snap.SizeChars:N0} chars";
+        if (!string.IsNullOrEmpty(snap.CurrentText))
+            ToolsClipboardPreview = snap.CurrentText;
+        else if (snap.Format == "Empty" && _allClipboardHistoryCache.Count == 0)
+            ToolsClipboardPreview = "(Clipboard is currently empty — press Ctrl+C anywhere to auto-capture)";
+
+        _allClipboardHistoryCache = snap.History.ToList();
+        RebuildFilteredToolsClipboardHistory();
+
+        int pinnedCount = _allClipboardHistoryCache.Count(h => h.IsPinned);
+        ToolsClipboardStatus = customNote
+            ?? $"{(ToolsClipboardAutoCapture ? "● Auto-Sync Live" : "⏸ Manual")} · {snap.Category} | History: {_allClipboardHistoryCache.Count} item(s) ({pinnedCount} pinned).";
+    }
+
+    private void RebuildFilteredToolsClipboardHistory()
+    {
+        string q = (ToolsClipboardSearch ?? "").Trim();
+        var filtered = string.IsNullOrEmpty(q)
+            ? _allClipboardHistoryCache
+            : _allClipboardHistoryCache.Where(h =>
+                h.FullText.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                h.Category.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                h.CapturedAt.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        ToolsClipboardHistory.Clear();
+        foreach (var h in filtered) ToolsClipboardHistory.Add(h);
+    }
 
     [RelayCommand]
     private void RefreshToolsClipboard()
     {
         var snap = _toolsSysHub.PollClipboardSnapshot();
-        ToolsClipboardFormat = $"{snap.Format} · {snap.SizeChars} chars";
-        ToolsClipboardPreview = string.IsNullOrEmpty(snap.CurrentText) ? "(Clipboard is currently empty)" : snap.CurrentText;
-        ToolsClipboardHistory.Clear();
-        foreach (var h in snap.History) ToolsClipboardHistory.Add(h);
-        ToolsClipboardStatus = $"Live clipboard: {snap.Format} | History: {snap.History.Count} item(s).";
+        ApplyToolsClipboardSnapshot(snap);
+    }
+
+    [RelayCommand]
+    private void TransformToolsClipboard()
+    {
+        var (ok, transformed, msg, snap) = _toolsSysHub.TransformAndCopyClipboard(ToolsClipboardPreview, GetSelectedTransformMode(), copyToWindows: true);
+        if (ok)
+        {
+            ToolsClipboardPreview = transformed;
+            ApplyToolsClipboardSnapshot(snap, $"⚡ {msg} (Copied to Windows Clipboard)");
+        }
+        else
+        {
+            ToolsClipboardStatus = msg;
+        }
+    }
+
+    [RelayCommand]
+    private void CopyViewerToClipboard()
+    {
+        if (string.IsNullOrWhiteSpace(ToolsClipboardPreview) || ToolsClipboardPreview.StartsWith("(")) return;
+        var snap = _toolsSysHub.AddCustomClip(ToolsClipboardPreview, copyToSystem: true, pin: false);
+        ApplyToolsClipboardSnapshot(snap, "✓ Copied live viewer content to Windows Clipboard.");
+    }
+
+    [RelayCommand]
+    private void ExportToolsClipboard()
+    {
+        var (_, _, msg) = _toolsSysHub.ExportHistoryMarkdown();
+        ToolsClipboardStatus = "💾 " + msg;
+    }
+
+    [RelayCommand]
+    private void ViewToolsClip(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        var entry = _toolsSysHub.GetClipById(id);
+        if (entry is null) return;
+        ToolsClipboardPreview = entry.FullText;
+        ToolsClipboardFormat = $"{entry.Category} · {entry.SizeChars:N0} chars";
+        ToolsClipboardStatus = $"Viewing clip from {entry.CapturedAt} ({entry.Category}) — edit or transform above, or click Copy.";
     }
 
     [RelayCommand]
@@ -1144,42 +1330,43 @@ public sealed partial class ToolsViewModel
         bool pin = string.Equals(mode, "pin", StringComparison.OrdinalIgnoreCase);
         var snap = _toolsSysHub.AddCustomClip(ToolsClipboardInput, copyToSystem: true, pin: pin);
         ToolsClipboardInput = "";
-        ToolsClipboardFormat = $"{snap.Format} · {snap.SizeChars} chars";
-        ToolsClipboardPreview = snap.CurrentText;
-        ToolsClipboardHistory.Clear();
-        foreach (var h in snap.History) ToolsClipboardHistory.Add(h);
-        ToolsClipboardStatus = pin ? "Pinned & copied to Windows clipboard." : "Copied to Windows clipboard.";
+        ApplyToolsClipboardSnapshot(snap, pin ? "📌 Pinned & copied to Windows clipboard." : "✓ Copied to Windows clipboard.");
     }
 
     [RelayCommand]
     private void CopyToolsClip(string? id)
     {
         if (string.IsNullOrWhiteSpace(id)) return;
-        ToolsClipboardStatus = _toolsSysHub.RestoreClipToWindows(id).Message;
-        RefreshToolsClipboard();
+        string msg = _toolsSysHub.RestoreClipToWindows(id).Message;
+        var snap = _toolsSysHub.PollClipboardSnapshot();
+        ApplyToolsClipboardSnapshot(snap, msg);
     }
 
     [RelayCommand]
     private void PinToolsClip(string? id)
     {
         if (string.IsNullOrWhiteSpace(id)) return;
-        _toolsSysHub.TogglePinClip(id);
-        RefreshToolsClipboard();
+        var snap = _toolsSysHub.TogglePinClip(id);
+        _allClipboardHistoryCache = snap.History.ToList();
+        RebuildFilteredToolsClipboardHistory();
+        ToolsClipboardStatus = $"Updated pin state ({_allClipboardHistoryCache.Count(x => x.IsPinned)} pinned).";
     }
 
     [RelayCommand]
     private void DeleteToolsClip(string? id)
     {
         if (string.IsNullOrWhiteSpace(id)) return;
-        _toolsSysHub.DeleteClip(id);
-        RefreshToolsClipboard();
+        var snap = _toolsSysHub.DeleteClip(id);
+        _allClipboardHistoryCache = snap.History.ToList();
+        RebuildFilteredToolsClipboardHistory();
     }
 
     [RelayCommand]
     private void ClearToolsClipboard()
     {
-        ToolsClipboardStatus = _toolsSysHub.ClearSystemAndHistoryClipboard(clearHistory: true).Message;
-        RefreshToolsClipboard();
+        string msg = _toolsSysHub.ClearSystemAndHistoryClipboard(clearHistory: true).Message;
+        var snap = _toolsSysHub.PollClipboardSnapshot();
+        ApplyToolsClipboardSnapshot(snap, msg);
     }
 
     public ObservableCollection<DisplayModeEntry> ToolsDisplayModes { get; } = new();
@@ -1214,6 +1401,7 @@ public sealed partial class ToolsViewModel
 
     private void DisposeSuite()
     {
+        try { _clipboardAutoTimer?.Stop(); _clipboardAutoTimer = null; } catch { }
         try { _wallpaperTimer?.Stop(); _wallpaperTimer?.Dispose(); } catch { }
         try { _suiteCts?.Cancel(); _suiteCts?.Dispose(); } catch { }
         try { _toolsSysHub.Dispose(); } catch { }

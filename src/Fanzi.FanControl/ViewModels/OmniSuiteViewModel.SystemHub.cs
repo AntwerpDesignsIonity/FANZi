@@ -105,18 +105,49 @@ public partial class OmniSuiteViewModel
     }
 
     // ── 2. NATIVE FANZI CLIPBOARD & LIVE CLIPBOARD VIEWER ────────────────────
-    [ObservableProperty] private string _clipboardFormatBadge = "Empty";
-    [ObservableProperty] private string _clipboardLivePreview = "(Clipboard viewer ready — copy anything or click Refresh Clipboard)";
+    [ObservableProperty] private bool _clipboardAutoCapture = true;
+    [ObservableProperty] private int _clipboardTransformIndex = 1;
+    [ObservableProperty] private string _clipboardFormatBadge = "Auto-Watching";
+    [ObservableProperty] private string _clipboardLivePreview = "(Auto-Capture active — anything you Ctrl+C appears here automatically)";
     [ObservableProperty] private string _clipboardCustomInput = "";
-    [ObservableProperty] private string _clipboardStatusText = "Native FANZi Clipboard Viewer active — auto-capturing history on automation ticks.";
+    [ObservableProperty] private string _clipboardStatusText = "● AUTO-CAPTURE ON — Native FANZi Clipboard Viewer watching Ctrl+C live.";
     public ObservableCollection<ClipboardHistoryEntry> ClipboardHistory { get; } = new();
+
+    public IReadOnlyList<string> ClipboardTransformOptions { get; } = new[]
+    {
+        "🧹 Clean Spaces & Tracking URLs",
+        "📊 Tabs / Table → Markdown Table",
+        "📄 Tabs / Table → CSV",
+        "• Rows → Bullet Summary",
+        "{ } Pretty-Print JSON",
+        "🔗 Extract URLs, Emails & Figures"
+    };
 
     [RelayCommand]
     private void RefreshClipboardViewer()
     {
         var snap = _sysHub.PollClipboardSnapshot();
         ApplyClipboardSnapshot(snap);
-        ClipboardStatusText = $"Clipboard refreshed ({snap.Format}, {snap.SizeChars} chars, {snap.History.Count} saved items).";
+        ClipboardStatusText = $"● Auto-Sync Live ({snap.Category}, {snap.SizeChars:N0} chars, {snap.History.Count} saved items).";
+    }
+
+    [RelayCommand]
+    private void TransformOmniClipboard()
+    {
+        string mode = ClipboardTransformIndex switch
+        {
+            0 => "CleanText", 1 => "TsvToMarkdown", 2 => "TsvToCsv",
+            3 => "BulletSummary", 4 => "JsonPretty", 5 => "ExtractEntities", _ => "CleanText"
+        };
+        var (ok, transformed, msg, snap) = _sysHub.TransformAndCopyClipboard(ClipboardLivePreview, mode, copyToWindows: true);
+        if (ok) { ClipboardLivePreview = transformed; ApplyClipboardSnapshot(snap); }
+        ClipboardStatusText = "⚡ " + msg;
+    }
+
+    [RelayCommand]
+    private void ExportOmniClipboard()
+    {
+        ClipboardStatusText = "💾 " + _sysHub.ExportHistoryMarkdown().Message;
     }
 
     [RelayCommand]

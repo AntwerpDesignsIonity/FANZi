@@ -41,7 +41,11 @@ public sealed partial class ToolsViewModel : ViewModelBase, IDisposable
             (action.Group switch { "Repair" => RepairActions, "Network" => NetworkActions, _ => FixActions }).Add(action);
         }
         // v4.5.0: the WISP companion monitor runs from app start, unseen, not only while the Tools tab is open.
-        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) EnsureCompanionMonitor();
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+        {
+            EnsureCompanionMonitor();
+            EnsureClipboardAutomationWatcher();
+        }
     }
 
     // ── Shared console ────────────────────────────────────────────────────────

@@ -499,20 +499,25 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Right: Native FANZi Clipboard & Live Viewer -->
+                        <!-- Right: Native FANZi Automated Clipboard & Live Viewer -->
                         <Border Grid.Column="1" Classes="card" Padding="14,12">
                             <StackPanel Spacing="8">
-                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-                                    <TextBlock Text="NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" VerticalAlignment="Center"/>
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="NATIVE FANZi AUTOMATED CLIPBOARD" Classes="label-caps" VerticalAlignment="Center"/>
                                     <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding ClipboardFormatBadge}" FontSize="10" Foreground="#9FD8FF"/></Border>
-                                    <Button Grid.Column="2" Content="Refresh Viewer" Command="{Binding RefreshClipboardViewerCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="💾 Export" Command="{Binding ExportOmniClipboardCommand}" Classes="ghost" Padding="8,4" FontSize="10"/>
+                                    <Button Grid.Column="3" Content="↻ Sync" Command="{Binding RefreshClipboardViewerCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
                                 </Grid>
-                                <TextBox Text="{Binding ClipboardLivePreview}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" MaxHeight="140" FontFamily="Consolas" FontSize="11"/>
+                                <TextBox Text="{Binding ClipboardLivePreview, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" MaxHeight="140" FontFamily="Consolas" FontSize="11"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding ClipboardTransformOptions}" SelectedIndex="{Binding ClipboardTransformIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="10.5"/>
+                                    <Button Grid.Column="1" Content="⚡ Transform &amp; Copy" Command="{Binding TransformOmniClipboardCommand}" Classes="primary" Padding="9,4" FontSize="10.5"/>
+                                </Grid>
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
                                     <TextBox Grid.Column="0" Text="{Binding ClipboardCustomInput, Mode=TwoWay}" Watermark="Type or paste custom snippet for FANZi Clipboard..."/>
                                     <Button Grid.Column="1" Content="Copy" Command="{Binding SaveCustomClipCommand}" CommandParameter="copy" Classes="primary" Padding="8,4" FontSize="10.5"/>
-                                    <Button Grid.Column="2" Content="Pin" Command="{Binding SaveCustomClipCommand}" CommandParameter="pin" Classes="ghost" Padding="8,4" FontSize="10.5"/>
-                                    <Button Grid.Column="3" Content="Wipe All" Command="{Binding ClearAllClipboardCommand}" Classes="danger" Padding="8,4" FontSize="10.5"/>
+                                    <Button Grid.Column="2" Content="📌 Pin" Command="{Binding SaveCustomClipCommand}" CommandParameter="pin" Classes="ghost" Padding="8,4" FontSize="10.5"/>
+                                    <Button Grid.Column="3" Content="Wipe" Command="{Binding ClearAllClipboardCommand}" Classes="danger" Padding="8,4" FontSize="10.5"/>
                                 </Grid>
                                 <TextBlock Text="{Binding ClipboardStatusText}" FontSize="10.5" Foreground="#9FD8FF" TextWrapping="Wrap"/>
                                 <ItemsControl ItemsSource="{Binding ClipboardHistory}">
@@ -522,10 +527,10 @@
                                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
                                                     <StackPanel Grid.Column="0">
                                                         <TextBlock Text="{Binding Preview}" FontSize="11" FontWeight="SemiBold" Foreground="#EEF2FB" TextTrimming="CharacterEllipsis"/>
-                                                        <TextBlock Text="{Binding CapturedAt}" FontSize="9.5" Foreground="#84A2C4"/>
+                                                        <TextBlock Text="{Binding MetaSummary}" FontSize="9.5" Foreground="#84A2C4"/>
                                                     </StackPanel>
                                                     <Button Grid.Column="1" Content="Copy" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).CopyClipBackCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="7,2" FontSize="10"/>
-                                                    <Button Grid.Column="2" Content="Pin" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).TogglePinClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="7,2" FontSize="10"/>
+                                                    <Button Grid.Column="2" Content="{Binding PinLabel}" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).TogglePinClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="7,2" FontSize="10"/>
                                                     <Button Grid.Column="3" Content="Del" Command="{Binding $parent[UserControl].((vm:OmniSuiteViewModel)DataContext).DeleteClipEntryCommand}" CommandParameter="{Binding Id}" Classes="danger" Padding="7,2" FontSize="10"/>
                                                 </Grid>
                                             </Border>

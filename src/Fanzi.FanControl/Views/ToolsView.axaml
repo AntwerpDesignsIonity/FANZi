@@ -1387,35 +1387,69 @@
                     </Border>
                 </StackPanel>
 
-                <!-- ═════ SECTION 13: NATIVE FANZi CLIPBOARD & LIVE VIEWER ═════ -->
+                <!-- ═════ SECTION 13: NATIVE FANZi AUTOMATED CLIPBOARD & LIVE VIEWER ═════ -->
                 <StackPanel Spacing="14" IsVisible="{Binding IsClipboardSection}">
                     <Border Classes="card" Padding="16,14">
                         <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                <TextBlock Text="NATIVE FANZi CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
-                                <Border Grid.Column="1" Classes="pill"><TextBlock Text="{Binding ToolsClipboardFormat}" FontSize="10.5" Foreground="#93C5FD"/></Border>
-                                <Button Grid.Column="2" Content="↻ Refresh Viewer" Command="{Binding RefreshToolsClipboardCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
+                            <!-- Header Row: Auto-Capture Live Toggle + Privacy Guard + Smart Category Badge + Actions -->
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Text="NATIVE FANZi AUTOMATED CLIPBOARD &amp; LIVE VIEWER" Classes="label-caps" FontSize="11" VerticalAlignment="Center"/>
+                                    <Border Background="#102C24" BorderBrush="#10B981" BorderThickness="1" CornerRadius="999" Padding="8,2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ToolsClipboardAutoBadge}" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
+                                    </Border>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ToolsClipboardAutoCapture, Mode=TwoWay}" OnContent="Auto-Sync" OffContent="Paused" FontSize="10.5" VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="2" Content="Privacy Guard" IsChecked="{Binding ToolsClipboardPrivacyGuard, Mode=TwoWay}" FontSize="10.5" Foreground="#93C5FD" VerticalAlignment="Center"
+                                          ToolTip.Tip="Automatically skips saving API keys, tokens, and secrets to disk history."/>
+                                <Border Grid.Column="3" Classes="pill" VerticalAlignment="Center"><TextBlock Text="{Binding ToolsClipboardFormat}" FontSize="10.5" Foreground="#93C5FD"/></Border>
+                                <Button Grid.Column="4" Content="💾 Export .MD" Command="{Binding ExportToolsClipboardCommand}" Classes="ghost" Padding="9,5" FontSize="10.5" ToolTip.Tip="Export clipboard history to Documents\FANZi Exports"/>
+                                <Button Grid.Column="5" Content="↻ Sync Now" Command="{Binding RefreshToolsClipboardCommand}" Classes="primary" Padding="11,5" FontSize="11"/>
                             </Grid>
-                            <TextBox Text="{Binding ToolsClipboardPreview}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="160" FontFamily="Consolas" FontSize="11.5"/>
+
+                            <!-- Automation Rules Row: On-Copy Auto-Format Dropdown + Auto-Expiry Dropdown -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding ToolsClipboardAutoRules}" SelectedIndex="{Binding ToolsClipboardAutoRuleIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11"
+                                          ToolTip.Tip="Runs automatically on every Windows Ctrl+C without manual clicking."/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ToolsClipboardExpireOptions}" SelectedIndex="{Binding ToolsClipboardExpireIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11"
+                                          ToolTip.Tip="Automatically purges unpinned clipboard items on schedule while keeping Pinned clips forever."/>
+                            </Grid>
+
+                            <!-- Editable Live Viewer + 1-Click Smart Transform Bar -->
+                            <TextBox Text="{Binding ToolsClipboardPreview, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="104" MaxHeight="180" FontFamily="Consolas" FontSize="11.5"/>
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding ToolsClipboardTransformOptions}" SelectedIndex="{Binding ToolsClipboardTransformIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="11"/>
+                                <Button Grid.Column="1" Content="⚡ Auto-Transform &amp; Copy" Command="{Binding TransformToolsClipboardCommand}" Classes="primary" Padding="12,5" FontSize="11" FontWeight="Bold"
+                                        ToolTip.Tip="Instantly converts the current clipboard (e.g. spreadsheet/tab rows → Markdown Table, CSV, Bullet Summary, or Clean Text) and copies it back to Windows!"/>
+                                <Button Grid.Column="2" Content="Copy Viewer" Command="{Binding CopyViewerToClipboardCommand}" Classes="ghost" Padding="10,5" FontSize="11"/>
+                            </Grid>
+
+                            <!-- Quick Add / Pin / Wipe + Search Filter -->
                             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-                                <TextBox Grid.Column="0" Text="{Binding ToolsClipboardInput, Mode=TwoWay}" Watermark="Type or paste text to save into FANZi Clipboard..."/>
+                                <TextBox Grid.Column="0" Text="{Binding ToolsClipboardInput, Mode=TwoWay}" Watermark="Type or paste snippet to save &amp; pin into FANZi Clipboard..."/>
                                 <Button Grid.Column="1" Content="Copy" Command="{Binding SaveToolsClipCommand}" CommandParameter="copy" Classes="primary" Padding="10,5" FontSize="11"/>
-                                <Button Grid.Column="2" Content="Pin" Command="{Binding SaveToolsClipCommand}" CommandParameter="pin" Classes="ghost" Padding="10,5" FontSize="11"/>
-                                <Button Grid.Column="3" Content="Wipe All" Command="{Binding ClearToolsClipboardCommand}" Classes="danger" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="2" Content="📌 Pin" Command="{Binding SaveToolsClipCommand}" CommandParameter="pin" Classes="ghost" Padding="10,5" FontSize="11"/>
+                                <Button Grid.Column="3" Content="Wipe Unpinned" Command="{Binding ClearToolsClipboardCommand}" Classes="danger" Padding="10,5" FontSize="11"/>
                             </Grid>
-                            <TextBlock Text="{Binding ToolsClipboardStatus}" FontSize="11" Foreground="#93C5FD" TextWrapping="Wrap"/>
+
+                            <Grid ColumnDefinitions="*,240" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Text="{Binding ToolsClipboardStatus}" FontSize="11" Foreground="#93C5FD" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Text="{Binding ToolsClipboardSearch, Mode=TwoWay}" Watermark="🔍 Filter clipboard history..." FontSize="11"/>
+                            </Grid>
+
                             <ItemsControl ItemsSource="{Binding ToolsClipboardHistory}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="svc:ClipboardHistoryEntry">
                                         <Border Background="#0A1426" BorderBrush="#1C3156" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,0,5">
-                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                                 <StackPanel Grid.Column="0">
                                                     <TextBlock Text="{Binding Preview}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F0F6FF" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding CapturedAt}" FontSize="10" Foreground="#7292B8"/>
+                                                    <TextBlock Text="{Binding MetaSummary}" FontSize="10" Foreground="#7292B8"/>
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Copy" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).CopyToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
-                                                <Button Grid.Column="2" Content="Pin" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).PinToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
-                                                <Button Grid.Column="3" Content="Del" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).DeleteToolsClipCommand}" CommandParameter="{Binding Id}" Classes="danger" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="1" Content="View" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ViewToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="2" Content="Copy" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).CopyToolsClipCommand}" CommandParameter="{Binding Id}" Classes="primary" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="3" Content="{Binding PinLabel}" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).PinToolsClipCommand}" CommandParameter="{Binding Id}" Classes="ghost" Padding="8,3" FontSize="10.5"/>
+                                                <Button Grid.Column="4" Content="Del" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).DeleteToolsClipCommand}" CommandParameter="{Binding Id}" Classes="danger" Padding="8,3" FontSize="10.5"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

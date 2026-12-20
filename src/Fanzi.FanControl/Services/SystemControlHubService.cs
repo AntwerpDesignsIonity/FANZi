@@ -36,13 +36,23 @@ public sealed record ClipboardHistoryEntry(
     string FullText,
     int SizeChars,
     string CapturedAt,
-    bool IsPinned);
+    bool IsPinned,
+    string Category = "Text",
+    long CapturedUtcTicks = 0)
+{
+    public string PinLabel => IsPinned ? "📌 Pinned" : "Pin";
+    public string MetaSummary => IsPinned
+        ? $"📌 PINNED · {Category} · {SizeChars:N0} chars · {CapturedAt}"
+        : $"{Category} · {SizeChars:N0} chars · {CapturedAt}";
+}
 
 public sealed record ClipboardSnapshot(
     string Format,
     int SizeChars,
     string CurrentText,
-    IReadOnlyList<ClipboardHistoryEntry> History);
+    IReadOnlyList<ClipboardHistoryEntry> History,
+    string Category = "Text",
+    int AutoCapturedCount = 0);
 
 public sealed record RadioConnectionEntry(
     string Name,
@@ -74,9 +84,12 @@ public sealed record DisplayOverview(
 public sealed class SystemControlHubService : IDisposable
 {
     private readonly string _pinsFilePath;
+    private readonly string _historyFilePath;
     private readonly object _clipLock = new();
     private readonly List<ClipboardHistoryEntry> _history = new();
     private string _lastPolledSignature = "";
+    private uint _lastSequenceNumber;
+    private int _autoCapturedSessionCount;
 
     private bool _fanziStayAwakeSystem;
     private bool _fanziStayAwakeDisplay;
@@ -91,6 +104,7 @@ public sealed class SystemControlHubService : IDisposable
             : customDataDir;
         Directory.CreateDirectory(baseDir);
         _pinsFilePath = Path.Combine(baseDir, "clipboard_pins.json");
+        _historyFilePath = Path.Combine(baseDir, "clipboard_history.json");
         LoadPinnedClips();
     }
 
@@ -328,31 +342,152 @@ public sealed class SystemControlHubService : IDisposable
     private const uint CF_HDROP = 15;
     private const uint GMEM_MOVEABLE = 0x0002;
 
+    [DllImport("user32.dll")] private static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll", SetLastError = true)] private static extern bool OpenClipboard(IntPtr hWndNewOwner);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool CloseClipboard();
     [DllImport("user32.dll", SetLastError = true)] private static extern bool EmptyClipboard();
     [DllImport("user32.dll", SetLastError = true)] private static extern bool IsClipboardFormatAvailable(uint format);
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr GetClipboardData(uint uFormat);
     [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SetClipboardData(uint uFormat, IntPtr hMem);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] private static extern uint DragQueryFile(IntPtr hDrop, uint iFile, StringBuilder? lpszFile, int cch);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr GlobalLock(IntPtr hMem);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GlobalUnlock(IntPtr hMem);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr GlobalAlloc(uint uFlags, UIntPtr dwBytes);
 
-    public ClipboardSnapshot PollClipboardSnapshot()
+    /// <summary>
+    /// Zero-lock background clipboard watcher: checks Win32 GetClipboardSequenceNumber() first so
+    /// OpenClipboard is NEVER called unless the user actually copied something new, plus enforces
+    /// optional auto-format rules, Privacy Guard secret detection, and unpinned auto-expiry.
+    /// </summary>
+    public bool TryAutoPollClipboard(
+        string autoRule,
+        bool privacyGuard,
+        int autoExpireMinutes,
+        out ClipboardSnapshot snapshot,
+        out string? autoActionNote)
     {
-        var (format, text) = ReadRawWindowsClipboard();
+        autoActionNote = null;
+        bool expiredAny = PurgeExpiredUnpinned(autoExpireMinutes);
+
+        if (!OperatingSystem.IsWindows())
+        {
+            lock (_clipLock)
+                snapshot = new ClipboardSnapshot("Empty", 0, "", _history.ToList(), "Empty", _autoCapturedSessionCount);
+            return expiredAny;
+        }
+
+        uint seq = 0;
+        try { seq = GetClipboardSequenceNumber(); } catch { }
+        if (seq != 0 && seq == _lastSequenceNumber && !expiredAny)
+        {
+            snapshot = default!;
+            return false;
+        }
+        _lastSequenceNumber = seq;
+
+        var (format, rawText) = ReadRawWindowsClipboard();
+        if (format == "Busy")
+        {
+            // Retry on next tick if another app briefly holds the clipboard
+            _lastSequenceNumber = 0;
+            snapshot = default!;
+            return false;
+        }
+
+        string text = rawText;
+        string category = ClassifyClipboardContent(format, text);
+
+        if (format == "Text" && !string.IsNullOrEmpty(text) && !(privacyGuard && category == "Secret / Key"))
+        {
+            string? transformed = ApplyAutoRuleIfApplicable(text, autoRule, out string? ruleLabel);
+            if (!string.IsNullOrEmpty(transformed) && transformed != text)
+            {
+                text = transformed;
+                category = ClassifyClipboardContent(format, text);
+                if (WriteRawWindowsClipboardText(text))
+                {
+                    try { _lastSequenceNumber = GetClipboardSequenceNumber(); } catch { }
+                    autoActionNote = $"Auto-formatted on copy: {ruleLabel}";
+                }
+            }
+        }
+
         lock (_clipLock)
         {
+            bool addedNew = false;
             if (format != "Empty" && !string.IsNullOrEmpty(text))
             {
                 string sig = $"{format}:{text.Length}:{(text.Length > 80 ? text[..80] : text)}";
                 if (sig != _lastPolledSignature)
                 {
                     _lastPolledSignature = sig;
-                    RecordHistoryEntryUnsafe(format, text, pinned: false);
+                    if (autoExpireMinutes == -1)
+                    {
+                        // Pinned-Only mode: update live viewer without storing unpinned history
+                    }
+                    else if (privacyGuard && category == "Secret / Key")
+                    {
+                        autoActionNote = "Privacy Guard: Detected API key / secret — skipped saving to disk history.";
+                    }
+                    else
+                    {
+                        RecordHistoryEntryUnsafe(format, text, pinned: false, category);
+                        _autoCapturedSessionCount++;
+                        addedNew = true;
+                    }
                 }
             }
-            return new ClipboardSnapshot(format, text.Length, text, _history.ToList());
+
+            snapshot = new ClipboardSnapshot(format, text.Length, text, _history.ToList(), category, _autoCapturedSessionCount);
+            return addedNew || expiredAny || autoActionNote is not null;
+        }
+    }
+
+    public bool PurgeExpiredUnpinned(int autoExpireMinutes)
+    {
+        if (autoExpireMinutes == 0) return false;
+        lock (_clipLock)
+        {
+            int before = _history.Count;
+            if (autoExpireMinutes < 0)
+            {
+                _history.RemoveAll(e => !e.IsPinned);
+            }
+            else
+            {
+                long cutoff = DateTimeOffset.UtcNow.AddMinutes(-autoExpireMinutes).UtcTicks;
+                _history.RemoveAll(e => !e.IsPinned && e.CapturedUtcTicks > 0 && e.CapturedUtcTicks < cutoff);
+            }
+            if (_history.Count != before)
+            {
+                SaveHistoryUnsafe();
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public ClipboardSnapshot PollClipboardSnapshot()
+    {
+        var (format, text) = ReadRawWindowsClipboard();
+        if (OperatingSystem.IsWindows())
+        {
+            try { _lastSequenceNumber = GetClipboardSequenceNumber(); } catch { }
+        }
+        string category = ClassifyClipboardContent(format, text);
+        lock (_clipLock)
+        {
+            if (format != "Empty" && format != "Busy" && !string.IsNullOrEmpty(text))
+            {
+                string sig = $"{format}:{text.Length}:{(text.Length > 80 ? text[..80] : text)}";
+                if (sig != _lastPolledSignature)
+                {
+                    _lastPolledSignature = sig;
+                    RecordHistoryEntryUnsafe(format, text, pinned: false, category);
+                    _autoCapturedSessionCount++;
+                }
+            }
+            return new ClipboardSnapshot(format, text.Length, text, _history.ToList(), category, _autoCapturedSessionCount);
         }
     }
 
@@ -360,17 +495,198 @@ public sealed class SystemControlHubService : IDisposable
     {
         string clean = text ?? "";
         if (copyToSystem && OperatingSystem.IsWindows())
+        {
             WriteRawWindowsClipboardText(clean);
+            try { _lastSequenceNumber = GetClipboardSequenceNumber(); } catch { }
+        }
 
+        string category = ClassifyClipboardContent(string.IsNullOrEmpty(clean) ? "Empty" : "Text", clean);
         lock (_clipLock)
         {
             if (!string.IsNullOrEmpty(clean))
             {
-                RecordHistoryEntryUnsafe("Text", clean, pin);
+                RecordHistoryEntryUnsafe("Text", clean, pin, category);
                 _lastPolledSignature = $"Text:{clean.Length}:{(clean.Length > 80 ? clean[..80] : clean)}";
+                SaveHistoryUnsafe();
                 if (pin) SavePinnedClipsUnsafe();
             }
-            return new ClipboardSnapshot(string.IsNullOrEmpty(clean) ? "Empty" : "Text", clean.Length, clean, _history.ToList());
+            return new ClipboardSnapshot(string.IsNullOrEmpty(clean) ? "Empty" : "Text", clean.Length, clean, _history.ToList(), category, _autoCapturedSessionCount);
+        }
+    }
+
+    public (bool Ok, string Transformed, string Message, ClipboardSnapshot Snapshot) TransformAndCopyClipboard(string sourceText, string mode, bool copyToWindows = true)
+    {
+        string input = sourceText ?? "";
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            var cur = PollClipboardSnapshot();
+            input = cur.CurrentText;
+        }
+        if (string.IsNullOrWhiteSpace(input))
+            return (false, "", "Clipboard is empty — copy text first.", PollClipboardSnapshot());
+
+        string result = TransformTextStatic(input, mode, out string summary);
+        var snap = AddCustomClip(result, copyToSystem: copyToWindows, pin: false);
+        return (true, result, summary, snap);
+    }
+
+    public (bool Ok, string FilePath, string Message) ExportHistoryMarkdown(string? customOutputPath = null)
+    {
+        List<ClipboardHistoryEntry> items;
+        lock (_clipLock) items = _history.ToList();
+
+        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FANZi Exports");
+        Directory.CreateDirectory(folder);
+        string path = string.IsNullOrWhiteSpace(customOutputPath)
+            ? Path.Combine(folder, $"FANZi_Clipboard_{DateTime.Now:yyyyMMdd_HHmmss}.md")
+            : customOutputPath;
+
+        var sb = new StringBuilder();
+        sb.AppendLine("# FANZi by Ionity — Automated Clipboard Export");
+        sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss} · Total items: {items.Count}");
+        sb.AppendLine();
+        foreach (var item in items)
+        {
+            sb.AppendLine($"## {(item.IsPinned ? "📌 [PINNED] " : "")}{item.Category} · {item.CapturedAt} ({item.SizeChars:N0} chars)");
+            sb.AppendLine("```");
+            sb.AppendLine(item.FullText);
+            sb.AppendLine("```");
+            sb.AppendLine();
+        }
+        File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+        return (true, path, $"Exported {items.Count} clipboard item(s) to {path}");
+    }
+
+    public static string ClassifyClipboardContent(string format, string text)
+    {
+        if (format == "Files") return "Files";
+        if (format == "Image") return "Image";
+        if (string.IsNullOrWhiteSpace(text)) return "Empty";
+
+        string trimmed = text.Trim();
+        if (Regex.IsMatch(trimmed, @"(^sk-[A-Za-z0-9_\-]{20,}|^ghp_[A-Za-z0-9]{25,}|^AIza[0-9A-Za-z_\-]{30,}|Bearer\s+[A-Za-z0-9\-._~+/]+=*)", RegexOptions.Multiline))
+            return "Secret / Key";
+        if ((trimmed.StartsWith("{") && trimmed.EndsWith("}")) || (trimmed.StartsWith("[") && trimmed.EndsWith("]")))
+            return "JSON";
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https"))
+            return "URL";
+        if (trimmed.Contains('\t') && trimmed.Split('\n').Length >= 2)
+            return "Table / TSV";
+        if (Regex.IsMatch(trimmed, @"\b(SELECT|INSERT|UPDATE|public\s+class|function\s+\w+|const\s+\w+|import\s+\w+)\b"))
+            return "Code";
+        if (Regex.IsMatch(trimmed, @"[\w.\-+]+@[\w.\-]+\.[A-Za-z]{2,}"))
+            return "Contact / Email";
+        return "Text";
+    }
+
+    private static string? ApplyAutoRuleIfApplicable(string input, string autoRule, out string? ruleLabel)
+    {
+        ruleLabel = null;
+        return autoRule switch
+        {
+            "CleanText" => TransformTextStatic(input, "CleanText", out ruleLabel),
+            "TsvToMarkdown" when input.Contains('\t') => TransformTextStatic(input, "TsvToMarkdown", out ruleLabel),
+            "BulletSummary" when input.Contains('\t') || input.Contains("   ") => TransformTextStatic(input, "BulletSummary", out ruleLabel),
+            _ => null
+        };
+    }
+
+    public static string TransformTextStatic(string input, string mode, out string summary)
+    {
+        if (string.IsNullOrEmpty(input)) { summary = "Empty input."; return ""; }
+
+        switch (mode)
+        {
+            case "CleanText":
+            {
+                // Strip zero-width chars, strip utm_*/fbclid/gclid tracking params, normalize horizontal spacing
+                string s = Regex.Replace(input, @"[\u200B-\u200D\uFEFF]", "");
+                s = Regex.Replace(s, @"([?&])(utm_[a-z_]+|fbclid|gclid|mc_eid|igshid)=[^&\s#]*", "$1", RegexOptions.IgnoreCase);
+                s = Regex.Replace(s, @"[?&](?=\s|$|#)", "");
+                s = Regex.Replace(s, @"[ \t]{2,}", " ");
+                s = Regex.Replace(s, @"(\r?\n){3,}", Environment.NewLine + Environment.NewLine).Trim();
+                summary = $"Cleaned whitespace & stripped tracking parameters ({s.Length:N0} chars).";
+                return s;
+            }
+            case "TsvToMarkdown":
+            {
+                var lines = input.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var rows = lines
+                    .Select(l => l.Contains('\t')
+                        ? l.Split('\t').Select(c => c.Trim()).ToArray()
+                        : Regex.Split(l.Trim(), @"\s{3,}").Select(c => c.Trim()).ToArray())
+                    .Where(r => r.Length > 0)
+                    .ToList();
+                if (rows.Count == 0) { summary = "No rows detected."; return input; }
+                int cols = rows.Max(r => r.Length);
+                var sb = new StringBuilder();
+                string PadRow(string[] r) => "| " + string.Join(" | ", Enumerable.Range(0, cols).Select(i => (i < r.Length ? r[i] : "").Replace("|", "\\|"))) + " |";
+                sb.AppendLine(PadRow(rows[0]));
+                sb.AppendLine("| " + string.Join(" | ", Enumerable.Repeat("---", cols)) + " |");
+                for (int i = 1; i < rows.Count; i++) sb.AppendLine(PadRow(rows[i]));
+                summary = $"Converted {rows.Count} row(s) × {cols} column(s) into a Markdown table.";
+                return sb.ToString().TrimEnd();
+            }
+            case "TsvToCsv":
+            {
+                var lines = input.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var sb = new StringBuilder();
+                int count = 0;
+                foreach (var l in lines)
+                {
+                    var cells = l.Contains('\t') ? l.Split('\t') : Regex.Split(l.Trim(), @"\s{3,}");
+                    sb.AppendLine(string.Join(",", cells.Select(c => $"\"{c.Trim().Replace("\"", "\"\"")}\"")));
+                    count++;
+                }
+                summary = $"Converted {count} row(s) into RFC-4180 CSV.";
+                return sb.ToString().TrimEnd();
+            }
+            case "BulletSummary":
+            {
+                var lines = input.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var sb = new StringBuilder();
+                foreach (var l in lines)
+                {
+                    var parts = (l.Contains('\t') ? l.Split('\t') : Regex.Split(l.Trim(), @"\s{3,}"))
+                        .Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+                    if (parts.Length == 0) continue;
+                    if (parts.Length == 1) sb.AppendLine($"• {parts[0]}");
+                    else sb.AppendLine($"• **{parts[0]}** — {string.Join(" · ", parts.Skip(1))}");
+                }
+                summary = $"Formatted {lines.Length} row(s) into structured bullet points.";
+                return sb.ToString().TrimEnd();
+            }
+            case "JsonPretty":
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(input);
+                    string pretty = JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
+                    summary = "Formatted valid JSON with clean indentation.";
+                    return pretty;
+                }
+                catch
+                {
+                    summary = "Clipboard text is not valid JSON — kept original.";
+                    return input;
+                }
+            }
+            case "ExtractEntities":
+            {
+                var urls = Regex.Matches(input, @"https?://[^\s""'<>)]+").Select(m => m.Value).Distinct().ToList();
+                var emails = Regex.Matches(input, @"[\w.\-+]+@[\w.\-]+\.[A-Za-z]{2,}").Select(m => m.Value).Distinct().ToList();
+                var amounts = Regex.Matches(input, @"(?:\bR|\$|\€|\£)\s?\d[\d,.\s]*[kKmMbB]?(?:/yr|/mo)?|\b\d+(?:\.\d+)?%").Select(m => m.Value.Trim()).Distinct().ToList();
+                var sb = new StringBuilder();
+                if (urls.Count > 0) { sb.AppendLine("URLs:"); foreach (var u in urls) sb.AppendLine($"  • {u}"); }
+                if (emails.Count > 0) { sb.AppendLine("Emails:"); foreach (var e in emails) sb.AppendLine($"  • {e}"); }
+                if (amounts.Count > 0) { sb.AppendLine("Figures & Metrics:"); foreach (var a in amounts) sb.AppendLine($"  • {a}"); }
+                if (sb.Length == 0) { summary = "No URLs, emails, or currency/metric figures found."; return input; }
+                summary = $"Extracted {urls.Count} URL(s), {emails.Count} email(s), and {amounts.Count} figure(s).";
+                return sb.ToString().TrimEnd();
+            }
+            default:
+                summary = "Copied as-is.";
+                return input;
         }
     }
 
@@ -381,8 +697,17 @@ public sealed class SystemControlHubService : IDisposable
             var entry = _history.FirstOrDefault(e => e.Id == id);
             if (entry == null) return (false, "Clip entry not found.");
             bool ok = !OperatingSystem.IsWindows() || WriteRawWindowsClipboardText(entry.FullText);
+            if (ok && OperatingSystem.IsWindows())
+            {
+                try { _lastSequenceNumber = GetClipboardSequenceNumber(); } catch { }
+            }
             return (ok, ok ? $"Copied '{entry.Preview}' back to Windows Clipboard." : "Failed to write to Windows Clipboard.");
         }
+    }
+
+    public ClipboardHistoryEntry? GetClipById(string id)
+    {
+        lock (_clipLock) return _history.FirstOrDefault(e => e.Id == id);
     }
 
     public ClipboardSnapshot TogglePinClip(string id)
@@ -394,8 +719,9 @@ public sealed class SystemControlHubService : IDisposable
             {
                 _history[idx] = _history[idx] with { IsPinned = !_history[idx].IsPinned };
                 SavePinnedClipsUnsafe();
+                SaveHistoryUnsafe();
             }
-            return new ClipboardSnapshot("Text", 0, "", _history.ToList());
+            return new ClipboardSnapshot("Text", 0, "", _history.ToList(), "Text", _autoCapturedSessionCount);
         }
     }
 
@@ -405,7 +731,8 @@ public sealed class SystemControlHubService : IDisposable
         {
             _history.RemoveAll(e => e.Id == id);
             SavePinnedClipsUnsafe();
-            return new ClipboardSnapshot("Text", 0, "", _history.ToList());
+            SaveHistoryUnsafe();
+            return new ClipboardSnapshot("Text", 0, "", _history.ToList(), "Text", _autoCapturedSessionCount);
         }
     }
 
@@ -421,33 +748,55 @@ public sealed class SystemControlHubService : IDisposable
                     try { clearedWin = EmptyClipboard(); }
                     finally { CloseClipboard(); }
                 }
+                _lastSequenceNumber = GetClipboardSequenceNumber();
             }
             catch { }
         }
         lock (_clipLock)
         {
             _lastPolledSignature = "";
-            if (clearHistory) _history.RemoveAll(e => !e.IsPinned);
+            if (clearHistory)
+            {
+                _history.RemoveAll(e => !e.IsPinned);
+                SaveHistoryUnsafe();
+            }
         }
         return (true, clearedWin
             ? "Windows Clipboard wiped & unpinned FANZi clipboard history cleared."
             : "FANZi clipboard history cleared.");
     }
 
-    private void RecordHistoryEntryUnsafe(string format, string fullText, bool pinned)
+    private void RecordHistoryEntryUnsafe(string format, string fullText, bool pinned, string category = "Text")
     {
-        // Deduplicate against most recent entry
-        if (_history.Count > 0 && _history[0].FullText == fullText && _history[0].Format == format)
+        // Deduplicate against any identical recent entry (promote to top & preserve pin)
+        int existingIdx = _history.FindIndex(e => e.FullText == fullText && e.Format == format);
+        if (existingIdx == 0)
         {
             if (pinned && !_history[0].IsPinned)
                 _history[0] = _history[0] with { IsPinned = true };
             return;
         }
-        string preview = fullText.Replace("\r", " ").Replace("\n", " ").Trim();
-        if (preview.Length > 90) preview = preview[..90] + "...";
+        bool wasPinned = pinned;
+        if (existingIdx > 0)
+        {
+            wasPinned = pinned || _history[existingIdx].IsPinned;
+            _history.RemoveAt(existingIdx);
+        }
+
+        string preview = fullText.Replace("\r", " ").Replace("\n", " ").Replace("\t", " · ").Trim();
+        while (preview.Contains("  ")) preview = preview.Replace("  ", " ");
+        if (preview.Length > 96) preview = preview[..96] + "...";
+
         _history.Insert(0, new ClipboardHistoryEntry(
-            Guid.NewGuid().ToString("N")[..8], format, preview, fullText, fullText.Length,
-            DateTime.Now.ToString("HH:mm:ss"), pinned));
+            Guid.NewGuid().ToString("N")[..8],
+            format,
+            preview,
+            fullText,
+            fullText.Length,
+            DateTime.Now.ToString("HH:mm:ss"),
+            wasPinned,
+            category,
+            DateTimeOffset.UtcNow.UtcTicks));
 
         // Keep max 50 items (never evict pinned)
         while (_history.Count > 50)
@@ -456,6 +805,7 @@ public sealed class SystemControlHubService : IDisposable
             if (removeIdx < 0) break;
             _history.RemoveAt(removeIdx);
         }
+        SaveHistoryUnsafe();
     }
 
     private static (string Format, string Text) ReadRawWindowsClipboard()
@@ -477,14 +827,31 @@ public sealed class SystemControlHubService : IDisposable
                             try
                             {
                                 string s = Marshal.PtrToStringUni(ptr) ?? "";
-                                return ("Text", s.Length > 12000 ? s[..12000] : s);
+                                return ("Text", s.Length > 24000 ? s[..24000] : s);
                             }
                             finally { GlobalUnlock(hData); }
                         }
                     }
                 }
-                if (IsClipboardFormatAvailable(CF_HDROP)) return ("Files", "(File Drop List copied on Windows Clipboard)");
-                if (IsClipboardFormatAvailable(CF_BITMAP)) return ("Image", "(Bitmap Image copied on Windows Clipboard)");
+                if (IsClipboardFormatAvailable(CF_HDROP))
+                {
+                    IntPtr hDrop = GetClipboardData(CF_HDROP);
+                    if (hDrop != IntPtr.Zero)
+                    {
+                        uint count = DragQueryFile(hDrop, 0xFFFFFFFF, null, 0);
+                        var files = new List<string>();
+                        for (uint i = 0; i < Math.Min(count, 25u); i++)
+                        {
+                            var sb = new StringBuilder(520);
+                            if (DragQueryFile(hDrop, i, sb, sb.Capacity) > 0)
+                                files.Add(sb.ToString());
+                        }
+                        if (files.Count > 0)
+                            return ("Files", string.Join(Environment.NewLine, files));
+                    }
+                    return ("Files", "(File Drop List copied on Windows Clipboard)");
+                }
+                if (IsClipboardFormatAvailable(CF_BITMAP)) return ("Image", "(Bitmap Screenshot / Image copied on Windows Clipboard)");
                 return ("Empty", "");
             }
             finally { CloseClipboard(); }
@@ -519,9 +886,33 @@ public sealed class SystemControlHubService : IDisposable
     {
         try
         {
-            if (!File.Exists(_pinsFilePath)) return;
-            var pins = JsonSerializer.Deserialize<List<ClipboardHistoryEntry>>(File.ReadAllText(_pinsFilePath));
-            if (pins != null) _history.AddRange(pins.Where(p => p.IsPinned));
+            if (File.Exists(_historyFilePath))
+            {
+                var saved = JsonSerializer.Deserialize<List<ClipboardHistoryEntry>>(File.ReadAllText(_historyFilePath));
+                if (saved != null) _history.AddRange(saved.Take(50));
+            }
+            if (File.Exists(_pinsFilePath))
+            {
+                var pins = JsonSerializer.Deserialize<List<ClipboardHistoryEntry>>(File.ReadAllText(_pinsFilePath));
+                if (pins != null)
+                {
+                    foreach (var p in pins.Where(x => x.IsPinned))
+                    {
+                        if (_history.All(h => h.FullText != p.FullText))
+                            _history.Add(p);
+                    }
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void SaveHistoryUnsafe()
+    {
+        try
+        {
+            var snapshot = _history.Take(50).ToList();
+            File.WriteAllText(_historyFilePath, JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch { }
     }
